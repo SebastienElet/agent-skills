@@ -49,7 +49,17 @@ its correction and evidence here without starting another workflow.
 
 ## Steps
 
-1. **Recover the repair and draft the verdict.** Verify the canonical PR URL, destination and
+1. **Recover the repair and draft the verdict.** Establish the current mandate before acting.
+   A documentation-only request returns the decision and rationale in the conversation, journal
+   or local draft; it does not select a remote destination. For an authorized repair, state the
+   planned effects: local preparation, standard source-branch push and the factual repair summary
+   after independent approval and required CI. Distinguish these from description edits, verdict
+   publication and native approval, which retain their separate step 8 authorizations.
+   Apply explicit limits per action; never substitute a description edit for a forbidden comment.
+   Recover and record each permission and refusal with its source and scope in the journal, and
+   carry them through delegation and resumption without expanding or reconfirming valid authority.
+
+   Verify the canonical PR URL, destination and
    source repository, source ref, full head SHA and destination SHA through the selected forge.
    Use only that provider's adapter in `issue-workflow` and the routed `pr-verdict` references;
    the other forge's client or credentials are not prerequisites. Never infer the push target
