@@ -115,7 +115,9 @@ description diff and its separate question, and wait for the applicable answers:
    language, written to the scratchpad and carrying its marker
    `<!-- pr-verdict:<pr>:<sha12> -->`;
 3. the question "Publish this verdict, then approve?" in the user's language, with three
-   answers: publish and approve, approve only, do nothing.
+   answers: publish and approve, approve only, do nothing. State that the first two choices retain
+   the already authorized factual repair summary, subject to publication limits; "do nothing"
+   stops all pending remote writes, including that summary and description edits.
 
 Never publish the verdict or approve before an explicit answer; the invocation of this workflow,
 an earlier general authorization or silence is not one. The answer binds the presented SHA: after
@@ -130,7 +132,13 @@ and any prior prohibition for the action it covers. A refusal
 of all publication also bars the factual repair record. Silence grants no description, verdict or
 approval authority.
 
-Check existing publication decisions before asking. Collect the applicable choices
+Check existing publication decisions before asking. Apply a refusal of all publication or
+"do nothing" to every pending remote write, including the factual repair record; preserve local
+drafts and record the refusal in the journal. A partial refusal names the actions declined and
+the effects still planned. Never request confirmation again for a factual summary already covered
+by the mandate and not subsequently declined. An explicit request only for a comment authorizes
+that comment, not a description edit, verdict or native approval.
+Collect the applicable choices
 on the same head. Re-read the head before acting; a moved head requires re-anchoring,
 review and CI as applicable. Before publishing a verdict or approving, compare the current body
 with the body used for the review and reconcile any material change to its inputs.
@@ -164,7 +172,8 @@ its inputs changed.
   in the journal, then approve. A failed or uncertain publication pauses the approval until a
   remote read by marker settles it.
 - **Approve only:** approve without publishing the verdict.
-- **Do nothing:** publish no verdict and do not approve; record `approval: not performed — user declined` in `Delivery`.
+- **Do nothing:** perform no further remote write, including the factual summary or description
+  edit. Preserve drafts and record `approval: not performed — user declined` in `Delivery`.
 
 Approve by applying the [native approval procedure](#procedure). Keep the current approval state in `Delivery`
 and each transition in its linked evidence with account, SHA and time. A confirmed or already
