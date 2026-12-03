@@ -5,7 +5,7 @@ description: >
   Excludes Rust, ordinary Bun/TS and declarative changes. Use when `bug-fix` reaches stable
   RED/GREEN revisions or qualification or replay is requested. Make sure to use this skill
   for those cases even if unnamed. Excludes routine TDD, coverage and general review.
-compatibility: Requires the assertledger npm package CLI version pinned in this skill's version.env, Git, and a compatible Node.js runtime; container execution also requires a Linux Docker-compatible daemon and a locally available digest-pinned image.
+compatibility: Requires the native assertledger CLI version pinned in this skill's version.env, Git, and a compatible Node.js runtime; container execution also requires a Linux Docker-compatible daemon and a locally available digest-pinned image.
 metadata:
   category: dev
 ---
@@ -31,9 +31,9 @@ itself changes. AssertLedger runs once from `bug-fix` after RED/GREEN and stable
 revisions, or on a direct qualification or replay request. Routine `tdd` and `implement` do not
 start another campaign.
 
-The distribution is the npm package `assertledger` at the version in this skill's `version.env`,
-which provides the `assertledger` CLI. Obtain it through the host's declared tool installation;
-the skill itself needs no dotfiles checkout at runtime. Do not use `npx` to fetch it implicitly.
+The distribution is the native `assertledger` binary from GitHub Releases at the version in this
+skill's `version.env`. Obtain it through the host's declared tool installation; the skill itself
+needs no dotfiles checkout at runtime. Do not use `bun`, `npm`, or `npx` to install it.
 
 ## Steps
 
@@ -42,7 +42,7 @@ the skill itself needs no dotfiles checkout at runtime. Do not use `npx` to fetc
    execute them. Require the entire file to match `ASSERTLEDGER_VERSION=` followed by three
    dot-separated decimal integers and optional trailing whitespace, with no other content. Extract
    that version as the expected version. If the file is missing, unreadable, or malformed, report
-   the limitation and stop. Run `assertledger --version` using the same executable intended for the
+   the limitation and stop. Run `assertledger version` using the same executable intended for the
    operation. Require a successful exit and exactly `assertledger <expected version>` on stdout
    (apart from its terminating newline). If the command is missing, fails, or reports another version,
    report the limitation and stop without presenting execution as valid evidence. This check does
@@ -50,7 +50,7 @@ the skill itself needs no dotfiles checkout at runtime. Do not use `npx` to fetc
    For an existing manifest, proceed directly to replay and reporting in steps 5–6 without
    requiring documentation, starting a campaign, or requiring new campaign inputs.
    Otherwise, use the published documentation at `https://github.com/hoklims/assertledger/tree/v<expected version>/docs`
-   or the documentation shipped with the installed package at that same version. Verify that its
+   or the documentation shipped with that release. Verify that its
    commands, eligibility, runtime requirements, and result semantics support the intended operation.
    If they do not, or the matching documentation is unavailable, report the limitation and stop
    rather than assuming this workflow applies to that version.
