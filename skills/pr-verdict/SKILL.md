@@ -23,10 +23,9 @@ behavior-level evidence, and the limits of that evidence are declared inside the
 barrier whose gaps stay implicit is the failure this skill exists to prevent — a verdict is only as
 strong as what it admits it did not test.
 
-Not for re-reading your own diff before committing: perform that review and verification directly.
-This skill judges an open pull request and engages a decision the team will act on. That the PR is
-your own changes nothing about the verdict, only about how it is published — see phase 6, since
-GitHub refuses a request-changes review on your own PR.
+Not for re-reading your own diff before committing. This skill judges an open pull request and
+engages a decision the team will act on. Own-PR publication differs only in phase 6: GitHub refuses
+a request-changes review on your own PR.
 
 ## Usage
 
@@ -161,7 +160,7 @@ says to post directly.
    Retain the full audit and its evidence in the review context or a local artifact; return it to
    `pr-fix` when composed, including initial coverage, retained evidence, origins, dispositions
    and targeted reopenings with consumed resources. Use `assets/comment-template.md` for the public summary. A shorter comment
-   never waives an audit step, ledger row, negative witness or approval prerequisite.
+   never waives an audit step, ledger row, negative witness, approval prerequisite, or the merge-confidence line.
    Do not publish a separate proof verdict or interpret a path-only `NOT_APPLICABLE` as an exemption.
 
 6. **Trace and publish.** When running inside any review pass of `pr-fix`, return the phase 5
@@ -178,11 +177,12 @@ says to post directly.
 ## Verdict policy
 
 Separate review completeness from publication length. For _approved_ with no reviewer changes or
-findings, publish at most eight lines: marker, verdict with short head and destination, one sentence
-linking decisive evidence with its actual tested candidate, and only material residual limits
-(at most two bullets). Omit the ledger, task counts, proof-audit codes, method narration and routine
-"no changes made" statements. State advisory scope once, as a verdict qualifier when applicable;
-do not repeat the conclusion. Do not invent limits to fill the template.
+findings, publish at most eight lines: marker, verdict with short head and destination, the
+merge-confidence line, one sentence linking decisive evidence with its actual tested candidate, and
+only material residual limits (at most two bullets). Omit the ledger, task counts, proof-audit codes,
+score arithmetic, method narration and routine "no changes made" statements. State advisory scope
+once. Do not invent limits to fill the template. The score never authorizes merge; the verdict
+template caps a blocked score at 49.
 
 For other verdicts or findings, put actionable findings and lift criteria first, followed by the
 relevant evidence and limits. Keep the public summary within about thirty lines; retain the full
