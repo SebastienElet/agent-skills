@@ -13,14 +13,16 @@ was established; this qualifier states scope once without a separate disclaimer 
 ```text
 <!-- pr-verdict:<pr>:<head-sha-12> -->
 Approved — <head-sha-12> → <destination> (advisory).
+Merge confidence: <score>/100.
 <One sentence: decisive evidence, its origin and actual tested candidate, with an artifact link.>
 
 - <Material residual limit, only if relevant to the reader's decision.>
 - <Second material limit, only if needed.>
 ```
 
-Never add a behavior table, task totals, proof-audit codes, methodology, routine statements about
-making no changes, or a repeated approval. Keep all counts, commands, environment details, witness
+The merge-confidence line is required and counts toward the eight lines. Never add a behavior table,
+task totals, proof-audit codes, methodology, the score's arithmetic, routine statements about
+making no changes, or a repeated approval. Keep command counts, environment details, witness
 results, relevant-input comparisons, rule inspections and audit conclusions in the internal record. Keep an environment or
 integration distinction in the public sentence or a limit when it changes what the evidence proves:
 a synthetic merge run must not be described as execution on the source head.
@@ -28,18 +30,20 @@ a synthetic merge run must not be described as execution on the source head.
 ### Filled example
 
 All identifiers and evidence below are fictional; the example assumes the destination is integrated
-and the complete internal audit supports approval.
+and the complete internal audit supports approval, with every merge-confidence term at 25.
 
 ```text
 <!-- pr-verdict:123:a1b2c3d4e5f6 -->
 Approved — a1b2c3d4e5f6 → main (advisory).
+Merge confidence: 100/100.
 CI passed on this head: [pipeline](https://ci.example/app/runs/456).
 ```
 
 ## Other verdicts, reviewer changes or findings
 
-Lead with the actionable findings, then give decisive evidence and material limits. Aim for at most
-thirty lines. Do not copy the complete audit into the comment. A demonstrated defect needs its
+Lead with the verdict line and `Merge confidence: <score>/100.`, then the actionable findings,
+decisive evidence and material limits. Aim for at most thirty lines. The score repeats the internal
+integer and does not authorize merge. Do not copy the complete audit into the comment. A demonstrated defect needs its
 failure mechanism and lift criterion; an essential-evidence blocker needs the missing proof, why
 approval needs it and its lift criterion. Keep reservations bounded and label non-blocking findings.
 If reviewer changes were made, identify their effect and the candidate actually rechecked.
@@ -47,6 +51,7 @@ If reviewer changes were made, identify their effect and the candidate actually 
 ```text
 <!-- pr-verdict:<pr>:<head-sha-12> -->
 <Verdict> — <head-sha-12> → <destination> <advisory qualifier when applicable>.
+Merge confidence: <score>/100.
 
 - <Actionable finding: mechanism or essential missing evidence, consequence and lift criterion.>
 

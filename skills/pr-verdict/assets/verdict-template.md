@@ -68,6 +68,12 @@ as absent.>
 evidence limit with its proof and lift condition. For standalone use, keep at most three other
 non-blocking remarks, each prefixed "Non-blocking:". Omit this section when empty.>
 
+<Merge confidence — REQUIRED once the ledger and the barrier's non-coverage sentence exist.
+One line, from the grid below:
+Merge confidence: <score>/100 (blockers <n>, proofs <n>, ledger <n>, barrier <n>; raw <n>).
+Append "; capped from <raw>" only when the published score is lower than raw.
+Omit the line and return to the missing phase when the ledger or the non-coverage sentence is missing.>
+
 Fix: <url>                REQUIRED when the verdict blocks
 Initial review: <url>     REQUIRED when a previous verdict exists on this PR
 
@@ -116,11 +122,57 @@ concurrent interleaving that motivates the blockers above.
 
 Non-blocking: a local variable name could describe its purpose more clearly.
 
+Merge confidence: 40/100 (blockers 0, proofs 25, ledger 0, barrier 15; raw 40).
+
 Fix: https://tracker.example/ISSUE-158
 Initial review: https://forge.example/pull-requests/1042/comments/155
 
 Do not approve or merge this head; this verdict is advisory.
 ```
+
+The example counts one or more mechanism clauses (blockers 0 either way), no essential-proof clause
+(proofs 25), two ledger rows still `absent` (ledger `(25 * 0) // 2 = 0`), and barrier `gap` because
+the sequential runs do not exercise the interleaving (barrier 15). `raw` is 40. The changes-required
+cap does not lower it further. A failing test recorded for a row would instead cover that row; it
+would not be marked `absent`.
+
+## Merge confidence
+
+Compute one integer, 0 through 100, from this audit only. Reviewers who record the same counts
+publish the same score. The score does not authorize a merge: the closing sentence is the only merge
+instruction, including when the score is 100.
+
+- `demonstrated_blockers`: blocking-paragraph clauses that state an ordered failure mechanism. The
+  lift sentence is not a clause. Zero when that paragraph is omitted.
+- `essential_proof_blockers`: blocking-paragraph clauses that name essential missing proof and do
+  not state an ordered failure mechanism. A clause that does both counts only as a demonstrated
+  blocker. A ledger cell marked `absent` does not increment this count.
+- `ledger_rows`: changed-behavior rows. Use 0 only when the audit explicitly records that no
+  externally observable behavior was added, removed, or changed.
+- `ledger_covered`: rows whose positive evidence is not `absent` and whose negative witness is not
+  `absent`. An observed failing counterpart counts, including a test that fails because the defect
+  is present. `not required` counts only with a rationale. A passing test without a required failing
+  counterpart leaves the witness `absent`.
+- `barrier`: `missing` when the barrier paragraph lacks a command or pipeline identity, a pass/fail
+  or exit status, or a count. `undeclared` when those are present but no sentence states what they
+  do not prove. `gap` when the verdict is _approved with reservations_, or the non-coverage sentence
+  names an unexercised changed behavior, an unexercised supported target, a bounded reservation, or
+  a blocker scenario no executed check in that paragraph exercised. Otherwise `clear`.
+
+| Term     | Points                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| blockers | 25 when `demonstrated_blockers` is 0; otherwise 0                                                    |
+| proofs   | 25 when `essential_proof_blockers` is 0; otherwise 0                                                 |
+| ledger   | 25 when `ledger_rows` is 0; otherwise `(25 * ledger_covered) // ledger_rows`, dropping the remainder |
+| barrier  | 0 when `missing`; 15 when `gap`; 25 when `clear`                                                     |
+
+`raw` is the four terms added. Publish `min(raw, 49)` when the verdict is _changes required_,
+`demonstrated_blockers` is greater than 0, `essential_proof_blockers` is greater than 0, or
+`barrier` is `missing`. Otherwise publish `raw`. A score of 70 or more is high; the cap keeps a
+blocked audit below it. One covered row of two scores ledger 12. Do not publish a score when
+`barrier` is `undeclared` or the ledger slot is missing.
+
+The public comment carries only `Merge confidence: <score>/100.` The internal line keeps the terms.
 
 ## Internal completeness check
 
@@ -130,7 +182,13 @@ Do not approve or merge this head; this verdict is advisory.
 - Every demonstrated defect names a failure sequence; every essential-evidence blocker names the
   missing proof and why approval needs it. Each blocker has a lift criterion, not a quality judgement.
 - The barrier paragraph contains digits, and a sentence saying what those digits do not prove.
-- The closing sentence tells the reader what to do, not how the reviewer feels.
+- The closing sentence tells the reader what to do, not how the reviewer feels. It does not cite
+  the merge-confidence score as permission to merge.
+- The internal merge-confidence line names the four terms, `raw`, and the published score, and that
+  score is the grid result. A changes-required verdict, a demonstrated blocker, an essential-evidence
+  blocker, or a missing barrier publishes at most 49.
+- The public comment repeats `Merge confidence: <score>/100.` with the same integer and without the
+  term breakdown. No score is present when the ledger or the barrier's non-coverage sentence is missing.
 - The enforcement statement separates recorded review state from a demonstrated merge block; an
   advisory verdict says so in its closing sentence.
 - The barrier paragraph names the command it ran, and that command is the one CI runs.
