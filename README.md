@@ -66,26 +66,11 @@ npm is unsupported because upstream has no root `package.json`. Select the whole
 `node_modules/design-taste-frontend/skills/taste-skill` and expose it as
 `design-taste-frontend`.
 
-## Optional companions
-
-These separately owned capabilities are not bundled or installed automatically. Each is listed with
-its exact package version; availability and their consumer paths still require qualification:
-
-| Capability                   | Package                                       | Consumer                                 |
-| ---------------------------- | --------------------------------------------- | ---------------------------------------- |
-| Context handoff              | `@sebastienelet/agent-handoff@1.0.0`          | Workflows requesting `handoff`           |
-| Proof integrity              | `@sebastienelet/proof-integrity-review@1.0.0` | Reviews changing verification mechanisms |
-| Scenario/evidence validation | `@sebastienelet/agent-experiments@1.0.0`      | Collection evaluation maintenance        |
-| Herdr issue launch           | `@sebastienelet/herdr-issue-worktree@1.0.0`   | Explicit Herdr issue workflows           |
-
-Evaluation CI remains pending the qualified
-`agent-experiments` interface; its validator is not copied here. Each skill declares its own other
-prerequisites, including forge access or third-party tools.
-
 `output-discipline-hook` belongs to `output-discipline` and requires Bun. Its
 [integration reference](skills/output-discipline/references/integration.md) describes the opt-in and
 manual host configuration. The generic auditor configuration travels with
 [`design-claim-audit`](skills/design-claim-audit/SKILL.md); model and effort remain host choices.
+External capabilities are declared by the skills that need them; they are not catalogued here.
 
 ## Local contribution and release
 
@@ -110,6 +95,8 @@ Start from the source checkout. For example, `skills/codebase-design/evals/modul
 contains `case.json` (fixture, setup and oracle), `a.txt` (baseline instructions) and `b.txt`
 (lesson instructions). Use the [pinned source runner](https://github.com/SebastienElet/agent-experiments/tree/04056ee28f987fc0d2e4b9097a606611d36c92e3#repository-trials)
 with a disposable workspace. Follow the runner's isolation requirements for cases that need Docker.
+Evaluation CI remains pending the qualified `agent-experiments` interface; its validator is not
+copied here.
 
 The [historical archive](https://github.com/SebastienElet/agent-skills/tree/b63e5f44cc61abf978a804bd49c2a84a2930eaff/evals)
 holds the original reports, snapshots and fingerprints, including the complete
