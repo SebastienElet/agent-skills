@@ -9,7 +9,6 @@
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@sebastienelet/arnes": "0.0.3",
         "@types/bun": "1.4.5",
         "prettier": "3.10.1",
         "typescript": "7.0.2",
@@ -17,12 +16,6 @@
     },
   },
   "packages": {
-    "@sebastienelet/arnes": ["@sebastienelet/arnes@0.0.3", "", { "optionalDependencies": { "@sebastienelet/arnes-darwin-arm64": "0.0.3", "@sebastienelet/arnes-linux-x64-gnu": "0.0.3" }, "bin": { "arnes": "bin/arnes.mjs" } }, "sha512-a9i2J/K5q5NvAi9kJBkKYJOgbKkr9lDiofAvG6U+O3dEIEJz2DAoSpCXQeRavRT6UfzyiCxZU3Q6khr+66P5zQ=="],
-
-    "@sebastienelet/arnes-darwin-arm64": ["@sebastienelet/arnes-darwin-arm64@0.0.3", "", { "os": "darwin", "cpu": "arm64" }, "sha512-a3d4l99QI7IpfMuSUUgbOnisq5hfVtXB7jzeBUI2PO742zw4zjMqp8Zr0D7E2UfZDEUfgsME+C0e4MZwxsEwXQ=="],
-
-    "@sebastienelet/arnes-linux-x64-gnu": ["@sebastienelet/arnes-linux-x64-gnu@0.0.3", "", { "os": "linux", "cpu": "x64" }, "sha512-OlsDl8P+rE6CeMKIHZjHB1eNBeBrApsD5MULfD79o198CXd/rJQ/P4B9RzWNL9L3zAIHaKoMdUjbLbJUgPs9DQ=="],
-
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
     "@types/node": ["@types/node@26.6.5", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg=="],
