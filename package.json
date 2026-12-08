@@ -15,6 +15,7 @@
   "files": [
     "skills/",
     "!skills/*/evals/**",
+    "!skills/**/*.test.ts",
     "LICENSE",
     "README.md"
   ],
