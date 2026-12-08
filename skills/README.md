@@ -37,6 +37,7 @@ This directory is the canonical source for user-scoped agent skills.
 | `prepare-next`                  | Select and prepare the next available project ticket before development.                                            |
 | `requirements-clarification`    | Resolve decisions reserved to a human.                                                                              |
 | `tdd`                           | Develop owned behavior with test-driven development.                                                                |
+| `tech-choice`                   | Compare two to four open technology or architecture options on a fixed sourced grid and draft an ADR.               |
 | `visual-explanation`            | Explain relationships, diagnostics and changes visually.                                                            |
 
 ## Product
