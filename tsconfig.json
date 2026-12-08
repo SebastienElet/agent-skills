@@ -9,8 +9,5 @@
     "types": ["bun"],
     "skipLibCheck": true
   },
-  "include": [
-    "skills/output-discipline/scripts/*.ts",
-    "tests/**/*.ts"
-  ]
+  "include": ["skills/output-discipline/scripts/*.ts"]
 }
