@@ -40,9 +40,9 @@ jobs:
             esac >> "$GITHUB_OUTPUT"
           }
           gate format ':(glob)**/*.md' ':(glob)**/*.json' ':(glob)**/*.yml' ':(glob)**/*.yaml' ':(glob)**/*.ts' bun.lock .prettierignore ':(glob).prettierrc*' ':(glob)prettier.config.*'
-          gate typecheck ':(glob)src/**' ':(glob)skills/output-discipline/scripts/*.ts' tsconfig.json ':(glob)tsconfig.*.json' package.json bun.lock
-          gate test ':(glob)src/**' ':(glob)skills/output-discipline/scripts/*.ts' tsconfig.json ':(glob)tsconfig.*.json' package.json bun.lock
-          gate distribution ':(glob)src/**' ':(glob)skills/**' package.json bun.lock
+          gate typecheck ':(glob)skills/**/*.ts' ':(glob)tests/**/*.ts' ':(glob)scripts/**/*.ts' tsconfig.json ':(glob)tsconfig.*.json' package.json bun.lock
+          gate test ':(glob)skills/**/*.ts' ':(glob)tests/**/*.ts' ':(glob)scripts/**/*.ts' tsconfig.json ':(glob)tsconfig.*.json' package.json bun.lock
+          gate distribution ':(glob)skills/**' ':(glob)tests/**' ':(glob)scripts/**' package.json bun.lock
           gate publish ':(glob).github/actions/setup-tools/**' .github/workflows/publish.yml .github/workflows/ci.yml package.json
           gate skills ':(glob)skills/**'
       - name: Prepare tools
