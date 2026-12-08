@@ -35,6 +35,7 @@ This directory is the canonical source for user-scoped agent skills.
 | `pr-fix`                        | Repair an open pull request after an independent merge review.                                                      |
 | `pr-verdict`                    | Deliver a PR verdict on an open pull request, yours or another author's.                                            |
 | `prepare-next`                  | Select and prepare the next available project ticket before development.                                            |
+| `proof-integrity-review`        | Review changes to verification mechanisms.                                                                          |
 | `requirements-clarification`    | Resolve decisions reserved to a human.                                                                              |
 | `tdd`                           | Develop owned behavior with test-driven development.                                                                |
 | `tech-choice`                   | Compare two to four open technology or architecture options on a fixed sourced grid and draft an ADR.               |
