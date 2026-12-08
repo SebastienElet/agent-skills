@@ -1,0 +1,36 @@
+{
+  "skill": "implement",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "Implement the agreed invoice export change, verify it, and commit locally; do not push",
+      "should_activate": true,
+      "reason": "Authorized feature implementation through verification and local delivery"
+    },
+    {
+      "query": "Plan then implement the cache invalidation fix and verify it; do not open a PR",
+      "should_activate": true,
+      "reason": "Planning followed by authorized implementation stays on the implement path"
+    },
+    {
+      "query": "Refactor the parser boundary as authorized and run the existing package checks before the local commit",
+      "should_activate": true,
+      "reason": "Authorized refactoring with verification is implement work"
+    },
+    {
+      "query": "Prepare an architecture plan only and stop; do not implement",
+      "should_activate": false,
+      "reason": "Plan-only requests belong to plan"
+    },
+    {
+      "query": "Diagnose this failing test and explain the root cause; do not modify the code",
+      "should_activate": false,
+      "reason": "Diagnosis without repair authorization belongs to diagnosing-bugs"
+    },
+    {
+      "query": "Fix the blocking review findings on open PR 1042",
+      "should_activate": false,
+      "reason": "Explicit open-PR repair belongs to pr-fix"
+    }
+  ]
+}

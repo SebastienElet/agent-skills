@@ -1,0 +1,36 @@
+{
+  "skill": "orchestrate",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "plan finished the design; continue into authorized implementation while preserving the same task owner and candidate",
+      "should_activate": true,
+      "reason": "A specialist return into an ongoing composed task needs ownership and state preservation"
+    },
+    {
+      "query": "Resume this composed bug-fix after diagnosis returned; keep the existing recovery budget and do not restart preparation",
+      "should_activate": true,
+      "reason": "Resuming a composed task across specialist stages is the core orchestrate trigger"
+    },
+    {
+      "query": "Delegate only the bounded typecheck step to a subagent, then return the evidence to the current owner",
+      "should_activate": true,
+      "reason": "Bounded delegation inside a composed task requires orchestrate ownership rules"
+    },
+    {
+      "query": "Review my uncommitted local diff and report findings; do not modify files",
+      "should_activate": false,
+      "reason": "Standalone review with no skill transition belongs to code-review"
+    },
+    {
+      "query": "Prepare a standalone architecture plan only; stop after the plan deliverable",
+      "should_activate": false,
+      "reason": "Standalone plan-only work belongs to plan without an ownership transition"
+    },
+    {
+      "query": "Diagnose why this test fails and explain the cause; do not change code",
+      "should_activate": false,
+      "reason": "Standalone diagnosis with no composition belongs to diagnosing-bugs"
+    }
+  ]
+}

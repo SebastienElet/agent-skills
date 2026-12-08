@@ -1,0 +1,36 @@
+{
+  "skill": "plan",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "Plan the migration to the new storage contract; return the plan only",
+      "should_activate": true,
+      "reason": "An explicit plan-only request is the core plan trigger"
+    },
+    {
+      "query": "We need to resolve the caching design before coding; prepare an actionable plan",
+      "should_activate": true,
+      "reason": "Consequential design choices before implementation require plan"
+    },
+    {
+      "query": "Inside this authorized feature work, prepare the architecture for the export boundary then return to implementation",
+      "should_activate": true,
+      "reason": "Ongoing tasks still use plan when preparation is needed before coding"
+    },
+    {
+      "query": "Implement the agreed export change now; planning is already done and authorized",
+      "should_activate": false,
+      "reason": "Authorized implementation after planning belongs to implement"
+    },
+    {
+      "query": "Draft a Linear issue that specifies the billing export behavior",
+      "should_activate": false,
+      "reason": "Functional issue specification belongs to issue-spec"
+    },
+    {
+      "query": "Survey the whole codebase for architectural friction and list improvement candidates",
+      "should_activate": false,
+      "reason": "Codebase-wide improvement surveys belong to improve-codebase-architecture"
+    }
+  ]
+}

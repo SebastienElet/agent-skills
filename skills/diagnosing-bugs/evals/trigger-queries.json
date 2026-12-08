@@ -1,0 +1,36 @@
+{
+  "skill": "diagnosing-bugs",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "This endpoint started returning 500s after the deploy; diagnose the failure and explain the cause without changing code",
+      "should_activate": true,
+      "reason": "Unexpected failures needing cause understanding are diagnosing-bugs"
+    },
+    {
+      "query": "The suite hangs intermittently on CI; find why before we attempt a fix",
+      "should_activate": true,
+      "reason": "Hangs and intermittent tests require diagnosis first"
+    },
+    {
+      "query": "Responses got much slower after the cache change; diagnose the performance regression",
+      "should_activate": true,
+      "reason": "Performance regressions that need cause analysis select diagnosing-bugs"
+    },
+    {
+      "query": "Fix the confirmed null-check bug and deliver the repair locally",
+      "should_activate": false,
+      "reason": "Authorized repair belongs to bug-fix once a fix is requested"
+    },
+    {
+      "query": "Implement the new export feature with tests",
+      "should_activate": false,
+      "reason": "Feature implementation belongs to implement/tdd"
+    },
+    {
+      "query": "Review my local diff; do not diagnose production incidents",
+      "should_activate": false,
+      "reason": "Local standards review belongs to code-review"
+    }
+  ]
+}

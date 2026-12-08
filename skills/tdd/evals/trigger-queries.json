@@ -1,0 +1,36 @@
+{
+  "skill": "tdd",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "Add owned parsing behavior with TDD; write the failing test first, then the implementation",
+      "should_activate": true,
+      "reason": "Owned executable behavior changes require TDD"
+    },
+    {
+      "query": "Fix this bug in our service logic and cover the failure with a regression test before the fix",
+      "should_activate": true,
+      "reason": "Bug fixes that change owned behavior still go through TDD"
+    },
+    {
+      "query": "Implement the new discount rule; tests were not requested but the behavior is owned executable code",
+      "should_activate": true,
+      "reason": "TDD applies even when tests are not explicitly requested for owned behavior"
+    },
+    {
+      "query": "Update the GitHub Actions path filters only; use the workflow's native validation",
+      "should_activate": false,
+      "reason": "Declarative changes without owned behavior use native validation, not TDD"
+    },
+    {
+      "query": "Review my local diff for standards compliance; do not change code",
+      "should_activate": false,
+      "reason": "Local review belongs to code-review"
+    },
+    {
+      "query": "Diagnose why the suite is intermittent; do not implement a fix yet",
+      "should_activate": false,
+      "reason": "Diagnosis without an authorized behavior change belongs to diagnosing-bugs"
+    }
+  ]
+}
