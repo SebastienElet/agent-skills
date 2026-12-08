@@ -68,15 +68,16 @@ npm is unsupported because upstream has no root `package.json`. Select the whole
 
 ## Optional companions
 
-These separately owned capabilities are not bundled or installed automatically. Each is listed with
-its exact package version; availability and their consumer paths still require qualification:
+These separately owned capabilities are not bundled or installed automatically. Each published
+companion is listed with its exact package version; availability and their consumer paths still
+require qualification:
 
-| Capability                   | Package                                       | Consumer                                 |
-| ---------------------------- | --------------------------------------------- | ---------------------------------------- |
-| Context handoff              | `@sebastienelet/agent-handoff@1.0.0`          | Workflows requesting `handoff`           |
-| Proof integrity              | `@sebastienelet/proof-integrity-review@1.0.0` | Reviews changing verification mechanisms |
-| Scenario/evidence validation | `@sebastienelet/agent-experiments@1.0.0`      | Collection evaluation maintenance        |
-| Herdr issue launch           | `@sebastienelet/herdr-issue-worktree@1.0.0`   | Explicit Herdr issue workflows           |
+| Capability                   | Package                                               | Consumer                                 |
+| ---------------------------- | ----------------------------------------------------- | ---------------------------------------- |
+| Context handoff              | `@sebastienelet/agent-handoff@0.0.3`                  | Workflows requesting `handoff`           |
+| Proof integrity              | `@sebastienelet/proof-integrity-review@0.0.1`         | Reviews changing verification mechanisms |
+| Scenario/evidence validation | `@sebastienelet/agent-experiments@0.0.1`              | Collection evaluation maintenance        |
+| Herdr issue launch           | `@sebastienelet/herdr-issue-worktree` (not published) | Explicit Herdr issue workflows           |
 
 Evaluation CI remains pending the qualified
 `agent-experiments` interface; its validator is not copied here. Each skill declares its own other
