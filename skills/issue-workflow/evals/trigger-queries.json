@@ -51,6 +51,16 @@
       "query": "Implement the requested change on Bitbucket without a ticket.",
       "should_activate": false,
       "reason": "Ticketless work does not require issue policy or tracker access."
+    },
+    {
+      "query": "$implement ENG-482",
+      "should_activate": true,
+      "reason": "Implement composes ticket startup and the delivery mandate."
+    },
+    {
+      "query": "$implement ENG-482; commit locally; do not push",
+      "should_activate": true,
+      "reason": "Local delivery still requires ticket startup and respects the explicit limit."
     }
   ]
 }

@@ -35,14 +35,15 @@ report the affected step without claiming it ran.
 Select `unslop` for standalone revision. For drafting articles and documentation, select
 `writing-style` and `unslop` from the same package version.
 
-For the interview and issue-start paths, the initial selection is:
+For interview and development workflows, the initial selection is:
 
-| Selected path                   | Same-version prerequisites                                                                                                    |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `grill-me`                      | `grilling` for the interview                                                                                                  |
-| Direct `grilling`               | No caller skill; compositions require the authorized caller and its own prerequisites                                         |
-| `improve-codebase-architecture` | `codebase-design` for the survey; its `pr-verdict` catalogue; `grilling` after a candidate is selected                        |
-| `issue-start`                   | `issue-workflow` and `orchestrate`; `diagnosing-bugs`, `plan`, `tdd` and `implement` as their respective stages become needed |
+| Selected path                   | Same-version prerequisites                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `grill-me`                      | `grilling` for the interview                                                                                                          |
+| Direct `grilling`               | No caller skill; compositions require the authorized caller and its own prerequisites                                                 |
+| `improve-codebase-architecture` | `codebase-design` for the survey; its `pr-verdict` catalogue; `grilling` after a candidate is selected                                |
+| `implement`                     | `orchestrate`, `issue-workflow` for issue work and forge operations, and the `pr-verdict` catalogue. Load `plan` and `tdd` as needed. |
+| `bug-fix`                       | `orchestrate`, `diagnosing-bugs` and `implement` with its prerequisites. Use `issue-workflow` for issue work.                         |
 
 For conditional stages, inspect the selected specialist's own prerequisites as well: for example,
 `plan` uses `codebase-design`, `requirements-clarification` only when a decision may require human authority,
@@ -50,10 +51,20 @@ and the `pr-verdict` catalogue. `issue-workflow` needs only the selected tracker
 Reading the `pr-verdict` catalogue does not invoke its verdict workflow. Presence of these files does
 not establish that a host discovers or applies the skills.
 
-Use `implement` for changes, `bug-fix` for repairs and `plan` for planning, with `orchestrate` retaining
-the task across stages. `issue-start`, `issue-workflow` and `issue-spec` keep tracker
-(Linear or GitHub Issues) separate from forge (GitHub or Bitbucket): Linear + GitHub and
-Linear + Bitbucket are both supported paths. Probe only the selected providers.
+## From an issue to a pull request
+
+Use `$implement ENG-482` for a feature, refactoring or configuration change, or `$bug-fix OPS-451`
+to diagnose and repair a bug. Supply a full issue URL when the tracker or repository is ambiguous.
+
+For an eligible issue, the workflow starts or resumes its branch, carries out the change, verifies
+it, and commits and pushes the work branch. It opens or reuses a linked PR ready for review and
+follows required CI on the current head. Explicit constraints and repository rules take precedence.
+For local delivery, use `$implement ENG-482; commit locally; do not push` or the equivalent
+`$bug-fix` request. Approval, merge and deployment require separate authority.
+
+`issue-workflow` keeps the tracker (Linear or GitHub Issues) separate from the forge (GitHub or
+Bitbucket). Probe only the providers the task uses.
+
 Independent review is optional unless requested or
 already required; `code-review` handles review alone, `code-review-fix` local corrections and
 `pr-fix` authorized open-PR repair. No agent or Codex integration is mandatory for ordinary development.

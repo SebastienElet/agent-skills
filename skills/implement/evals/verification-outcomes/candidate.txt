@@ -31,8 +31,7 @@ request. For example: `Plan then implement invoice export, verify it and commit 
 push.` A plan-only request belongs to `plan` and authorizes no implementation. A request without
 a ticket is fully executable without tracker access or ticket creation.
 
-Preserve an enclosing workflow's owner and mandate. `issue-start` supplies issue context; it does
-not replace this implementation path. Explicit open-PR repair retains `pr-fix`; bug reproduction
+Preserve an enclosing workflow's owner and mandate. `issue-workflow` supplies issue context. Explicit open-PR repair retains `pr-fix`; bug reproduction
 and cause belong to `diagnosing-bugs`.
 
 ## Steps
@@ -43,7 +42,7 @@ and cause belong to `diagnosing-bugs`.
    commit, push, PR, tracker update and further delivery authority distinct. Do not restart
    completed preparation or introduce an approval between already authorized stages.
 
-2. **Ground the work.** With a ticket, compose `issue-start` and `issue-workflow` unless their
+2. **Ground the work.** With a ticket, compose `issue-workflow` unless their
    current verified context is already available. On their return, resume this step rather than
    calling startup again. Retain their eligibility, exact branch/PR and provider limits. Without
    a ticket, inspect Git state, remotes and any existing work directly; preserve unrelated changes.
@@ -144,7 +143,7 @@ and cause belong to `diagnosing-bugs`.
    within existing authority. Verify the committed
    delta and, after an authorized push, the remote revision. Read CI for that exact revision;
    missing, pending, failed or inaccessible checks are not success. With a ticket, let
-   `issue-start` own PR association and `issue-workflow` govern completion evidence and any
+   `issue-workflow` handle PR association, completion evidence and any
    permitted tracker writes. Without one, omit tracker operations. Recover uncertain external
    effects through `orchestrate` before retrying, then independently read back the actual
    delivery result. Do not infer approval, merge or deployment permission from a push or PR.
@@ -180,7 +179,7 @@ and cause belong to `diagnosing-bugs`.
 ## Gotchas
 
 - **Startup becomes development** — issue eligibility is reported as task completion; consume
-  `issue-start`'s context and continue the original change without re-entering startup.
+  the verified issue context and continue the original change without re-entering startup.
 - **One unit goes green** — other criteria or consumers remain broken; verify the complete
   candidate before assessing delivery.
 - **A saved plan becomes authority** — stale implementation choices survive contrary code;

@@ -2,7 +2,9 @@
 
 `cases.json` contains synthetic application/forge cases and their executable oracles.
 `conditions.json` freezes the common instructions and the baseline, deletion and reduction
-alternatives. The `*-final` variants restore the general speculative-isolation guard identified
+alternatives. The frozen variants refer to the [issue startup skill at the source revision](https://github.com/SebastienElet/agent-skills/blob/04726818fcee7d87203572f6005744a1d5cb0ee6/skills/issue-start/SKILL.md).
+Replay them with the captured instructions to preserve their input fingerprints.
+The `*-final` variants restore the general speculative-isolation guard identified
 in review. `protocol.json` records the planned observations, controls, environment and limits.
 
 Read the [archived summary](https://github.com/SebastienElet/agent-skills/blob/b63e5f44cc61abf978a804bd49c2a84a2930eaff/evals/requirements-clarification/2026-11-17-mandate/summary.json),

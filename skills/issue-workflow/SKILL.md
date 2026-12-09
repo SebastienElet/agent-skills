@@ -21,10 +21,26 @@ state nor a merge proves acceptance criteria.
 
 ## Usage
 
-Load `issue-workflow` alongside `issue-start`. Do not invoke it alone to shape,
-implement or review an issue. An explicit request to verify merged work enters the verification pass
-in [completion evidence](references/completion-evidence.md). Without a ticket, return to the task
-owner under `orchestrate`; do not require tracker access or create an issue to continue.
+Compose `issue-workflow` from `implement` or `bug-fix` when the request names a ticket.
+The active workflow owns the task from startup through delivery. An explicit request to verify merged
+work enters the verification pass in [completion evidence](references/completion-evidence.md).
+Standalone work can proceed without tracker access.
+
+## Delivery mandate
+
+A request to implement or fix an eligible ticket defaults to a commit, an ordinary push of the
+verified work branch, and a linked PR ready for review after local readiness checks. Continue in
+the same task until required remote CI succeeds on the current PR head or a concrete blocker
+prevents delivery. Diagnose failures attributable to the change, repair them within scope and
+recheck the new head.
+
+Explicit user limits and applicable repository rules take precedence. For `commit locally; do not
+push` or `local only`, verify and commit locally within the requested scope. Skip pushes and PR
+changes. Perform only tracker writes the user separately authorizes. If a local restriction prevents required remote verification,
+report that missing evidence with the local result. Without an implementation or repair request
+on a ticket, use only the delivery authority provided by that request or its governing policy.
+This default covers normal issue-to-PR association and supported startup transitions within
+the mandate. Approval, merge, force-push and deployment require separate authority.
 
 ## Steps
 
@@ -39,11 +55,14 @@ owner under `orchestrate`; do not require tracker access or create an issue to c
    nothing about another. Missing write access need not prevent an authorized read-only result.
 3. Read ownership, current state, hierarchy, blockers and exact work links from structured tracker
    data. Exhaust relevant relation and child pages. Apply the selected tracker's ownership and
-   lifecycle policy in the transport reference. Missing required fields or permissions are unknown,
-   never empty relations or permission to self-assign. Recheck eligibility before starting work.
+   lifecycle policy in the transport reference. Stop startup for terminal issues, active blockers or
+   open direct children. Missing required fields or permissions leave eligibility unknown. Recheck
+   eligibility before starting work.
 4. Read branches from Git and pull-request state, source repository/branch, target, canonical URL
    and checks from the selected forge. A title match never establishes an association. Distinguish
-   open, merged, closed without merge, missing and inaccessible pull requests.
+   open, merged, closed without merge, missing and inaccessible pull requests. For implementation
+   or repair, follow [start or resume](references/startup.md#start-or-resume). At authorized PR
+   delivery, follow [associate the pull request](references/startup.md#associate-the-pull-request).
 5. Before changing evidence or completing from merged work, read
    [completion evidence](references/completion-evidence.md). Its evidence semantics apply to both
    trackers; its dated Linear guard observations apply only to that transport. A required
@@ -79,4 +98,5 @@ owner under `orchestrate`; do not require tracker access or create an issue to c
 - Apply the completion-evidence guard to direct description-dependent state writes and parent
   completion. For GitHub closing links, apply the GitHub adapter's publication policy.
 - Never invent GitHub workflow states, impose Projects, or treat a closed issue as proof of acceptance.
-- Never infer push, PR publication, approval, merge or tracker-write authority from skill activation.
+- Apply the delivery default only to the user's request to implement or repair an eligible ticket.
+  Verify repository, branch, permissions and mandate before writes.

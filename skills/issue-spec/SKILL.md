@@ -162,7 +162,7 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
 - Never mutate a tracker from this procedure. Requested new publication uses `issue-creation` and
   its separate authority; simplification never enters publication or existing-issue editing.
 - Never activate solely for implementation startup, status lookup, tracker synchronization or
-  automatic interview follow-up; `issue-start` owns starting from an existing issue.
+  automatic interview follow-up. `implement` and `bug-fix` own execution from an existing issue.
 
 ## References
 
