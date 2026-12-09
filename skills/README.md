@@ -26,7 +26,6 @@ This directory is the canonical source for user-scoped agent skills.
 | `implement`                     | Carry an authorized feature, refactoring or configuration change through implementation, verification and delivery. |
 | `improve-codebase-architecture` | Survey architectural friction and present improvement candidates.                                                   |
 | `issue-creation`                | Draft, validate, review, and publish tracker issues across forges.                                                  |
-| `issue-start`                   | Start or resume implementation from a Linear or GitHub issue.                                                       |
 | `issue-workflow`                | Apply shared issue execution and completion policy.                                                                 |
 | `orchestrate`                   | Preserve task ownership and state across skill transitions.                                                         |
 | `plan`                          | Prepare an architecture or actionable development plan.                                                             |

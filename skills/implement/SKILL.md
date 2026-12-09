@@ -25,14 +25,16 @@ review is required by this skill alone.
 
 ## Usage
 
-Use `$implement <change>` or `/implement <change>`, or apply it to an ordinary implementation
-request. For example: `Plan then implement invoice export, verify it and commit locally; do not
-push.` A plan-only request belongs to `plan` and authorizes no implementation. A request without
-a ticket is fully executable without tracker access or ticket creation.
+Use `$implement <change or issue>` or `/implement <change or issue>`, or apply it to an ordinary
+implementation request. For example, `$implement ENG-482` starts or resumes the issue, implements
+and verifies the change, then commits, pushes, delivers a linked PR ready for review and follows
+required CI under the [issue delivery mandate](../issue-workflow/SKILL.md#delivery-mandate).
+`$implement ENG-482; commit locally; do not push` ends at the verified local commit.
+A plan-only request belongs to `plan`. Without a ticket, use the request's delivery mandate and
+proceed without tracker access.
 
-Preserve an enclosing workflow's owner and mandate. `issue-start` supplies issue context; it does
-not replace this implementation path. Explicit open-PR repair retains `pr-fix`; bug reproduction
-and cause belong to `diagnosing-bugs`.
+Preserve an enclosing workflow's owner and mandate. Use `bug-fix` for authorized bug repair,
+including reproduction and cause, and `pr-fix` for explicit open-PR repair.
 
 ## Steps
 
@@ -45,10 +47,10 @@ and cause belong to `diagnosing-bugs`.
    restricted; an existing PR alone grants neither. Do not restart completed preparation or
    introduce an approval between already authorized stages.
 
-2. **Ground the work.** With a ticket, compose `issue-start` and `issue-workflow` unless their
-   current verified context is already available. On their return, resume this step rather than
-   calling startup again. Retain their eligibility, exact branch/PR and provider limits. Without
-   a ticket, inspect Git state, remotes and any existing work directly; preserve unrelated changes.
+2. **Ground the work.** With a ticket, compose `issue-workflow` for the delivery mandate and
+   startup. Reuse verified eligibility, exact branch and PR and provider limits when still current.
+   Continue implementation in the same turn after startup. Without a ticket, inspect Git state,
+   remotes and any existing work directly. Preserve unrelated changes.
    Locate the affected flow and consumers, then inspect current code, instructions, contracts,
    applicable ADRs in force and existing checks. A ticket or saved plan supplies constraints to
    verify, not a historical implementation recipe. Resolve discoverable facts from sources.
@@ -169,13 +171,19 @@ and cause belong to `diagnosing-bugs`.
    failed lookup is not absence. Push normally with hooks active and an explicit destination; stop
    on rejection, preserve concurrent work and report the mismatch. Never turn it into
    a force-push, hook bypass or replacement branch/PR without authority. Verify the committed delta
-   and, after an authorized push, the remote revision. Read CI for that exact revision; missing,
-   pending, failed or inaccessible checks are not success. When required proof is missing, launch
-   the relevant CI on the task's own branch under its verification mandate without renewed consent,
-   unless an applicable prohibition or resource policy forbids it. Reuse a matching active run;
-   “wait for the result” does not itself forbid launching a missing check. With a ticket, let
-   `issue-start` own PR association and `issue-workflow` govern completion evidence and any
-   permitted tracker writes. Before handing off a GitHub PR with a provisional issue reference,
+   and, after an authorized push, the remote revision. Open or reuse the PR once local readiness
+   checks pass and the mandate permits. For new PRs and existing drafts, use the state that triggers
+   required CI once the gates that precede that state pass. For example, mark an existing draft
+   ready if required CI runs only on `ready_for_review` and the mandate and repository rules allow
+   that transition. With a ticket, use `issue-workflow` for PR association, completion evidence
+   and tracker writes.
+   Wait for required checks on the current PR head when the delivery mandate includes CI. Reuse
+   active runs, or start a missing run on the task branch when the forge and mandate permit.
+   Diagnose and fix failures attributable to the change, push through the same procedure and wait
+   on the new head. Report missing, failed or inaccessible checks distinctly when a concrete
+   blocker prevents successful verification. If the PR is still a draft, mark it ready when the
+   applicable gates pass and the mandate permits. Recheck the head, PR state and required CI after
+   any readiness transition before reporting the result. For a provisional GitHub issue reference,
    apply the GitHub adapter's closing-link recheck to the latest observed evidence.
    Without a ticket, omit tracker operations. Recover uncertain external
    effects through `orchestrate` before retrying, then independently read back the actual
@@ -211,8 +219,8 @@ and cause belong to `diagnosing-bugs`.
 
 ## Gotchas
 
-- **Startup becomes development** — issue eligibility is reported as task completion; consume
-  `issue-start`'s context and continue the original change without re-entering startup.
+- **Startup becomes the stopping point** — eligibility and checkout leave the change undone.
+  Continue implementation immediately with the verified issue context.
 - **One unit goes green** — other criteria or consumers remain broken; verify the complete
   candidate before assessing delivery.
 - **A saved plan becomes authority** — stale implementation choices survive contrary code;
@@ -223,7 +231,8 @@ and cause belong to `diagnosing-bugs`.
 ## Constraints
 
 - Never implement from a plan-only or review-only request, or exceed the original scope.
-- Never infer publication, tracker writes, approval, merge or deployment authority from this path.
+- Apply the issue delivery default within its scope and honor explicit limits. Require separate
+  authority for approval, merge and deployment.
 - Never require a ticket, unrelated forge tooling, specific agent, subagent or model.
 - Never copy specialist loops, add a mirror test, prose validator or new verification gate.
 - Never declare the whole result delivered from a local unit, delegate report or stale CI result.
@@ -234,8 +243,10 @@ These pinned inspirations inform the composition; local skills and the mandate g
 
 - [Feature](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/feature.md):
   retain overall responsibility, dependency-aware units and verification of consumers. Adapt
-  delegation to available authority and isolation; omit mandatory models, parallel competitions,
-  commits and PR publication.
+  delegation to available authority and isolation. Use the issue delivery mandate for publication.
+- [Opening a PR](https://github.com/cursor/plugins/blob/e8c120c934bfba4e95da2644a9fa573181c92bff/pstack/skills/poteto-mode/playbooks/opening-a-pr.md)
+  and [Autopilot-stack](https://github.com/cursor/plugins/blob/e8c120c934bfba4e95da2644a9fa573181c92bff/pstack/skills/poteto-mode/playbooks/autopilot-stack.md)
+  inform review-ready publication and the required CI stopping point for ticket work.
 - [Multi-phase plan](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md):
   retain evidence for units and a standalone plan boundary through local `plan`. Omit plan
   templates, validators, schedulers and universal live/performance lanes; an existing mandate
