@@ -16,12 +16,14 @@ metadata:
 ## Overview
 
 Turn a head-specific verdict into reviewed corrections on the contributor's branch. The explicit
-repair request authorizes edits, commits, a standard push to that branch and, once the repaired
-head is independently approved with green required CI, the question that precedes the native forge
-approval of that head. It does not authorize a force-push, issue creation, verdict publication,
-native approval, merge or merge queue entry: verdict publication and approval each wait for the
-user's explicit answer in step 8. The repaired head earns its own verdict from a
-fresh context because the context that wrote a fix cannot independently validate it.
+repair request authorizes edits, commits and a standard push to that branch. Without an explicit
+upfront mandate, native approval waits for the user's answer in step 8; merge or merge queue entry
+requires its own explicit request. An upfront mandate naming approval and merge or queue entry
+authorizes those actions without another confirmation once the final pushed SHA passes the
+step 8 gate, including independent approval, green required CI and a session account other than
+the PR author. It never authorizes force-push, issue creation or verdict publication.
+The repaired head earns its own verdict from a fresh context because the context that wrote a fix
+cannot independently validate it.
 Accumulate corrections and dispositions in a local journal across passes and sessions. Prepare
 the factual description diff locally. Present it at the publication gate with its own authorization.
 Publish a cumulative repair record only after independent approval and required CI on the current
@@ -32,6 +34,10 @@ head, subject to the user's publication limits.
 `/pr-fix <pr-number|pr-url>` — review the current head, apply bounded corrections, push them to the
 PR source branch, return a verdict on the pushed head, then, when it qualifies, ask the user whether
 to publish that verdict and approve it natively.
+
+`/pr-fix <pr-number|pr-url> — fix, approve natively, then merge (or enqueue) once qualified`
+also authorizes the named delivery actions through the final-head gate without a second approval
+or merge confirmation. Approval alone authorizes neither merge nor queue entry.
 
 Only an explicit `$pr-fix` or `/pr-fix` invocation selects this workflow, including when resuming
 a journal. A request only to judge, approve or re-review a PR must not mutate the branch; activate
@@ -54,7 +60,9 @@ its correction and evidence here without starting another workflow.
    or local draft; it does not select a remote destination. For an authorized repair, state the
    planned effects: local preparation, standard source-branch push and the factual repair summary
    after independent approval and required CI. Distinguish these from description edits, verdict
-   publication and native approval, which retain their separate step 8 authorizations.
+   publication, native approval and merge or queue entry. Record any explicit upfront mandate
+   for approval and merge or queue entry separately; do not infer it from the repair invocation.
+   Description edits and verdict publication retain their separate step 8 authorizations.
    Apply explicit limits per action; never substitute a description edit for a forbidden comment.
    Recover and record each permission and refusal with its source and scope in the journal, and
    carry them through delegation and resumption without expanding or reconfirming valid authority.
@@ -201,7 +209,7 @@ its correction and evidence here without starting another workflow.
    summary in step 8, subject to the user's limits. Description, verdict and native approval
    follow their respective authorizations there.
 
-8. **Reconcile findings and present publication choices.** Prepare the local
+8. **Reconcile findings and apply delivery authority.** Prepare the local
    [description diff](references/native-approval.md#description-preparation) from the final
    candidate even when no push or publication follows. Preserve it on pause.
 
@@ -216,15 +224,18 @@ its correction and evidence here without starting another workflow.
    decision and its evidence to the independent reassessment.
 
    Re-read the head and checks. Proceed to publication only with independent `approved`, required
-   remote CI successful on the same SHA and no pending correction. When no remote check is required,
+   remote CI successful on the same anchored, pushed SHA and no pending correction or open blocking
+   reservation. When no remote check is required,
    record that fact. A moved head requires re-anchoring. Failed or pending CI or essential missing
    evidence keeps publication pending. A merge alone supplies no reviewed-head evidence.
 
    After these checks pass, read and follow the [step 8 publication protocol](references/native-approval.md#step-8-publication-protocol)
-   even when native approval is not performed.
+   even when native approval is not performed. Apply a valid upfront approval/merge mandate without
+   another confirmation; otherwise retain the default question. Execute only the named merge or
+   queue action under [merge delivery](references/native-approval.md#merge-delivery).
 
-9. **Close or pause the repair.** Report the final SHA, verdict, native approval state, journal path
-   and description draft with its publication status. Give the summary URL or the reason it was
+9. **Close or pause the repair.** Report the final SHA, verdict, native approval and merge or queue
+   state, journal path and description draft with its publication status. Give the summary URL or the reason it was
    not published. If incomplete, report unresolved work once with its resumption conditions after
    pursuing independent work. On Bitbucket, report the PR state
    beside the reviewer approval. Keep the journal across sessions and after publication; a later
@@ -250,9 +261,9 @@ its correction and evidence here without starting another workflow.
   decision appears without consent or each pass solicits premature replies. Keep intermediate
   results in the journal and publish the cumulative factual summary after final approval and CI;
   publish the verdict only on the user's "publish and approve" answer.
-- **The invocation is read as consent to approve** — the PR is approved, and its verdict possibly
-  published, on a head the user never saw presented. Present the verdict, draft and question in
-  step 8 and act only on the explicit answer, re-asking when the head moved.
+- **The invocation is read as consent to approve** — repair authority expands into approval or
+  merge. Recover an explicit upfront mandate for each action; otherwise ask in step 8. A moved
+  head invalidates its evidence and a head-specific answer, requiring renewed review and CI.
 - **The record follows commits instead of mechanisms** — commits expose chronology but omit why a
   correction works, while one problem may span several commits. Keep mechanisms and proofs in the
   journal and summarize the final behavior once per corrected problem in the public comment.
@@ -260,7 +271,7 @@ its correction and evidence here without starting another workflow.
   PR path outside the checkout and reload it whenever another session resumes the repair.
 - **The repair record stands in for the approval** — the PR shows a published summary and an
   `approved` review while the forge still lacks a reviewer approval, so merge checks and teammates
-  wait on an action nobody performed. Approve natively in step 8 once the user's answer allows it,
+  wait on an action nobody performed. Approve natively in step 8 once the user's mandate allows it,
   verify it by reading approvals back, and state its absence explicitly whenever it was refused,
   declined or not performed.
 - **A Bitbucket approval read as a PR state** — the reviewer's `approved` participant flag is
@@ -287,14 +298,16 @@ its correction and evidence here without starting another workflow.
   Publish a verdict
   only after the user answers "publish and approve" on the presented head.
 - Never approve natively before independent `approved`, successful required remote CI on the
-  freshly re-read head and no pending correction, without the user's explicit "publish and approve"
-  or "approve only" answer on that head, against an explicit user prohibition, or on a PR the
-  authenticated account authored.
+  freshly re-read pushed head and no pending correction or open blocking reservation, without an
+  explicit upfront approval mandate or the user's "publish and approve" or "approve only" answer
+  on that head, against an explicit user prohibition, or on a PR the authenticated account authored.
 - Never propose approval for `approved with reservations`; continue authorized lift work and
   report residual evidence limits or reserved decisions with their lift conditions.
 - Never report a native approval that was not read back from the forge, and never replace a
   refused or uncertain approval with a comment, task or reaction.
 - Never merge a PR or add it to a merge queue from repair authority or a native approval.
+  Require an explicit mandate for that action and the same final-head gate; an upfront mandate
+  needs no second confirmation once those conditions hold.
 - Never publish a repair summary before independent `approved` and successful required remote CI
   on the current head; pause with the journal intact when that condition is unmet.
 - Never create a new repair comment merely because the SHA changed; use the stable PR marker,
