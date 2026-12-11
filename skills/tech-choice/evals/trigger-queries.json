@@ -1,0 +1,36 @@
+{
+  "skill": "tech-choice",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "Compare Redis, an in-process LRU, and Postgres advisory locks for this rate-limit design and draft an ADR",
+      "should_activate": true,
+      "reason": "Open technology options on a sourced grid with an ADR draft are tech-choice"
+    },
+    {
+      "query": "Plan delegated the runtime choice between Bun and Node; compare them on the fixed grid",
+      "should_activate": true,
+      "reason": "Plan-delegated open stack choices still use tech-choice"
+    },
+    {
+      "query": "We still have not picked a queue library; evaluate BullMQ versus a native Postgres queue",
+      "should_activate": true,
+      "reason": "An unsettled dependency choice triggers tech-choice even without naming the grid"
+    },
+    {
+      "query": "Implement the already-chosen Redis rate limiter; the ADR is merged",
+      "should_activate": false,
+      "reason": "Settled choices move to implement, not another comparison"
+    },
+    {
+      "query": "Prepare a product plan for the billing milestone; no technology choice is open",
+      "should_activate": false,
+      "reason": "Product planning without an open tech choice belongs to plan/issue-spec"
+    },
+    {
+      "query": "Review the ADR prose for clarity only; do not reopen the options",
+      "should_activate": false,
+      "reason": "Editorial review of a settled ADR is not a tech-choice comparison"
+    }
+  ]
+}

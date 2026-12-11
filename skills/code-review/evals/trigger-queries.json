@@ -1,0 +1,36 @@
+{
+  "skill": "code-review",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "Review my uncommitted local changes for standards and requirement compliance; do not modify files",
+      "should_activate": true,
+      "reason": "Local diff review before commit is the core code-review trigger"
+    },
+    {
+      "query": "Review this feature branch against the requirements before I commit",
+      "should_activate": true,
+      "reason": "Branch review prior to commit stays on code-review"
+    },
+    {
+      "query": "Local implementation finished its checks; run an independent review of the current changes only",
+      "should_activate": true,
+      "reason": "Local implementation needing review selects code-review even without a commit"
+    },
+    {
+      "query": "Deliver a merge verdict on open PR 881",
+      "should_activate": false,
+      "reason": "Open-PR merge verdicts belong to pr-verdict"
+    },
+    {
+      "query": "Fix the blocking review findings on open PR 881",
+      "should_activate": false,
+      "reason": "Open-PR repairs belong to pr-fix"
+    },
+    {
+      "query": "Implement the authorized feature and commit locally",
+      "should_activate": false,
+      "reason": "Implementation belongs to implement, not review"
+    }
+  ]
+}
