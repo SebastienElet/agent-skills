@@ -140,6 +140,8 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
    Exercise any widening of accepted file types, quotas or origins in pre-production before
    production exposure. Record the environment and result; a local test does not establish that
    rollout evidence, and unavailable access remains an explicit delivery limit.
+   For an observable UI change, capture and publish [visual evidence](references/visual-evidence.md)
+   as part of this verification and PR delivery. Skip media when the UI is unchanged.
 
 6. **Honor the review boundary.** Independent review remains optional unless requested or
    already required. Use the existing review or correction workflow for that authorized scope
