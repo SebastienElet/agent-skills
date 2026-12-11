@@ -2,22 +2,21 @@
 import { statSync, readFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { z } from "zod";
-
-const absolutePath = z
-  .string()
-  .min(1)
-  .refine(isAbsolute, "must be an absolute path");
-const environmentSchema = z.object({
-  HOME: absolutePath.optional(),
-  CLAUDE_CONFIG_DIR: absolutePath.optional(),
-});
 
 try {
-  const environment = environmentSchema.parse({
+  const environment = {
     HOME: process.env.HOME || undefined,
     CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR || undefined,
-  });
+  };
+  const invalidPaths = Object.entries(environment)
+    .filter(([, path]) => path !== undefined && !isAbsolute(path))
+    .map(([name]) => ({
+      code: "custom",
+      path: [name],
+      message: "must be an absolute path",
+    }));
+  if (invalidPaths.length > 0)
+    throw new Error(JSON.stringify(invalidPaths, null, 2));
   const config =
     environment.CLAUDE_CONFIG_DIR ??
     (environment.HOME ? join(environment.HOME, ".claude") : undefined);

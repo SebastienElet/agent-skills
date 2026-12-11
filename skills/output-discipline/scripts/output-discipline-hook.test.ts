@@ -12,7 +12,6 @@ import { tmpdir } from "node:os";
 
 const temporaryDirectories: string[] = [];
 const executable = resolve(import.meta.dir, "output-discipline-hook.ts");
-const packageRoot = resolve(import.meta.dir, "../../..");
 
 afterEach(async () => {
   await Promise.all(
@@ -30,7 +29,6 @@ async function fixture(body?: string) {
   await mkdir(scripts, { recursive: true });
   await mkdir(join(home, ".claude"), { recursive: true });
   await copyFile(executable, join(scripts, "output-discipline-hook.ts"));
-  await symlink(join(packageRoot, "node_modules"), join(root, "node_modules"));
   if (body !== undefined) await writeFile(join(scripts, "../SKILL.md"), body);
   return {
     root,
@@ -39,11 +37,15 @@ async function fixture(body?: string) {
     marker: join(home, ".claude/.output-discipline-always"),
     run: async (
       extraEnvironment: Readonly<
-        Partial<Record<"HOME" | "CLAUDE_CONFIG_DIR", string>>
+        Partial<Record<"HOME" | "CLAUDE_CONFIG_DIR", string | undefined>>
       > = {},
     ) => {
       const child = Bun.spawn(
-        [process.execPath, join(scripts, "output-discipline-hook.ts")],
+        [
+          process.execPath,
+          "--no-install",
+          join(scripts, "output-discipline-hook.ts"),
+        ],
         {
           cwd: home,
           env: { HOME: home, ...extraEnvironment },
@@ -121,6 +123,34 @@ test("a custom config directory alone controls opt-in", async () => {
   );
 });
 
+test.each(["", undefined])(
+  "an absolute custom config works without HOME: %j",
+  async (home) => {
+    const setup = await fixture("Visible");
+    await writeFile(setup.marker, "");
+    expect(
+      await setup.run({
+        HOME: home,
+        CLAUDE_CONFIG_DIR: join(setup.home, ".claude"),
+      }),
+    ).toEqual({
+      status: 0,
+      stdout:
+        "OUTPUT DISCIPLINE ACTIVE (always-on). The ruleset below applies to every response.\n\nVisible\n",
+      stderr: "",
+    });
+  },
+);
+
+test("an empty custom config falls back to HOME", async () => {
+  const setup = await fixture("Visible");
+  await writeFile(setup.marker, "");
+  const result = await setup.run({ CLAUDE_CONFIG_DIR: "" });
+  expect(result.status).toBe(0);
+  expect(result.stderr).toBe("");
+  expect(result.stdout).toContain("Visible\n");
+});
+
 test.each([false, true])(
   "unavailable packaged source warns without blocking or reading cwd: directory=%s",
   async (directory) => {
@@ -136,17 +166,78 @@ test.each([false, true])(
   },
 );
 
-test.each([
-  { HOME: "" },
-  { HOME: "relative" },
-  { CLAUDE_CONFIG_DIR: "relative" },
-])("invalid environment warns without blocking: %j", async (environment) => {
+test.each(["HOME", "CLAUDE_CONFIG_DIR"])(
+  "a relative %s warns without blocking",
+  async (variable) => {
+    const setup = await fixture("Visible");
+    await writeFile(setup.marker, "");
+    expect(await setup.run({ [variable]: "relative" })).toEqual({
+      status: 0,
+      stdout: "",
+      stderr: `output-discipline: [
+  {
+    "code": "custom",
+    "path": [
+      "${variable}"
+    ],
+    "message": "must be an absolute path"
+  }
+]\n`,
+    });
+  },
+);
+
+test.each(["", undefined])(
+  "missing paths warn without blocking: %j",
+  async (value) => {
+    const setup = await fixture("Visible");
+    await writeFile(setup.marker, "");
+    expect(await setup.run({ HOME: value, CLAUDE_CONFIG_DIR: value })).toEqual({
+      status: 0,
+      stdout: "",
+      stderr:
+        "output-discipline: HOME is required when CLAUDE_CONFIG_DIR is unset\n",
+    });
+  },
+);
+
+test("both relative paths appear in the diagnostic in environment order", async () => {
+  const setup = await fixture("Visible");
+  expect(
+    await setup.run({ HOME: "relative", CLAUDE_CONFIG_DIR: "relative" }),
+  ).toEqual({
+    status: 0,
+    stdout: "",
+    stderr: `output-discipline: [
+  {
+    "code": "custom",
+    "path": [
+      "HOME"
+    ],
+    "message": "must be an absolute path"
+  },
+  {
+    "code": "custom",
+    "path": [
+      "CLAUDE_CONFIG_DIR"
+    ],
+    "message": "must be an absolute path"
+  }
+]\n`,
+  });
+});
+
+test("a relative HOME warns even with an absolute custom config", async () => {
   const setup = await fixture("Visible");
   await writeFile(setup.marker, "");
-  const result = await setup.run(environment);
+  const result = await setup.run({
+    HOME: "relative",
+    CLAUDE_CONFIG_DIR: join(setup.home, ".claude"),
+  });
   expect(result.status).toBe(0);
   expect(result.stdout).toBe("");
-  expect(result.stderr).toContain("output-discipline:");
+  expect(result.stderr).toContain('"HOME"');
+  expect(result.stderr).toContain("must be an absolute path");
 });
 
 test("an inaccessible marker path warns without blocking", async () => {
