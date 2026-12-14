@@ -1,22 +1,28 @@
 # Native approval
 
-Read this in step 8: evaluate the gate before asking the user, and run the procedure only after
-their answer allows approval and before building the repair record. A
-repository's own forge skill wins over these raw commands. `pr-verdict` never runs this procedure:
+Read this in step 8: evaluate the gate and recovered authority before asking the user, and run the
+procedure only when their explicit upfront mandate or step 8 answer allows approval, before
+building the repair record. A repository's own forge skill wins over these raw commands.
+`pr-verdict` never runs this procedure:
 native approval belongs to the `pr-fix` invocation, not to the composed review.
 
 ## Gate
 
 Approve only when every condition holds on one freshly read head SHA:
 
-- the latest independent verdict is exactly `approved` and concerns that SHA;
+- that SHA is anchored and pushed to the verified PR source branch;
+- the latest independent verdict is exactly `approved` on that SHA, with no open blocking reservation;
 - the required remote CI succeeded on that SHA, or the journal records that none is required;
 - no correction, push or reconciliation remains pending;
 - the user has not forbidden approval in this invocation or an earlier message about this PR;
-- the authenticated account is not the PR author.
+- both identities are verified and the authenticated account is not the PR author.
 
-Approving additionally requires the user's explicit "publish and approve" or "approve only" answer
-to the step 8 question, given for this SHA. A moved head voids the answer.
+Approving additionally requires either an explicit upfront mandate naming native approval for this
+PR or the user's "publish and approve" or "approve only" answer to the step 8 question for this SHA.
+Record its source and action scope; a repair invocation or general instruction to finish is
+insufficient. A later prohibition wins. A moved head voids a head-specific answer and all stale
+review/CI evidence. An upfront mandate covering the final repaired head remains valid within its
+scope, but approval waits for that new pushed SHA to pass the entire gate again.
 
 A failed condition records `approval: not performed — <condition>` in the journal's `Delivery` line
 and skips the forge call.
@@ -107,8 +113,15 @@ Read this protocol whenever step 8 continues past its verdict, CI and pending-co
 The repair-record construction and publication rules below apply even when native approval is not
 performed for an own PR, a user prohibition or a user decline, and when approval is already present.
 
-When the [approval gate](#gate) holds, present these three items, alongside any proposed
-description diff and its separate question, and wait for the applicable answers:
+When the [approval gate](#gate) holds and an explicit upfront native-approval mandate applies,
+report the independent verdict, final head SHA and CI SHA, then approve without asking again.
+Keep the verdict comment and description diff local unless separately authorized under this
+protocol; optional publication choices must not delay authorized approval or merge delivery.
+The mandate authorizes only its named actions, never verdict publication, description edits or
+withdrawal by implication. Approval-only authority leaves merge and queue entry unauthorized.
+
+Without that upfront approval mandate, keep the default: present these three items, alongside any
+proposed description diff and its separate question, and wait for the applicable answers:
 
 1. the independent verdict (`approved`), the head SHA and the SHA of the CI run;
 2. the draft verdict comment, built from `pr-verdict/assets/comment-template.md` in the PR's
@@ -119,13 +132,14 @@ description diff and its separate question, and wait for the applicable answers:
    the already authorized factual repair summary, subject to publication limits; "do nothing"
    stops all pending remote writes, including that summary and description edits.
 
-Never publish the verdict or approve before an explicit answer; the invocation of this workflow,
-an earlier general authorization or silence is not one. The answer binds the presented SHA: after
-it, re-read the head, and if it moved discard the answer and ask again on the new head. When no
-user can answer, keep the journal pending, record the awaited answer and report it.
+Never publish the verdict before its explicit answer, or approve without the gate's explicit
+approval authority; the invocation of this workflow, an earlier general authorization or silence
+is not one. The step 8 answer binds the presented SHA: after it, re-read the head, and if it moved
+discard the answer and ask again on the new head. When this question is required and no user can
+answer, keep the journal pending, record the awaited answer and report it.
 
-Present the description diff against its captured body at this same gate when there is a change,
-including on an own PR or when approval is otherwise unavailable. Ask separately whether to apply
+In the default question flow, present any description diff against its captured body at this same
+gate, including on an own PR or when approval is otherwise unavailable. Ask separately whether to apply
 that exact diff. Record the authorization with the full original raw body snapshot, proposed diff
 and PR head shown to the user. Keep those anchors when refreshing a draft. Respect each answer
 and any prior prohibition for the action it covers. A refusal
@@ -154,8 +168,10 @@ diff for fresh authorization, or retain it in the journal when no user can answe
 If the body changes material review inputs,
 refresh the affected review and suspend dependent publication until those inputs are reconciled.
 Re-evaluate independent approval, required CI and pending corrections after reassessment. If the
-verdict draft or its material evidence changes, the earlier answer does not authorize publishing
-the revised verdict or approving on that basis. Present the revised decision and obtain new consent.
+verdict draft or its material evidence changes, the earlier head-specific answer does not authorize
+publishing the revised verdict or approving on that basis. Present the revised decision and obtain
+new consent for those actions; an upfront approval mandate instead requires renewed independent
+approval and CI under the gate without another confirmation.
 Use a supported conditional write when the forge provides it. A read before a write alone
 cannot guarantee concurrency protection. After a write, independently read the resulting body
 and head and record what was observed. A mismatch or uncertain result pauses dependent publication.
@@ -180,8 +196,8 @@ and each transition in its linked evidence with account, SHA and time. A confirm
 present approval, a refusal, a user decline
 or prohibition, or an own PR lets publication continue with that outcome stated; an uncertain or
 withdrawn approval or an approval of unknown age when approval for this head was requested pauses it.
-The approval never authorizes merging or adding the PR to a merge queue; each requires a
-separate explicit request.
+The approval never authorizes merging or adding the PR to a merge queue; each requires an explicit
+request, which may be part of the upfront mandate. Apply [merge delivery](#merge-delivery).
 
 When the user's publication limits permit the factual repair record, build
 `assets/repair-record.md` from all journal passes in the PR's language: one opening sentence
@@ -199,3 +215,24 @@ the latest repair comment owned by the publishing account and replace its marker
 and replies. Pass the body through a file using `pr-verdict/references/forges.md` and save the
 returned comment ID, URL and published SHA in `Delivery`. After a timeout or uncertain response,
 re-read remote comments before retrying; if lookup fails, keep publication pending.
+
+## Merge delivery
+
+After permitted repair publication, execute only the explicitly requested merge or queue action.
+A valid upfront mandate needs no second confirmation. Repair authority, an approval alone or a
+request only to enqueue grants no authority for a different delivery action.
+
+Before acting, re-read the head, required CI, independent verdict and open findings, authenticated
+account, author, native approval and PR state. Require the entire [gate](#gate) on the final pushed
+SHA and a `confirmed` or `already present` native approval for that head. Missing identities,
+unknown-age or uncertain approval, an own PR, a moved head, pending/failed CI or an open blocking
+reservation blocks delivery. Re-anchor and refresh invalidated evidence after a head change;
+retain only mandate scope still applicable to the final repaired head.
+
+Use the repository's forge skill or the selected provider adapter and verify its supported merge
+or queue operation, permissions and head precondition before acting. Bind the operation to the
+reviewed SHA with a native expected-head condition; if unavailable, report the limitation and
+leave delivery pending. Respect merge protections; never force-push or bypass required checks.
+Read back the resulting PR or queue state and record it with the SHA in `Delivery`. Queue entry
+is not a completed merge. After an ambiguous response, reconcile remote state before retrying;
+an unreadable result stays pending, never reported as merged or queued.

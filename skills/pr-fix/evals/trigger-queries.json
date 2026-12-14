@@ -1,6 +1,6 @@
 {
   "skill": "pr-fix",
-  "version": "1.1",
+  "version": "1.2",
   "queries": [
     {
       "query": "/pr-fix 1042",
@@ -11,6 +11,16 @@
       "query": "$pr-fix 1042",
       "should_activate": true,
       "reason": "Explicit Codex invocation selects the repair workflow"
+    },
+    {
+      "query": "/pr-fix 1042. Fix the findings, approve natively and merge once the final pushed SHA has green required CI and an independent approved verdict. The session account is not the author.",
+      "should_activate": true,
+      "reason": "Explicit invocation carries an upfront approval and merge mandate, conditional on the final-head gate"
+    },
+    {
+      "query": "$pr-fix 1042. Fix, approve natively and enqueue once qualified; do not merge directly or publish the verdict.",
+      "should_activate": true,
+      "reason": "Explicit invocation authorizes approval and queue entry within separate action limits"
     },
     {
       "query": "Review this PR and correct the blockers directly on the contributor's branch",
