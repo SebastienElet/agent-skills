@@ -32,7 +32,12 @@ project instructions are discoverable.
    equivalent. Stop repeating the unchanged approach.
 2. Preserve the smallest useful evidence: failing command or review finding, relevant environment,
    agent, repository, harness fingerprint when available, and the recovery that succeeded or failed.
-3. Classify the cause as `task-specific`, `owned-defect`, `external-transient`, `missing-capability`,
+3. Trace the repeated outcome through at most five causal links, stopping at an evidenced cause
+   outside the agent's behavior, such as a permission, specification, tool limitation, or quota.
+   Include the chain in the `skip` or `propose` decision. Do not invent missing links; if the
+   external cause remains unestablished, choose `skip` and name the missing evidence and next
+   diagnostic action. Classify the supported cause as `task-specific`, `owned-defect`,
+   `external-transient`, `missing-capability`,
    or `harness-gap`. Choose `harness-gap` only when a reusable instruction, skill, tool preference,
    sequence, avoidance rule, or routing decision could plausibly change the outcome.
 4. Check current instructions, skills, ADRs, and official dependency behavior before proposing a
