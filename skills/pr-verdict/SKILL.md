@@ -134,6 +134,12 @@ says to post directly.
    race, jsdom nothing about a browser, an in-memory database nothing about PostgreSQL, one platform
    nothing about the others. If nothing exercises the changed code, that absence is the review's
    first finding, not a reason to announce green.
+   For an added test or manifest command, ask: **which repository-owned behavior would fail if this
+   addition were removed?** Request removal of tests that only exercise a third-party binary or
+   repeat declarative values; retain integration tests that protect the repository's composition
+   or behavior. Prefer a readable native command over a shell chain when it preserves the selected
+   inputs and guarantees within scope; moving the chain into a file is not that correction. A local
+   precedent alone justifies neither addition. Apply this check within the existing review mandate.
    In phase 4, read [behavior evidence](references/behavior-evidence.md#evidence-attribution-and-reuse)
    before attributing evidence, reusing observations or recording description evidence.
 
