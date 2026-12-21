@@ -75,6 +75,9 @@ its correction and evidence here without starting another workflow.
 
    Before another review or correction in step 1, read [journal recovery](references/repair-journal.md#recovery)
    to open or create the stable PR journal and reconcile its history and remaining budget.
+   For an upfront merge or queue mandate, run the
+   [delivery capability check](references/native-approval.md#delivery-capability) now. Record any
+   incompatibility before proceeding with independent repair work.
 
    After journal recovery, fetch the anchored objects without switching the caller's checkout.
    Reconcile any recovered charged slate with its worktree, local commits and the current

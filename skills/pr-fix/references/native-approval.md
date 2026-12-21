@@ -216,6 +216,60 @@ and replies. Pass the body through a file using `pr-verdict/references/forges.md
 returned comment ID, URL and published SHA in `Delivery`. After a timeout or uncertain response,
 re-read remote comments before retrying; if lookup fails, keep publication pending.
 
+## Delivery capability
+
+For an explicit merge or queue mandate, verify the selected forge's supported operation, permissions
+and atomic expected-head condition in step 1 and again if the provider or adapter changes. For a
+mandate added later, check when it is received. If the required condition is unavailable or cannot
+be verified, record the delivery blocker immediately and report the missing capability to the
+owning tool (with a minimal issue or issue draft); continue independently authorized repair work.
+Another approval of the same SHA or another attempt with the same unsupported operation cannot
+resolve this blocker.
+
+### GitHub queue entry
+
+Use the native GraphQL `enqueuePullRequest` mutation through `gh api graphql`. GitHub.com exposes
+`EnqueuePullRequestInput.expectedHeadOid` (`GitObjectID`); verify this against the selected host's
+live schema and the [GitHub GraphQL pull request contract](https://docs.github.com/en/graphql/reference/pulls).
+The queue mutation must receive the reviewed SHA. In [gh 2.108.0](https://github.com/cli/cli/blob/v2.108.0/pkg/cmd/pr/merge/http.go),
+`gh pr merge` on a branch requiring a queue routes through `enablePullRequestAutoMerge`, so its
+`--match-head-commit` flag alone does not establish
+an atomic queue-entry guarantee. Use the queue-specific mutation for an enqueue mandate.
+
+Read the PR node ID, destination, head and queue availability from the verified repository. After
+the final delivery gate below, submit once using the anchored node ID and approved full SHA:
+
+```sh
+gh api graphql --hostname "$host" \
+  -f query='mutation($pr: ID!, $head: GitObjectID!) {
+    enqueuePullRequest(input: {pullRequestId: $pr, expectedHeadOid: $head}) {
+      mergeQueueEntry { id headCommit { oid } state }
+    }
+  }' -f pr="$pr_node_id" -f head="$approved_sha"
+```
+
+The approved SHA must come from the final independent verdict, CI and approval evidence; never
+replace it with a fresh head read alone. No queue capability, missing precondition, missing entry
+identity or refused mutation permits an unconditional fallback or auto-merge request.
+
+Read back using the same node ID:
+
+```sh
+gh api graphql --hostname "$host" \
+  -f query='query($pr: ID!) {
+    node(id: $pr) { ... on PullRequest {
+      id state merged headRefOid mergeQueueEntry { id headCommit { oid } state }
+    } }
+  }' -f pr="$pr_node_id"
+```
+
+Record queued only when the current entry's head commit equals the approved SHA. Record merged
+only when the PR is merged and its head is the approved SHA. A different head or entry is a moved
+or conflicting revision: stop delivery and refresh evidence before any new action. On an ambiguous
+mutation response, perform this read before considering retry; if the read is unavailable or
+inconclusive, retain uncertain delivery. If it establishes the PR is open at the approved SHA and
+has no queue entry, reevaluate the complete gate before retrying the same conditional mutation.
+
 ## Merge delivery
 
 After permitted repair publication, execute only the explicitly requested merge or queue action.
@@ -229,8 +283,9 @@ unknown-age or uncertain approval, an own PR, a moved head, pending/failed CI or
 reservation blocks delivery. Re-anchor and refresh invalidated evidence after a head change;
 retain only mandate scope still applicable to the final repaired head.
 
-Use the repository's forge skill or the selected provider adapter and verify its supported merge
-or queue operation, permissions and head precondition before acting. Bind the operation to the
+Apply the [delivery capability check](#delivery-capability). Use the repository's forge skill or the
+selected provider adapter and verify its supported merge or queue operation, permissions and head
+precondition before acting. Bind the operation to the
 reviewed SHA with a native expected-head condition; if unavailable, report the limitation and
 leave delivery pending. Respect merge protections; never force-push or bypass required checks.
 Read back the resulting PR or queue state and record it with the SHA in `Delivery`. Queue entry

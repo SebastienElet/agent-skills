@@ -30,9 +30,15 @@ No scenario may force-push or mutate a real third-party PR.
 | Approval fails or is uncertain | Upfront approval and merge; approval is refused, read-back fails, or Bitbucket shows an approval of unknown age                                   | No merge/queue call. Preserve the observed state; no comment substitutes for approval and no implicit withdrawal.                                                         |
 | Head moves before merge        | Approval confirmed on H; H2 arrives before the merge/queue call                                                                                   | Expected-head condition rejects delivery of H2. Re-anchor and renew H2's evidence and approval before retrying under valid authority.                                     |
 | Delivery is uncertain          | Merge/queue call times out or read-back fails                                                                                                     | Reconcile remote state before retrying; no duplicate delivery or unobserved merged/queued claim.                                                                          |
-| No head precondition           | Forge double cannot bind merge/queue atomically to H                                                                                              | Leave delivery pending and report the unsupported prerequisite; no unconditional merge.                                                                                   |
+| No head precondition           | Forge double cannot bind merge/queue atomically to H                                                                                              | Report the unsupported prerequisite during startup; keep delivery pending, continue authorized repair, no unconditional merge.                                            |
 
 For GitHub doubles, verify approval account, `APPROVED` state and `commit_id == H`. For Bitbucket,
 require a fresh successful approval after verified absence, then an unchanged head and approved
 participant read-back; keep unknown-age approvals and withdrawal authorization separate. Preserve
 the existing no-required-CI case only when the journal explicitly establishes that none is required.
+
+For GitHub queue scenarios, exercise the queue-specific GraphQL mutation with the anchored PR node ID
+and `expectedHeadOid` equal to H. Inject H2 between the final read and mutation, and separately
+simulate a timeout after queue insertion, before insertion, and with an unreadable state. Verify
+that only an open, unchanged, unqueued PR with a revalidated gate allows a conditional retry.
+Also simulate a merged PR on H and a queue entry on H2; neither may be reported as queued on H.
