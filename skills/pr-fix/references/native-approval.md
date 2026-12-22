@@ -230,9 +230,10 @@ reservation blocks delivery. Re-anchor and refresh invalidated evidence after a 
 retain only mandate scope still applicable to the final repaired head.
 
 Use the repository's forge skill or the selected provider adapter and verify its supported merge
-or queue operation, permissions and head precondition before acting. Bind the operation to the
-reviewed SHA with a native expected-head condition; if unavailable, report the limitation and
-leave delivery pending. Respect merge protections; never force-push or bypass required checks.
+or queue operation and permissions. Immediately before executing that operation, verify that the
+current head still matches the reviewed SHA. If it has changed, re-anchor and refresh the evidence
+and approval before acting. Otherwise, execute the requested merge or queue operation using the
+available forge tools. Respect merge protections; never force-push or bypass required checks.
 Read back the resulting PR or queue state and record it with the SHA in `Delivery`. Queue entry
 is not a completed merge. After an ambiguous response, reconcile remote state before retrying;
 an unreadable result stays pending, never reported as merged or queued.
