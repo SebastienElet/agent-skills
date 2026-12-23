@@ -77,7 +77,11 @@ authority.
 
 2. **Keep compact task state.** Reuse the conversation or the workflow's existing scratchpad or
    journal. Persist enough state at an interruption or handoff to recover these facts; no new
-   repository document or fixed serialization is required:
+   repository document or fixed serialization is required. Choose the task's persistent private
+   directory outside the delivery working tree and outside Git before writing any non-versioned
+   evidence copies, logs, captures, scratchpads or drafts, so the checkout stays clean and
+   artifacts survive worktree cleanup. Keep native receipts required by repository or delivery
+   tools at their normal expected location and bound to the revision:
 
    - Owner, outcome, request class, acceptance criteria and scope limits.
    - Decisions and authorizations already acquired, their sources and task/permanent scope, and

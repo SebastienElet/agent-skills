@@ -123,8 +123,12 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
    `merge-tree` does not prove compatibility. Search the integrated tree for consumers added by
    the target. Beyond that declared gate, select existing checks for affected files and consumers;
    do not invent a fixed checklist or invoke unrelated checks. Index intended new files before the
-   relevant checks. Retain commands or observations, candidate, environment and
-   uncovered targets under `orchestrate`. When a check fails or cannot run, follow
+   relevant checks. Before writing non-versioned evidence copies, logs, captures or draft files,
+   select the task's persistent private directory outside the delivery working tree and outside Git
+   under `orchestrate`, so the checkout stays clean. Keep native receipts required by repository or
+   delivery tools at their normal expected location and bound to the exact revision rather than
+   moving, altering or reusing a stale receipt. Retain commands or observations, candidate,
+   environment and uncovered targets under `orchestrate`. When a check fails or cannot run, follow
    [verification outcomes](references/verification-outcomes.md) to distinguish a candidate regression,
    a reproduced base defect, unavailable execution and an unknown result before deciding delivery.
    Return candidate failures to their owning stage with the observations and remaining recovery
@@ -174,7 +178,15 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
    on rejection, preserve concurrent work and report the mismatch. Never turn it into
    a force-push, hook bypass or replacement branch/PR without authority. Verify the committed delta
    and, after an authorized push, the remote revision. Open or reuse the PR once local readiness
-   checks pass and the mandate permits. For new PRs and existing drafts, use the state that triggers
+   checks pass and the mandate permits. Keep the delivery tree clean of non-versioned copies and
+   keep any required native tool receipt at its normal location bound to the current revision. If a
+   cleanliness or receipt check refuses PR opening, preserve both the refusal and the existing
+   evidence without bypassing the gate: never temporarily move, hide or stash untracked files to
+   get past the check, and never present a stale receipt. Inspect each untracked path to
+   distinguish a confirmed non-versioned copy from genuine untracked work; keep real untracked
+   modifications and stale receipts blocking, and propose explicit, verified cleanup of confirmed
+   copies (preserving needed evidence in the task's persistent private directory) before retrying
+   normal PR opening. For new PRs and existing drafts, use the state that triggers
    required CI once the gates that precede that state pass. For example, mark an existing draft
    ready if required CI runs only on `ready_for_review` and the mandate and repository rules allow
    that transition. With a ticket, use `issue-workflow` for PR association, completion evidence
@@ -229,6 +241,11 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
   rediscover the current flow and return affected decisions to `plan`.
 - **PR creation is replayed after a timeout** — duplicate remote artifacts appear; inspect the
   selected forge's actual state and recover only the missing safe operation.
+- **Evidence copies written into the delivery tree** — untracked logs or artifacts trigger a
+  cleanliness refusal at PR opening, and hiding them temporarily bypasses the gate; choose the
+  task's persistent private directory before writing non-versioned copies, keep native tool
+  receipts at their normal location bound to the revision, and propose explicit, verified cleanup
+  if a copy already exists.
 
 ## Constraints
 
@@ -238,6 +255,8 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
 - Never require a ticket, unrelated forge tooling, specific agent, subagent or model.
 - Never copy specialist loops, add a mirror test, prose validator or new verification gate.
 - Never declare the whole result delivered from a local unit, delegate report or stale CI result.
+- Never temporarily move, hide or stash untracked files to pass a cleanliness gate, and never
+  relocate, alter or reuse a stale native tool receipt to open a PR.
 
 ## References
 

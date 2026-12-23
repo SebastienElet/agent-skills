@@ -4,7 +4,9 @@
    interaction in a test environment. Use synthetic data and a fresh test session. Crop to the
    affected UI and inspect the media and surrounding browser chrome before publishing. Exclude
    real data, session information, and secrets.
-2. Capture screenshots by default. Compare the PR base and the candidate with the same data,
+2. Capture screenshots by default and write local captures into the task's persistent private
+   directory outside the delivery working tree so they do not pollute the checkout. Compare the PR
+   base and the candidate with the same data,
    starting state, viewport and theme. For a responsive change, use the affected width. Add a
    second width or theme when it verifies a relevant difference or regression risk. Use a labeled
    after screenshot when the state is new. Use a short clip when stills make the interaction,
