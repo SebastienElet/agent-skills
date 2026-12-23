@@ -31,7 +31,11 @@ before reusing the verified source branch with `gh pr checkout <number> --repo <
 ## Creation and association
 
 Only with publication authority, confirm the remote source branch and target, then use the verified
-`gh pr create` surface with explicit repository, head, base, title and `--body-file`.
+`gh pr create` surface with explicit repository, head, base, title and `--body-file`. Write
+`--body-file` and any non-versioned delivery logs or evidence copies in the task's persistent
+private directory outside the delivery working tree, keep any required native tool receipt at its
+normal location bound to the current revision, and never temporarily move or hide untracked files
+to pass a cleanliness gate.
 
 Read [completion-evidence.md](completion-evidence.md) before adding a closing link. Use
 `Closes #<number>` in the PR body when the PR targets the default branch,
