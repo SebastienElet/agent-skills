@@ -197,8 +197,7 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
    on the new head. Report missing, failed or inaccessible checks distinctly when a concrete
    blocker prevents successful verification. If the PR is still a draft, mark it ready when the
    applicable gates pass and the mandate permits. Recheck the head, PR state and required CI after
-   any readiness transition before reporting the result. For a provisional GitHub issue reference,
-   apply the GitHub adapter's closing-link recheck to the latest observed evidence.
+   any readiness transition before reporting the result.
    Without a ticket, omit tracker operations. Recover uncertain external
    effects through `orchestrate` before retrying, then independently read back the actual
    delivery result. Do not infer approval, merge or deployment permission from a push or PR.

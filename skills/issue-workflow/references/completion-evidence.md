@@ -13,12 +13,11 @@ GitHub close/edit operations provide no qualified guard here. Parent completion 
 requires a condition over every direct child. A named user decision can accept residue but
 does not turn unchecked boxes into proven criteria.
 
-For an authorized GitHub closing link on a leaf issue, verify the current criteria against the
-candidate before adding the link. Record the named checks or observations in the PR even when
-the issue uses prose or unchecked boxes. The native link delegates closure to the default-branch
-merge and leaves the issue open during review. GitHub does not revalidate the criteria at merge.
-Use a non-closing reference while any required acceptance evidence is missing. A pending merge gate
-is missing acceptance evidence only when its result is still needed to verify a current criterion.
+For a GitHub PR handling an issue, always use `Closes #<number>` (never `Refs` or a non-closing
+reference) and record the named checks, observations, and any unexercised or post-merge criteria
+explicitly in the PR body. The native link leaves the issue open during review and closes it on
+default-branch merge so agents do not re-pick completed work; closure still does not fabricate
+proof for unexercised checks.
 
 ## What a checked box asserts
 
