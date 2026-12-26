@@ -1,6 +1,6 @@
 {
   "skill": "issue-spec",
-  "version": "1.2",
+  "version": "1.3",
   "queries": [
     {
       "query": "Prepare a Linear development issue for an operator to export the currently filtered invoice list as CSV. Use the supplied product facts, expose missing decisions, and give a functional draft for review before implementation.",
@@ -58,7 +58,7 @@
       "reason": "Natural-language request for synthesis uses existing decisions and exposes blockers."
     },
     {
-      "query": "grill-me has finished its interview; return the decisions only.",
+      "query": "grilling has finished its interview; return the decisions only.",
       "should_activate": false,
       "reason": "Interview completion does not request a specification or authorize automatic synthesis."
     },

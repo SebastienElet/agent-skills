@@ -39,7 +39,7 @@ For interview and development workflows, the initial selection is:
 
 | Selected path                   | Same-version prerequisites                                                                                                            |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `grill-me`                      | `grilling` for the interview                                                                                                          |
+| `qualify-project`               | None; load `tech-choice` as needed                                                                                                    |
 | Direct `grilling`               | No caller skill; compositions require the authorized caller and its own prerequisites                                                 |
 | `improve-codebase-architecture` | `codebase-design` for the survey; its `pr-verdict` catalogue; `grilling` after a candidate is selected                                |
 | `implement`                     | `orchestrate`, `issue-workflow` for issue work and forge operations, and the `pr-verdict` catalogue. Load `plan` and `tdd` as needed. |
