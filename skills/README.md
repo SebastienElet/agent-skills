@@ -41,12 +41,12 @@ This directory is the canonical source for user-scoped agent skills.
 
 ## Product
 
-| Skill        | Description                                                                              |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `grill-me`   | Challenge an idea through a requested design interview.                                  |
-| `grilling`   | Run a design interview by dependent decisions.                                           |
-| `issue-spec` | Draft and simplify functional specifications, standalone or for Linear or GitHub issues. |
-| `wayfinder`  | Map a large effort as dependent decisions across sessions.                               |
+| Skill             | Description                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `grilling`        | Run a design interview by dependent decisions.                                                                                                                                       |
+| `issue-spec`      | Draft and simplify functional specifications, standalone or for Linear or GitHub issues.                                                                                             |
+| `qualify-project` | Qualify a project brief before building: frame the problem, inspect code, ADRs, tickets and mockups, cut scope, compare simple architecture options and surface only user decisions. |
+| `wayfinder`       | Map a large effort as dependent decisions across sessions.                                                                                                                           |
 
 ## Ops
 
