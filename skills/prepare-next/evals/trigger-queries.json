@@ -1,6 +1,6 @@
 {
   "skill": "prepare-next",
-  "version": "1.0",
+  "version": "1.1",
   "queries": [
     {
       "query": "$prepare-next invoice-project",
@@ -38,9 +38,9 @@
       "reason": "Status lookup does not select or prepare development work."
     },
     {
-      "query": "$grill-me Challenge this product idea before we create tickets.",
+      "query": "$qualify-project Qualify this product brief before we create tickets.",
       "should_activate": false,
-      "reason": "An explicitly requested idea interview belongs to grill-me."
+      "reason": "Upstream qualification of an open brief before tickets exist belongs to qualify-project."
     },
     {
       "query": "Use Herdr to launch Codex on the prepared ENG-482 ticket.",

@@ -1,6 +1,6 @@
 {
   "skill": "grilling",
-  "version": "1.4",
+  "version": "1.5",
   "queries": [
     {
       "query": "$grilling Stress-test this retention decision",
@@ -11,11 +11,6 @@
       "query": "/grilling Explore the decisions behind this design",
       "should_activate": true,
       "reason": "Direct slash-command invocation of the procedure."
-    },
-    {
-      "query": "grill-me delegates its explicitly requested invoice export interview to grilling",
-      "should_activate": true,
-      "reason": "Authorized composition from the interview entry point."
     },
     {
       "query": "The user invoked wayfinder and it delegates the storage migration destination interview to grilling",
@@ -56,6 +51,11 @@
       "query": "issue-spec wants to call grilling before drafting the agreed specification",
       "should_activate": false,
       "reason": "issue-spec is not an authorized caller and must synthesize the existing conversation."
+    },
+    {
+      "query": "qualify-project wants to delegate its project brief qualification to grilling",
+      "should_activate": false,
+      "reason": "qualify-project is not an authorized caller and completes qualification without chaining grilling."
     }
   ]
 }
