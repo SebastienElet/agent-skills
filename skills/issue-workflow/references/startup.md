@@ -15,8 +15,13 @@ forge and issue through [issue-workflow](../SKILL.md).
    before deriving a new name. Search exact source branches even when an attachment is absent
    or the issue title has changed. Inspect canonical PR URLs with explicit repository identity.
    Verify source repository, branch, target and state. Reuse one matching open PR and its exact
-   source branch, preserving local edits. Multiple matches, conflicting associations, unrelated repositories, or a merged or
-   closed-without-merge attached PR block a new branch or PR; report the facts instead of guessing.
+   source branch, preserving local edits. Ambiguous multiple matches, conflicting associations and
+   unrelated repositories block creation. Report the facts when they cannot be resolved.
+   Treat verified merged or closed-without-merge PRs as prior iterations. Fetch the verified target
+   branch and compare what landed with the ticket's acceptance criteria. When authorized work
+   remains and no matching open PR exists, start a new branch from that target's current tip.
+   Use a distinct suffix if the name is already taken locally, remotely or by an earlier PR.
+   Preserve the earlier branches and PRs. If the work is already delivered, skip branch creation.
 
 3. **Start a branch only when ready.** Derive a lowercase kebab-case title slug with ASCII letters
    and digits, collapse separators, and use `work` if none remain. Use `issue-workflow`'s branch
@@ -36,8 +41,10 @@ forge and issue through [issue-workflow](../SKILL.md).
 ## Associate the pull request
 
 When the mandate permits publication, search again by exact source repository and branch across
-PR states before creation. Reuse the existing PR; terminal or ambiguous results
-need resolution rather than a second PR. Otherwise create once through the selected forge,
+PR states before creation. Reuse a unique matching open PR. If the exact source already has a
+terminal PR, use the new-iteration branch procedure above before creating the next PR. Terminal
+PRs on earlier source branches do not block publication. Resolve ambiguous results before writing.
+Otherwise create once through the selected forge,
 independently retrieve its canonical URL and attach it through the tracker adapter. Recover an
 uncertain create response by reading remote state; an empty search after a timeout does not
 prove failure. If linking fails, retain the PR and retry only a safe missing link operation

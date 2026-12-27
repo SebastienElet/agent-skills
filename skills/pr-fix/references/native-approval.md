@@ -1,6 +1,7 @@
 # Native approval
 
-Read this in step 8: evaluate the gate and recovered authority before asking the user, and run the
+Use the description correction procedure during repair. In step 8 evaluate the gate and
+recovered authority before asking the user, and run the approval
 procedure only when their explicit upfront mandate or step 8 answer allows approval, before
 building the repair record. A repository's own forge skill wins over these raw commands.
 `pr-verdict` never runs this procedure:
@@ -16,6 +17,9 @@ Approve only when every condition holds on one freshly read head SHA:
 - no correction, push or reconciliation remains pending;
 - the user has not forbidden approval in this invocation or an earlier message about this PR;
 - both identities are verified and the authenticated account is not the PR author.
+
+Exclude automated reviewers' approvals and verdicts from this evaluation. Required automated
+CI remains part of the gate.
 
 Approving additionally requires either an explicit upfront mandate naming native approval for this
 PR or the user's "publish and approve" or "approve only" answer to the step 8 question for this SHA.
@@ -98,14 +102,36 @@ the SHA and the observation time in the evidence linked from `Delivery`; keep it
 that line. Only `confirmed` and `already present` may appear as an approval for the current head
 in the repair record; report `present — age unknown` accurately, and never call it renewed.
 
-## Description preparation
+## Description correction
 
-During repair, read the raw description and retain its snapshot with the observed PR head. Draft
-the factual changes locally with the final repair result. Preserve the author's objectives and
-unrelated text. Update claims affected by the repair, and link evidence with its actual tested
-candidate, environment and limits. Label older evidence with its original provenance. Keep the
-draft and its diff against the captured body in the journal even when publication is declined or
-the gate cannot yet be reached.
+During repair, capture the raw PR body and its head. Draft a minimal factual correction against
+that snapshot. Preserve the author's objectives and unrelated text. Tie evidence to the tested
+candidate, environment and limits, and retain the original provenance of older evidence. Keep the
+diff and its anchors in the journal.
+
+Apply a factual correction under an explicit repair and delivery mandate or existing description
+edit authority, subject to publication limits. This repair can proceed while the independent
+verdict or required CI is pending. With the default repair invocation alone, keep the draft for
+the separate step 8 description decision.
+
+Before writing, retrieve the current raw body into a separate file and read the current head.
+Compare the entire body byte for byte with the captured snapshot and compare the head SHA with
+the captured SHA. Inspect both results in a completed tool call. A missing anchor, failed read or
+mismatch stops that write. Re-anchor and recheck the finding before retrying. If the repair and
+delivery mandate still covers the factual correction, prepare a fresh diff against the new anchors
+without asking again. An authorization for a specific diff requires fresh consent if its anchors
+changed.
+
+Use a supported conditional write when available. A pre-write read alone cannot guarantee
+concurrency protection. After the write, independently read the body and head and record the
+result in the journal. On a mismatch or uncertain result, pause dependent publication and
+reconcile remote state. Retry only if the write is still needed and authority and both anchors
+remain valid. Never restore an earlier body automatically.
+
+Refresh affected independent review evidence when the description changes material review
+inputs. Reuse head-bound evidence whose inputs are unchanged. Use the supported reviewer
+reassessment path on the same SHA for a description-only correction. Never create a no-op
+commit to trigger it.
 
 ## Step 8 publication protocol
 
@@ -113,32 +139,34 @@ Read this protocol whenever step 8 continues past its verdict, CI and pending-co
 The repair-record construction and publication rules below apply even when native approval is not
 performed for an own PR, a user prohibition or a user decline, and when approval is already present.
 
-When the [approval gate](#gate) holds and an explicit upfront native-approval mandate applies,
-report the independent verdict, final head SHA and CI SHA, then approve without asking again.
-Keep the verdict comment and description diff local unless separately authorized under this
-protocol; optional publication choices must not delay authorized approval or merge delivery.
-The mandate authorizes only its named actions, never verdict publication, description edits or
-withdrawal by implication. Approval-only authority leaves merge and queue entry unauthorized.
+Build a short factual verdict with the independent decision, full verified head SHA, required CI
+result and any material limits. Use the PR's language and the exact per-head marker
+`<!-- pr-verdict:<pr>:<sha12> -->` with the publication route below.
 
-Without that upfront approval mandate, keep the default: present these three items, alongside any
-proposed description diff and its separate question, and wait for the applicable answers:
+An explicit repair and delivery mandate authorizes publication of this verdict, subject to the
+user's limits. When the [approval gate](#gate) holds and explicit upfront native approval applies,
+report the verdict, final head SHA and CI SHA, then publish the authorized verdict and approve
+without asking again. A merge-only or queue-only mandate still needs a native approval decision.
+Ask only for that missing authority when the verdict is already authorized. Withdrawal always
+requires separate authority.
+
+For the default invocation without upfront delivery authority, present the following and wait
+for the applicable answers:
 
 1. the independent verdict (`approved`), the head SHA and the SHA of the CI run;
-2. the draft verdict comment, built from `pr-verdict/assets/comment-template.md` in the PR's
-   language, written to the scratchpad and carrying its marker
-   `<!-- pr-verdict:<pr>:<sha12> -->`;
+2. the short verdict comment draft;
 3. the question "Publish this verdict, then approve?" in the user's language, with three
    answers: publish and approve, approve only, do nothing. State that the first two choices retain
    the already authorized factual repair summary, subject to publication limits; "do nothing"
    stops all pending remote writes, including that summary and description edits.
 
-Never publish the verdict before its explicit answer, or approve without the gate's explicit
-approval authority; the invocation of this workflow, an earlier general authorization or silence
-is not one. The step 8 answer binds the presented SHA: after it, re-read the head, and if it moved
+Publish the verdict only under the repair and delivery mandate or an explicit step 8 answer.
+Approval always requires its own authority under the gate. The step 8 answer binds the
+presented SHA: after it, re-read the head, and if it moved
 discard the answer and ask again on the new head. When this question is required and no user can
 answer, keep the journal pending, record the awaited answer and report it.
 
-In the default question flow, present any description diff against its captured body at this same
+In the default question flow, present any unauthorized description diff against its captured body at this same
 gate, including on an own PR or when approval is otherwise unavailable. Ask separately whether to apply
 that exact diff. Record the authorization with the full original raw body snapshot, proposed diff
 and PR head shown to the user. Keep those anchors when refreshing a draft. Respect each answer
@@ -157,36 +185,19 @@ on the same head. Re-read the head before acting; a moved head requires re-ancho
 review and CI as applicable. Before publishing a verdict or approving, compare the current body
 with the body used for the review and reconcile any material change to its inputs.
 
-Before issuing a description edit, retrieve the current raw body into a separate local
-file. Compare the entire body with the authorized snapshot byte for byte and compare
-the current head with the authorized head. Inspect both results in a completed tool
-call. A missing snapshot, failed read or comparison, or mismatch blocks the edit,
-even when the approved hunk still applies. If only the body changed, save a new local
-diff that preserves the current text and record the stale consent. Present the new
-diff for fresh authorization, or retain it in the journal when no user can answer.
+Use the journal's evidence for each permitted publication. Apply any outstanding authorized
+description diff using [description correction](#description-correction). Reconcile its read-back
+and re-evaluate the independent verdict, required CI and pending corrections before publishing or
+approving. If a change to material review inputs invalidates a head-specific verdict or approval
+answer, present the revised decision for consent. A valid upfront mandate applies to the refreshed
+evidence without another confirmation.
 
-If the body changes material review inputs,
-refresh the affected review and suspend dependent publication until those inputs are reconciled.
-Re-evaluate independent approval, required CI and pending corrections after reassessment. If the
-verdict draft or its material evidence changes, the earlier head-specific answer does not authorize
-publishing the revised verdict or approving on that basis. Present the revised decision and obtain
-new consent for those actions; an upfront approval mandate instead requires renewed independent
-approval and CI under the gate without another confirmation.
-Use a supported conditional write when the forge provides it. A read before a write alone
-cannot guarantee concurrency protection. After a write, independently read the resulting body
-and head and record what was observed. A mismatch or uncertain result pauses dependent publication.
-Read remote state before retrying, and retry only if the original authorization and both anchors
-remain valid. Never restore a prior body automatically.
-
-Use the journal's evidence for each permitted publication. Complete any authorized description
-update that affects review inputs, and reconcile its read-back, before publishing the verdict or
-approving. An authorized factual correction is not a new independent verdict: refresh review if
-its inputs changed.
-
-- **Publish and approve:** publish the draft through `pr-verdict/references/forges.md` (its
+- **Authorized verdict publication:** publish the verdict through `pr-verdict/references/forges.md` (its
   marker lookup updates a same-head verdict in place), read it back, record its comment ID and URL
-  in the journal, then approve. A failed or uncertain publication pauses the approval until a
-  remote read by marker settles it.
+  in the journal, then approve if authorized. If the publishing account has an active GitHub
+  change request, follow that adapter's pending-verdict sequence: approve once under the
+  gate, verify the approval, then publish the final verdict. A failed or uncertain publication
+  pauses delivery until a remote read by marker settles it.
 - **Approve only:** approve without publishing the verdict.
 - **Do nothing:** perform no further remote write, including the factual summary or description
   edit. Preserve drafts and record `approval: not performed — user declined` in `Delivery`.

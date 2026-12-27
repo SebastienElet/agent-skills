@@ -75,8 +75,10 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
    only for a decision whose effects may require human authority and `plan` for consequential design choices or a requested plan. Reuse settled
    decisions and proportionate preparation; an obvious declarative edit needs only its intended
    change and relevant native or existing check. Consume the plan through `orchestrate` and
-   continue authorized implementation. A reserved decision or confirmed ADR contradiction blocks
-   dependent work; progress independent authorized units within the existing mandate.
+   continue authorized implementation. A Backlog ticket, proposal or unapproved plan has no
+   architectural authority. Follow the ADR in force and carry out the ticket's compatible outcome
+   without reconfirmation. A reserved decision or a confirmed conflict between a required outcome
+   and an applicable ADR in force blocks dependent work. Continue independent authorized units.
    For a prerequisite in another repository, use `orchestrate`'s external-prerequisite procedure
    to prepare the follow-up or reuse existing work, retain the resumption condition and continue
    eligible independent units through verification.
@@ -158,8 +160,9 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
    operations select the forge from verified Git remotes and read only its adapter in `issue-workflow`:
    `issue-workflow/references/github.md` for GitHub or `issue-workflow/references/bitbucket.md` for
    Bitbucket, even without a ticket.
-   Reuse the exact existing source branch and matching open PR; create a PR only when needed
-   and authorized, resolving ambiguous or terminal associations first. Before PR delivery, fetch
+   Reuse the exact source branch of a matching open PR. For remaining ticket work after a terminal
+   PR, follow [issue startup](../issue-workflow/references/startup.md#start-or-resume) for the next
+   branch and PR. Resolve ambiguous associations before publication. Before PR delivery, fetch
    the resolved target again and compare its SHA with the verified base. After the initial step 5
    integration, allow at most two reintegrations for target advances during this task, retaining
    the count under `orchestrate`. Each returns to step 5 for consumer discovery and affected checks.
