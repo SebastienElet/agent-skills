@@ -21,11 +21,13 @@ upfront mandate, native approval waits for the user's answer in step 8; merge or
 requires its own explicit request. An upfront mandate naming approval and merge or queue entry
 authorizes those actions without another confirmation once the final pushed SHA passes the
 step 8 gate, including independent approval, green required CI and a session account other than
-the PR author. It never authorizes force-push, issue creation or verdict publication.
+the PR author. An explicit repair and delivery mandate (repair plus native approval, merge or
+queue entry) also covers factual description corrections and publication of the short final
+verdict, subject to explicit limits. Execute only the native delivery actions named by the user.
 The repaired head earns its own verdict from a fresh context because the context that wrote a fix
 cannot independently validate it.
-Accumulate corrections and dispositions in a local journal across passes and sessions. Prepare
-the factual description diff locally. Present it at the publication gate with its own authorization.
+Accumulate corrections and dispositions in a local journal across passes and sessions. Apply
+authorized factual description corrections during repair.
 Publish a cumulative repair record only after independent approval and required CI on the current
 head, subject to the user's publication limits.
 
@@ -62,7 +64,8 @@ its correction and evidence here without starting another workflow.
    after independent approval and required CI. Distinguish these from description edits, verdict
    publication, native approval and merge or queue entry. Record any explicit upfront mandate
    for approval and merge or queue entry separately; do not infer it from the repair invocation.
-   Description edits and verdict publication retain their separate step 8 authorizations.
+   Record whether the invocation carries the repair and delivery mandate above. Otherwise retain
+   the default description and verdict authorizations in step 8.
    Apply explicit limits per action; never substitute a description edit for a forbidden comment.
    Recover and record each permission and refusal with its source and scope in the journal, and
    carry them through delegation and resumption without expanding or reconfirming valid authority.
@@ -99,8 +102,9 @@ its correction and evidence here without starting another workflow.
    locations into the journal with the head they concern. Retain the initial candidate, scope,
    controls, evidence, limits and complete findings even when the public summary is shorter.
 
-2. **Bound the repair.** Before editing, verify human and bot findings against the anchored
-   candidate. Record every finding and its disposition in the journal using
+2. **Bound the repair.** Before editing, verify findings against the anchored candidate. Exclude
+   automated reviewers' approvals and verdicts from the review decision. Investigate their factual
+   findings when independently verifiable. Record every finding and its disposition in the journal using
    [finding dispositions and convergence](references/repair-journal.md#finding-dispositions-and-convergence).
    Present the slate with each confirmed mechanism, invariant and lift check. Group related
    findings for presentation while retaining every actionable item. Continue corrections already
@@ -120,6 +124,12 @@ its correction and evidence here without starting another workflow.
    Aim to close the findings in one corrective pass. Beyond two, explain convergence using the
    origins, resolved and remaining mechanisms, new evidence and consumed resources; continue
    productive authorized corrections without an automatic pass ceiling.
+
+   Handle a confirmed factual description error through the
+   [description correction procedure](references/native-approval.md#description-correction)
+   during this pass. If the description is the only correction, skip integration and push for
+   that correction. Record the observed correction in the journal, keep the same head and
+   continue to step 7, refreshing affected independent review evidence.
 
 3. **Integrate in the repair worktree.** Use the worktree from step 1. Preserve author commits
    and unrelated changes.
@@ -176,7 +186,7 @@ its correction and evidence here without starting another workflow.
    head/base, commands, statuses and environment, or explicit historical/unproven labels. Keep this
    refresh local through step 7, including composed reviews.
 
-7. **Judge the pushed head independently.** If no correction was needed and step 1 already supplies
+7. **Judge the pushed head independently.** If no review input changed and step 1 already supplies
    an independent review covering this exact candidate and all required evidence, retain it after
    verifying the same input basis; no duplicate review is needed. Otherwise resolve the SHA now
    shown by the PR and delegate a follow-up
@@ -205,13 +215,12 @@ its correction and evidence here without starting another workflow.
    failed or empty reviewer output, material disagreement or missing essential evidence leave
    the result incomplete and bar approval.
    All delegated passes stop after phase 5 without publishing comments or opening tickets.
-   Return only the final head's verdict as current. Repair authority alone adds only the factual
-   summary in step 8, subject to the user's limits. Description, verdict and native approval
-   follow their respective authorizations there.
+   Return only the final head's verdict as current. Apply the recovered authority per action
+   in step 8.
 
-8. **Reconcile findings and apply delivery authority.** Prepare the local
-   [description diff](references/native-approval.md#description-preparation) from the final
-   candidate even when no push or publication follows. Preserve it on pause.
+8. **Reconcile findings and apply delivery authority.** Check the description against the final
+   candidate. Apply any remaining authorized factual correction through step 2 before evaluating
+   publication and approval. Preserve any local description diff on pause.
 
    For `approved with reservations` or `changes required`, reconcile each finding under step 2.
    Continue actionable work and available
@@ -226,8 +235,10 @@ its correction and evidence here without starting another workflow.
    Re-read the head and checks. Proceed to publication only with independent `approved`, required
    remote CI successful on the same anchored, pushed SHA and no pending correction or open blocking
    reservation. When no remote check is required,
-   record that fact. A moved head requires re-anchoring. Failed or pending CI or essential missing
-   evidence keeps publication pending. A merge alone supplies no reviewed-head evidence.
+   record that fact. A moved head requires re-anchoring. Follow required CI on the current SHA
+   within the existing recovery budget. Return failures attributable to the candidate to step 2
+   and continue authorized delivery when the gate passes. Pending or failed CI and essential
+   missing evidence block publication. A merge alone supplies no reviewed-head evidence.
 
    After these checks pass, read and follow the [step 8 publication protocol](references/native-approval.md#step-8-publication-protocol)
    even when native approval is not performed. Apply a valid upfront approval/merge mandate without
@@ -259,8 +270,8 @@ its correction and evidence here without starting another workflow.
   verified actionable item in scope and drop preferences.
 - **Repair publication and verdict publication are conflated** — either a team-visible merge
   decision appears without consent or each pass solicits premature replies. Keep intermediate
-  results in the journal and publish the cumulative factual summary after final approval and CI;
-  publish the verdict only on the user's "publish and approve" answer.
+  results in the journal. Publish the final verdict and repair summary under their applicable
+  mandate after independent approval and CI.
 - **The invocation is read as consent to approve** — repair authority expands into approval or
   merge. Recover an explicit upfront mandate for each action; otherwise ask in step 8. A moved
   head invalidates its evidence and a head-specific answer, requiring renewed review and CI.
@@ -293,10 +304,9 @@ its correction and evidence here without starting another workflow.
 - Never override stricter task limits, start a concurrent local repair loop or reset charged
   passes and recovery budgets on delegation, candidate changes or resumption.
 - Never force-push, overwrite a moved head or guess the PR source repository or ref.
-- Never publish a verdict, create an issue or open another PR from repair authority alone; the
-  factual repair record requires no separate confirmation unless the user restricts publication.
-  Publish a verdict
-  only after the user answers "publish and approve" on the presented head.
+- Never create an issue or open another PR from repair authority. Publish the final verdict only
+  under an explicit repair and delivery mandate or the user's "publish and approve" answer on the
+  presented head. The factual repair record requires no separate confirmation unless restricted.
 - Never approve natively before independent `approved`, successful required remote CI on the
   freshly re-read pushed head and no pending correction or open blocking reservation, without an
   explicit upfront approval mandate or the user's "publish and approve" or "approve only" answer
@@ -325,6 +335,6 @@ its correction and evidence here without starting another workflow.
 ## References
 
 - [assets/repair-journal.md](assets/repair-journal.md) — local cumulative state, loaded in step 1.
-- [references/native-approval.md](references/native-approval.md) — approval gate, forge commands
-  and resume states, read in step 8.
+- [references/native-approval.md](references/native-approval.md) — description correction during
+  repair, then approval gate, forge commands and resume states in step 8.
 - [assets/repair-record.md](assets/repair-record.md) — concise public summary, filled in step 8.

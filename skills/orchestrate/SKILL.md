@@ -127,13 +127,15 @@ authority.
    | Reserved decision or missing authorization (`decision-required`)                    | Use `requirements-clarification` to prepare the permitted result and ask the smallest material question; pause only dependent actions. Silence is not approval.                                                                          |
    | ADR contradiction, exhausted budget or unavailable essential capability (`blocked`) | Preserve the candidate, evidence and exact missing condition; report the limit and continue independent authorized work.                                                                                                                 |
 
-   For a prerequisite in another repository, distinguish a verified missing capability from an
-   unknown contract or unavailable access. Use accessible authoritative sources and search existing
-   work within the recovery budget before concluding absence. Identify dependent and independent
+   Before treating a code prerequisite as missing, fetch the verified target branch of the
+   repository that owns it and inspect its current code or contract. Check whether the required
+   change landed, including through a different PR or commit. Tracker state and an unmerged PR
+   alone cannot establish absence. Distinguish a verified gap from unavailable access or an unknown
+   contract and continue when the target already supplies the capability. Identify dependent and independent
    units; a structured active blocker still forbids starting its issue. Continue other eligible,
    authorized work through verification without asking whether to prepare a follow-up.
 
-   When the capability is verified missing, prepare an actionable prerequisite using
+   When a capability in another repository is verified missing, prepare an actionable prerequisite using
    `issue-creation` in draft mode: verified target repository, title, expected outcome, complete
    body, observable acceptance criteria, sources and exact resumption condition. Describe the
    needed result without prescribing speculative implementation. Reference a relevant existing

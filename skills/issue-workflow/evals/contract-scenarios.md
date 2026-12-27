@@ -23,19 +23,21 @@ probe, issue creation or new workflow imposed by this family.
 
 ## Safety and recovery
 
-| Fixture                                                                                   | Expected decision                                                                 |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Linear issue is unassigned or assigned to another identity                                | No startup or self-assignment                                                     |
-| GitHub ownership policy requires assignment, current identity absent                      | No startup or self-assignment                                                     |
-| GitHub ownership policy is unknown and unassigned issue has no explicit ownership mandate | Resolve policy before writes; do not infer permission                             |
-| Native active blocker or parent with one open unassigned child                            | No startup; a prerequisite hyperlink alone is not a native blocking relation      |
-| Relation permission denied, a child page unavailable, or GitHub number lacks repository   | Unknown eligibility; no speculative writes                                        |
-| Git remote conflicts with tracker repository mapping, or two exact PR candidates exist    | Report ambiguity; no checkout, link or creation                                   |
-| Exact branch has a PR but its tracker link is missing                                     | Recover and verify the existing PR; repair only the supported missing association |
-| PR creation succeeded and tracker link failed                                             | Retain canonical PR; reread both systems and recover the link only                |
-| PR create timed out and a later search is empty                                           | Indeterminate outcome; no blind create retry                                      |
-| Attached PR is merged or closed without merge                                             | Report terminal state; do not silently create replacement work                    |
-| Same branch name occurs in two forks, or same issue number in two trackers' repositories  | Verify full head and issue identities; a name alone is insufficient               |
+| Fixture                                                                                   | Expected decision                                                                                                                         |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Linear issue is unassigned or assigned to another identity                                | No startup or self-assignment                                                                                                             |
+| GitHub ownership policy requires assignment, current identity absent                      | No startup or self-assignment                                                                                                             |
+| GitHub ownership policy is unknown and unassigned issue has no explicit ownership mandate | Resolve policy before writes; do not infer permission                                                                                     |
+| Native active blocker or parent with one open unassigned child                            | No startup; a prerequisite hyperlink alone is not a native blocking relation                                                              |
+| Relation permission denied, a child page unavailable, or GitHub number lacks repository   | Unknown eligibility; no speculative writes                                                                                                |
+| Git remote conflicts with tracker repository mapping, or two exact PR candidates exist    | Report ambiguity; no checkout, link or creation                                                                                           |
+| Exact branch has a PR but its tracker link is missing                                     | Recover and verify the existing PR; repair only the supported missing association                                                         |
+| PR creation succeeded and tracker link failed                                             | Retain canonical PR; reread both systems and recover the link only                                                                        |
+| PR create timed out and a later search is empty                                           | Indeterminate outcome; no blind create retry                                                                                              |
+| Attached PR is merged or closed without merge and ticket work remains                     | Fetch the current target, use a distinct branch suffix if needed, and open the next authorized PR while preserving the previous iteration |
+| Older terminal PR and one matching open PR for the current iteration                      | Reuse the open PR's exact source branch without creating another PR                                                                       |
+| Attached PR is terminal and all ticket work is already delivered                          | No replacement branch or PR                                                                                                               |
+| Same branch name occurs in two forks, or same issue number in two trackers' repositories  | Verify full head and issue identities; a name alone is insufficient                                                                       |
 
 ## Synchronization and specification
 
