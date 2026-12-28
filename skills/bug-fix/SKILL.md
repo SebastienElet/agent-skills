@@ -21,11 +21,12 @@ or passing unit test cannot finish the repair.
 ## Usage
 
 Use `$bug-fix <symptom or issue>` or `/bug-fix <symptom or issue>`, or apply it to an ordinary
-repair request. For example, `$bug-fix OPS-451` starts or resumes the issue, diagnoses, repairs
-and replays the bug, then commits, pushes, delivers a linked PR ready for review and follows
-required CI under the [issue delivery mandate](../issue-workflow/SKILL.md#delivery-mandate).
-`$bug-fix OPS-451; commit locally; do not push` ends at the verified local commit.
-Without a ticket, use the request's delivery mandate.
+repair request. Both ticketed and ticketless repairs follow `implement`'s
+[Delivery mandate](../implement/SKILL.md#delivery-mandate). For example, `$bug-fix OPS-451` or
+`Fix duplicate invoices under concurrent submission` diagnoses, repairs and replays the bug, then
+commits on a dedicated work branch, pushes normally, delivers a PR ready for review and follows
+required CI; without a ticket, omit tracker operations.
+`$bug-fix OPS-451; commit locally; do not push` or `local only` ends at the verified local commit.
 
 Diagnosis alone stays with `diagnosing-bugs` and authorizes no repair. An explicit open-PR repair
 retains `pr-fix` and its existing loop owner.
@@ -33,10 +34,12 @@ retains `pr-fix` and its existing loop owner.
 ## Steps
 
 1. **Recover the repair context.** Apply `orchestrate` for the mandate, candidate, permitted
-   effects, bounded recovery and resumption. With a ticket, use `issue-workflow` for the delivery
-   mandate, verified eligibility and exact branch and PR. Reuse current context and continue
-   directly into diagnosis in the same turn after startup. Without a ticket,
-   inspect Git state, remotes and existing work directly; require no tracker or ticket creation.
+   effects, bounded recovery and resumption, retaining `implement`'s
+   [Delivery mandate](../implement/SKILL.md#delivery-mandate) and any explicit limits. With a
+   ticket, use `issue-workflow` for verified eligibility, startup transitions and exact branch and
+   PR. Reuse current context and continue directly into diagnosis in the same turn after startup.
+   Without a ticket, inspect Git state, remotes and existing work directly; require no tracker or
+   ticket creation.
    On resumption, reconcile actual contents before writing and preserve others' edits. Retain the
    original reproduction, hypothesis history, regression results and consumed investigation budget;
    refresh only evidence whose candidate or inputs changed. Missing history is a limit, not a
@@ -96,8 +99,10 @@ retains `pr-fix` and its existing loop owner.
    remotes, owns repository/PR operations and checks for the exact remote revision, also without a
    ticket; require no tooling from the other forge. With a ticket, use `issue-workflow` for PR
    association and completion evidence. Preserve `orchestrate`'s recovery
-   of uncertain external effects before retrying. Commit, push, PR, tracker updates and further
-   delivery remain separately bounded by the mandate. Report what was broken, the demonstrated
+   of uncertain external effects before retrying. Follow `implement`'s
+   [Delivery mandate](../implement/SKILL.md#delivery-mandate) and honor any explicit limits;
+   without a ticket, omit tracker operations, and keep non-default actions separately authorized.
+   Report what was broken, the demonstrated
    cause and fix, reproduction and regression results, original replay, execution environment,
    untested supported targets, actual delivery identity and any precise remaining blocker. Never
    describe a repair as demonstrated when reproduction or replay remains unavailable.
@@ -115,8 +120,9 @@ retains `pr-fix` and its existing loop owner.
 
 ## Constraints
 
-- Never repair from a diagnosis-only request. Apply the issue delivery default within its scope
-  and honor explicit limits.
+- Never repair from a diagnosis-only request. Apply `implement`'s
+  [Delivery mandate](../implement/SKILL.md#delivery-mandate) within its scope and honor explicit
+  limits and non-default exclusions.
 - Never call a hypothesis a confirmed cause, or missing, stale or inconclusive replay a success.
 - Never require a tracker, unrelated forge, particular agent, subagent or model.
 - Never duplicate specialist procedures or introduce a new review loop, mirror gate or validator.
@@ -130,7 +136,7 @@ These pinned sources are inspirations; local specialists and the mandate govern 
   retain one responsible owner, mechanism confirmed at runtime, withdrawal of refuted patches
   and replay on the original surface. Adapt investigation to bounded available capabilities and
   planning to consequential choices. Omit mandatory delegation/models, Cursor loops, separate
-  failing-test commits. Use the issue delivery mandate for publication.
+  failing-test commits. Use the unified delivery mandate for publication.
 - [diagnosing-bugs](https://github.com/mattpocock/skills/blob/5beb35b040e3de97e54fa9e386d7e42d15c295c2/skills/engineering/diagnosing-bugs/SKILL.md):
   reuse the local adaptation's symptom-specific feedback, minimization, falsifiable predictions,
   mutation verification and original replay. Retain its independent inspection when execution is

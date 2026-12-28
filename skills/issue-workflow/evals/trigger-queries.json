@@ -55,7 +55,7 @@
     {
       "query": "$implement ENG-482",
       "should_activate": true,
-      "reason": "Implement composes ticket startup and the delivery mandate."
+      "reason": "Implement composes ticket startup and tracker-specific delivery rules."
     },
     {
       "query": "$implement ENG-482; commit locally; do not push",

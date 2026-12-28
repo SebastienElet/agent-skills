@@ -26,31 +26,58 @@ review is required by this skill alone.
 ## Usage
 
 Use `$implement <change or issue>` or `/implement <change or issue>`, or apply it to an ordinary
-implementation request. For example, `$implement ENG-482` starts or resumes the issue, implements
-and verifies the change, then commits, pushes, delivers a linked PR ready for review and follows
-required CI under the [issue delivery mandate](../issue-workflow/SKILL.md#delivery-mandate).
-`$implement ENG-482; commit locally; do not push` ends at the verified local commit.
-A plan-only request belongs to `plan`. Without a ticket, use the request's delivery mandate and
-proceed without tracker access.
+implementation request. Both ticketed and ticketless requests follow the
+[Delivery mandate](#delivery-mandate). For example, `$implement ENG-482` or
+`Implement invoice CSV export` verifies the change, commits on a dedicated work branch, pushes
+normally, delivers a PR ready for review and follows required CI; without a ticket, omit tracker
+operations. `$implement ENG-482; commit locally; do not push` or `local only` ends at the verified
+local commit. A plan-only request belongs to `plan`.
 
 Preserve an enclosing workflow's owner and mandate. Use `bug-fix` for authorized bug repair,
 including reproduction and cause, and `pr-fix` for explicit open-PR repair.
+
+## Delivery mandate
+
+Any authorized implementation (`implement`) or repair (`bug-fix`) request in a Git repository with
+a configured remote defaults, with or without a ticket, to: local readiness verification, a commit
+on a dedicated work branch, an ordinary push of that branch, a PR ready for review, and following
+required remote CI on the current PR head until it succeeds or a concrete blocker prevents
+delivery. Diagnose CI failures attributable to the change, repair them within scope and recheck
+the new head. If the checkout is on the default branch, create a dedicated work branch before
+committing; never push directly to `main`, `master` or a protected branch. Without a ticket, omit
+tracker operations (no issue creation or tracker updates). With a ticket, compose `issue-workflow`
+for ticket eligibility, startup transitions, issue-to-PR association and tracker-write limits. If
+no remote is configured or forge write access is unavailable, deliver the verified local result
+and report that limit explicitly.
+
+Explicit user limits and applicable repository rules take precedence, including `local only`,
+`commit locally; do not push` (or equivalent non-push phrasing), `plan-only`, `diagnosis-only` and
+`review-only`. For `commit locally; do not push` or `local only`, verify and commit locally within
+the requested scope, skip pushes and PR changes, and report any missing remote verification with
+the local result. Without an implementation or repair request, use only the delivery authority
+provided by that request or its governing policy. Approval, merge, force-push, rewriting published
+history, direct push to a default or protected branch, and deployment always require separate
+explicit authority.
 
 ## Steps
 
 1. **Recover the mandate.** Apply `orchestrate` for ownership, current candidate, decisions,
    permitted effects, recovery budgets and resumption. Establish the observable outcome,
-   acceptance criteria, consumers and exclusions from the user's actual request. Keep edit,
-   commit, local integration, fast-forward push to the designated branch, remote history rewrite,
-   PR, readiness declaration, tracker update and further delivery authority distinct. A delivery
-   mandate covers necessary local target integration and ordinary pushes to its designated branch unless
-   restricted; an existing PR alone grants neither. Do not restart completed preparation or
-   introduce an approval between already authorized stages.
+   acceptance criteria, consumers and exclusions from the user's actual request. Apply the
+   [Delivery mandate](#delivery-mandate) by default for an authorized implementation request,
+   honoring any explicit user limit or stricter repository rule. Keep authority boundaries
+   distinct for restricted requests and non-default actions (remote history rewrite, approval,
+   merge, deployment and tracker writes). A delivery mandate covers a dedicated work branch,
+   necessary local target integration, ordinary pushes to that branch, PR publication and CI
+   follow-up unless restricted; an existing PR alone grants none of them. Do not restart
+   completed preparation or introduce an approval between already authorized stages.
 
-2. **Ground the work.** With a ticket, compose `issue-workflow` for the delivery mandate and
-   startup. Reuse verified eligibility, exact branch and PR and provider limits when still current.
-   Continue implementation in the same turn after startup. Without a ticket, inspect Git state,
-   remotes and any existing work directly. Preserve unrelated changes.
+2. **Ground the work.** With a ticket, compose `issue-workflow` for ticket startup and
+   tracker-specific delivery rules. Reuse verified eligibility, exact branch and PR and provider
+   limits when still current. Continue implementation in the same turn after startup. Without a
+   ticket, inspect Git state, remotes, the default branch and any existing work directly; create a
+   dedicated work branch from the verified target when starting from the default branch and
+   preserve unrelated changes.
    Locate the affected flow and consumers, then inspect current code, instructions, contracts,
    applicable ADRs in force and existing checks. A ticket or saved plan supplies constraints to
    verify, not a historical implementation recipe. Resolve discoverable facts from sources.
@@ -159,7 +186,8 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
    included in the mandate without asking the user to relaunch each stage. For repository/PR
    operations select the forge from verified Git remotes and read only its adapter in `issue-workflow`:
    `issue-workflow/references/github.md` for GitHub or `issue-workflow/references/bitbucket.md` for
-   Bitbucket, even without a ticket.
+   Bitbucket, even without a ticket. If no remote is configured or forge write access is
+   unavailable, deliver the verified local result and report that limit explicitly.
    Reuse the exact source branch of a matching open PR. For remaining ticket work after a terminal
    PR, follow [issue startup](../issue-workflow/references/startup.md#start-or-resume) for the next
    branch and PR. Resolve ambiguous associations before publication. Before PR delivery, fetch
@@ -172,8 +200,8 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
    native integration queue and await its checks on the composed revision before declaring ready.
    Do not request a stable window or claim that an untested target is covered.
 
-   Inspect the designated remote source branch before any source-history reconciliation and before
-   each ordinary push. For an existing branch, fetch it and verify its tip is an ancestor of the
+   Inspect the designated remote work branch (never the default or a protected branch) before any
+   source-history reconciliation and before each ordinary push. For an existing branch, fetch it and verify its tip is an ancestor of the
    candidate. A divergent tip stops that push: preserve both tips and report the mismatch. Reconciling
    unexpected source history by merge or rebase requires explicit authority beyond target integration.
    For a confirmed absent branch, create it only within publication authority; an inaccessible or
@@ -229,8 +257,9 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
 8. **Report the actual end state.** Assess the final candidate against the whole request through
    `orchestrate`. Report the changed behavior, checks and environment, supported targets not
    exercised, remaining decisions or missing evidence, and delivery actions actually completed
-   with their commit or canonical PR identity. When publication was not authorized, deliver the
-   verified local result and name that boundary. If an authorized action could not finish, state
+   with their commit or canonical PR identity. When publication was not authorized or no remote or
+   forge write access is available, deliver the verified local result and name that boundary. If an
+   authorized action could not finish, state
    its exact blocker and the decision or capability needed; do not call the whole request done.
 
 ## Gotchas
@@ -252,8 +281,9 @@ including reproduction and cause, and `pr-fix` for explicit open-PR repair.
 ## Constraints
 
 - Never implement from a plan-only or review-only request, or exceed the original scope.
-- Apply the issue delivery default within its scope and honor explicit limits. Require separate
-  authority for approval, merge and deployment.
+- Apply the [Delivery mandate](#delivery-mandate) within its scope and honor explicit limits.
+  Never push directly to a default or protected branch, and require separate explicit authority
+  for approval, merge, force-push, rewriting published history and deployment.
 - Never require a ticket, unrelated forge tooling, specific agent, subagent or model.
 - Never copy specialist loops, add a mirror test, prose validator or new verification gate.
 - Never declare the whole result delivered from a local unit, delegate report or stale CI result.
@@ -266,10 +296,10 @@ These pinned inspirations inform the composition; local skills and the mandate g
 
 - [Feature](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/feature.md):
   retain overall responsibility, dependency-aware units and verification of consumers. Adapt
-  delegation to available authority and isolation. Use the issue delivery mandate for publication.
+  delegation to available authority and isolation. Use the unified delivery mandate for publication.
 - [Opening a PR](https://github.com/cursor/plugins/blob/e8c120c934bfba4e95da2644a9fa573181c92bff/pstack/skills/poteto-mode/playbooks/opening-a-pr.md)
   and [Autopilot-stack](https://github.com/cursor/plugins/blob/e8c120c934bfba4e95da2644a9fa573181c92bff/pstack/skills/poteto-mode/playbooks/autopilot-stack.md)
-  inform review-ready publication and the required CI stopping point for ticket work.
+  inform review-ready publication and the required CI stopping point.
 - [Multi-phase plan](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md):
   retain evidence for units and a standalone plan boundary through local `plan`. Omit plan
   templates, validators, schedulers and universal live/performance lanes; an existing mandate
