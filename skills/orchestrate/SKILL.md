@@ -35,9 +35,11 @@ authority.
 
 1. **Identify the owner and mandate.** Retain the original outcome, acceptance criteria, scope,
    exclusions, applicable instructions and ADRs in force. Record acquired decisions and
-   authorizations with their sources, including separate limits on edits, commits, publication,
-   approvals and merges. When `implement` or `bug-fix` owns a ticket, retain the
-   [issue delivery mandate](../issue-workflow/SKILL.md#delivery-mandate) with its explicit limits.
+   authorizations with their sources, including explicit limits on edits, commits, publication,
+   approvals and merges. When `implement` or `bug-fix` owns an authorized change or repair, with
+   or without a ticket, retain `implement`'s
+   [Delivery mandate](../implement/SKILL.md#delivery-mandate) with its explicit limits (and
+   `issue-workflow` for ticket-specific rules when a ticket is present).
 
    When permissions or restrictions must be recovered from repository or handoff material, the
    first content-reading call reads only their authority sources. Inspect the returned mandate and
@@ -202,7 +204,8 @@ authority.
    actual checks and their environment, untested supported targets, and any unresolved limits.
    An analysis or plan can be the finished requested result without implementation. A full task
    remains incomplete when a required stage, reserved decision, essential proof or authorized
-   delivery action is missing. Do not invent an unrequested publication or review prerequisite.
+   delivery action is missing. Do not invent publication beyond the active delivery mandate or an
+   unrequested review prerequisite.
 
 ## Gotchas
 

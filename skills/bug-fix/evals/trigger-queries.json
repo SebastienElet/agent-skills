@@ -70,7 +70,17 @@
     {
       "query": "$bug-fix OPS-451; commit locally; do not push",
       "should_activate": true,
-      "reason": "An explicit local limit takes precedence over issue delivery."
+      "reason": "An explicit local limit takes precedence over default delivery."
+    },
+    {
+      "query": "Fix the race condition that creates duplicate invoices on concurrent submission",
+      "should_activate": true,
+      "reason": "Authorized ticketless repair diagnoses, repairs, replays and follows the default delivery mandate through dedicated work branch, push, review-ready PR and CI follow-up without tracker operations"
+    },
+    {
+      "query": "Fix the race condition that creates duplicate invoices on concurrent submission; local only",
+      "should_activate": true,
+      "reason": "An explicit local-only limit restricts ticketless repair to verified local delivery without pushing or opening a PR"
     }
   ]
 }

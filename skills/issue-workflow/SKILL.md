@@ -28,19 +28,13 @@ Standalone work can proceed without tracker access.
 
 ## Delivery mandate
 
-A request to implement or fix an eligible ticket defaults to a commit, an ordinary push of the
-verified work branch, and a linked PR ready for review after local readiness checks. Continue in
-the same task until required remote CI succeeds on the current PR head or a concrete blocker
-prevents delivery. Diagnose failures attributable to the change, repair them within scope and
-recheck the new head.
-
-Explicit user limits and applicable repository rules take precedence. For `commit locally; do not
-push` or `local only`, verify and commit locally within the requested scope. Skip pushes and PR
-changes. Perform only tracker writes the user separately authorizes. If a local restriction prevents required remote verification,
-report that missing evidence with the local result. Without an implementation or repair request
-on a ticket, use only the delivery authority provided by that request or its governing policy.
-This default covers normal issue-to-PR association and supported startup transitions within
-the mandate. Approval, merge, force-push and deployment require separate authority.
+For an eligible ticket, `implement` and `bug-fix` apply `implement`'s
+[Delivery mandate](../implement/SKILL.md#delivery-mandate), extended with supported startup
+transitions and normal issue-to-PR association. Under an explicit local limit such as
+`commit locally; do not push` or `local only`, perform only tracker writes the user separately
+authorizes. Without an implementation or repair request on a ticket, use only the delivery
+authority provided by that request or its governing policy. Ticketless work follows the same
+delivery default in `implement` without invoking `issue-workflow` or tracker operations.
 
 ## Steps
 
@@ -98,5 +92,6 @@ the mandate. Approval, merge, force-push and deployment require separate authori
 - Apply the completion-evidence guard to direct description-dependent state writes and parent
   completion. For GitHub closing links, apply the GitHub adapter's publication policy.
 - Never invent GitHub workflow states, impose Projects, or treat a closed issue as proof of acceptance.
-- Apply the delivery default only to the user's request to implement or repair an eligible ticket.
-  Verify repository, branch, permissions and mandate before writes.
+- Apply issue-scoped delivery transitions and PR associations only to an eligible ticket under an
+  authorized implementation or repair request. Verify repository, branch, permissions and mandate
+  before writes.

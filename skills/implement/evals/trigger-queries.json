@@ -3,6 +3,16 @@
   "version": "1.0",
   "queries": [
     {
+      "query": "Implement invoice CSV export in this repository",
+      "should_activate": true,
+      "reason": "Authorized ticketless implementation follows the default delivery mandate through dedicated work branch, push, review-ready PR and CI follow-up without tracker operations"
+    },
+    {
+      "query": "Implement invoice CSV export in this repository; local only",
+      "should_activate": true,
+      "reason": "Explicit local-only limit restricts ticketless implementation to verified local delivery without pushing or opening a PR"
+    },
+    {
       "query": "Implement the agreed invoice export change, verify it, and commit locally; do not push",
       "should_activate": true,
       "reason": "Authorized feature implementation through verification and local delivery"
