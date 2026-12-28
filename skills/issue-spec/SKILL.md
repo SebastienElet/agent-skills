@@ -114,7 +114,12 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
    open decisions where they change the action or its criteria. Preserve Requested, Established
    and Proposed status without repeating it in separate sections. Omit empty fields, repeated
    context and preparation reports; no fixed section or length budget applies. Explain scope
-   rationale only when it affects a decision. For simplification, return the semantic diff required
+   rationale only when it affects a decision. Do not add a reflexive generic documentation
+   criterion such as "document the behavior" unless a normative contract (ADR, external API/CLI
+   contract, `--help`, executable example) is requested. For a one-off inventory, diagnostic or
+   audit, specify the pull request description or an issue comment explicitly as the deliverable,
+   never a versioned repository file, unless a normative contract or ADR is explicitly requested.
+   For simplification, return the semantic diff required
    by its reference outside the proposed body. A standalone spec needs no issue identifier or
    tracker template. Hand issue content to `issue-creation` for its applicable draft/review or
    authorized new-publication lifecycle, regardless of which skill activated first.
@@ -146,6 +151,10 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
   provenance and block finalization on material contradictions.
 - **Letting composition escape simplification** — a proposal request mutates the tracker; use
   `issue-creation` only for draft/review and report no remote write.
+- **Specifying boilerplate documentation or versioned one-off audits** — generic "document the
+  behavior" criteria and unspecified audit destinations drive implementers to commit code
+  paraphrases under `docs/`; require documentation only for requested normative contracts and
+  direct one-off audits or inventories to the PR description or an issue comment.
 
 ## Constraints
 
@@ -163,6 +172,9 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
   its separate authority; simplification never enters publication or existing-issue editing.
 - Never activate solely for implementation startup, status lookup, tracker synchronization or
   automatic interview follow-up. `implement` and `bug-fix` own execution from an existing issue.
+- Never add an unrequested generic documentation criterion (such as "document the behavior") or
+  direct a one-off audit, diagnostic or inventory to a versioned file unless a normative contract
+  or ADR is explicitly requested.
 
 ## References
 

@@ -81,6 +81,11 @@ an authorized `pr-fix` retains responsibility for open-PR repair.
 5. For standards, identify concrete violations with the rule and location. Use
    [references/smells.md](references/smells.md) for design heuristics only. Repository conventions
    override those heuristics; style and abstraction preferences alone do not block the change.
+   Flag unsolicited documentation added or expanded in the diff that paraphrases code,
+   configuration or `--help`, as well as any one-off audit, diagnostic or inventory committed into
+   the repository, as a finding whose expected correction is removal rather than completion,
+   expansion or alignment. Retain requested normative contracts (ADRs in force, external API/CLI
+   contracts, `--help`, executable examples).
 6. For spec, trace affected behavior through the consumers and report missing, wrong or unsolicited
    behavior, including failure paths and compatibility. Test evidence must exercise the boundary
    owning the behavior. Use `proof-integrity-review` when verification mechanisms or agent review
@@ -105,6 +110,9 @@ an authorized `pr-fix` retains responsibility for open-PR repair.
   heuristic and reserve blocking findings for demonstrated contract or standard violations.
 - **Calling a local review a merge verdict** — authority and evidence are overstated; retain the
   separate `pr-verdict` activation and publication rules.
+- **Asking to align or expand mirror documentation** — updating prose that paraphrases code,
+  configuration or `--help`, or correcting a committed one-off audit, entrenches documentation
+  churn; flag it for removal and reserve synchronization findings for normative contracts.
 
 ## Constraints
 
@@ -113,3 +121,6 @@ an authorized `pr-fix` retains responsibility for open-PR repair.
 - Never treat empty diffs, green checks or stylistic preferences as a merge decision.
 - Never invoke `pr-verdict` outside its authorized activation contract.
 - Never claim reviewer independence or execution evidence that was not actually available.
+- Never ask to complete, expand or align unsolicited documentation that paraphrases code,
+  configuration or `--help`, or a one-off audit, diagnostic or inventory committed into the
+  repository; flag it for removal.

@@ -140,6 +140,10 @@ says to post directly.
    or behavior. Prefer a readable native command over a shell chain when it preserves the selected
    inputs and guarantees within scope; moving the chain into a file is not that correction. A local
    precedent alone justifies neither addition. Apply this check within the existing review mandate.
+   For unsolicited documentation added or expanded in the diff that merely paraphrases code,
+   configuration or `--help`, or a one-off audit, diagnostic or inventory committed into the
+   repository, request removal rather than completion or alignment; retain requested normative
+   contracts (ADRs in force, external API/CLI contracts, `--help`, executable examples).
    In phase 4, read [behavior evidence](references/behavior-evidence.md#evidence-attribution-and-reuse)
    before attributing evidence, reusing observations or recording description evidence.
 

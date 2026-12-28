@@ -68,7 +68,12 @@ user's language and the target project's canonical vocabulary and issue conventi
    uncertainty without copying child specs or a native inventory. Omit empty fields, repetition and
    preparation reports; keep material uncertainty and authority limits visible. No fixed section
    or length budget applies. Reject an empty or placeholder body unless the user explicitly requests
-   a title-only issue; record that exception as part of the approved candidate.
+   a title-only issue; record that exception as part of the approved candidate. Do not add a
+   reflexive generic documentation criterion such as "document the behavior" unless a normative
+   contract (ADR, external API/CLI contract, `--help`, executable example) is part of the requested
+   outcome. For a one-off inventory, diagnostic or audit, state the pull request description or an
+   issue comment explicitly as its deliverable, never a versioned repository file, unless a
+   normative contract or ADR is explicitly requested.
 
 6. **Run the coherence gate.** For an explicitly approved title-only candidate, verify that the
    title states the requested outcome and that no known contradiction changes its scope, then skip
@@ -81,7 +86,9 @@ user's language and the target project's canonical vocabulary and issue conventi
    deliverable lacks proof, a non-goal negates the title, outcome, or deliverable, or an unresolved
    question materially changes the promised delivery or the question to resolve. Keep this trace
    in preparation, not as another body section. Remove limits of the current drafting session, such
-   as not implementing during this session, from the implementation issue's non-goals. On
+   as not implementing during this session, from the implementation issue's non-goals. Reject or
+   strip any unrequested generic documentation criterion and any versioned-file destination proposed
+   for a one-off audit, diagnostic or inventory. On
    contradiction, stop publication and ask for the smallest decision that resolves it.
 
 7. **Apply publication authority.** A coherent explicit request to create, open, file, or publish
@@ -126,6 +133,10 @@ user's language and the target project's canonical vocabulary and issue conventi
   workflow.
 - **Equating unavailable fields with matching fields** — verification becomes overstated; list each
   unsupported or absent field as not verified.
+- **Adding reflexive documentation criteria or leaving an audit destination open** — boilerplate
+  like "document the behavior" or an unspecified inventory target leads implementers to commit
+  code paraphrases or one-off audits under `docs/`; omit unrequested documentation criteria and
+  name the PR description or an issue comment as the deliverable for one-off audits.
 
 ## Constraints
 
@@ -138,6 +149,9 @@ user's language and the target project's canonical vocabulary and issue conventi
   second issue.
 - Never claim verification for a field that was not returned by a fresh provider read.
 - Never start implementing the issue without a separate request.
+- Never add an unrequested generic documentation criterion (such as "document the behavior") or
+  specify a versioned file for a one-off audit, diagnostic or inventory unless a normative
+  contract or ADR is explicitly requested.
 
 ## References
 
