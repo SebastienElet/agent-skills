@@ -451,14 +451,18 @@ a `@moonrepo/cli` update selected no tasks and the required job passed without v
 Missing accounting is `unproven`; observed loss, wrong eligibility or routing is `broken by` its
 traced mechanism. The [verdict policy](../SKILL.md#verdict-policy) determines whether its consequence blocks.
 
-## 15. Performance or rewritten instructions without comparison
+## 15. Performance, operational cost or rewritten instructions without comparison
 
-**Ask:** before installation or merge, is the claimed performance or rewritten instruction's behavior
-compared on base and head against a criterion fixed before measuring?
+**Ask:** before installation or merge, is every claimed performance gain, unannounced operational
+cost on a frequent route, or rewritten instruction's behavior compared on base and head against a
+criterion fixed before measuring?
 
 **Broken when:** shorter wording, source similarity, projection checks or green correctness tests
-substitute for that comparison. For example, a rewritten instruction is installed without observing
-its decisions, or an inconclusive benchmark is presented as satisfying a required performance budget.
+substitute for that comparison, or an unannounced operational cost — such as deeper clones, broader
+cache keys or inputs, reduced parallelism, extra installations or network calls — lands on a
+frequent route without base/head measurement or justification, even when the author makes no
+performance claim. Resolve configuration anchors and inheritance to establish the exact affected
+routes; do not treat a cost confined to a rare route as an all-runs regression.
 Missing or inconclusive measurements leave the claim `unproven`; they demonstrate neither a
 regression nor a gain.
 
@@ -466,12 +470,15 @@ regression nor a gain.
 dependencies, recorded host/model/runtime and environment, identical scenarios or workload, metric
 and a criterion declared before measuring. For instructions, execute violating and safe cases in
 fresh contexts with each wording. For performance, follow [performance evidence](performance-evidence.md)
-for measurement validity, reporting, existing captures and authorized campaigns. Keep inconclusive
+for measurement validity, reporting, existing captures and authorized campaigns. For unannounced
+frequent-route operational costs, narrow the setting to the rare route that needs it, revert it, or
+supply a qualified base/head measurement and justification. Keep inconclusive
 results `unproven`. Reuse traceable relevant
 measurements under phase 4; a single favorable sample proves no uplift.
 
 Compare before adopting a rewritten instruction. Before merge, remove or bound an unsupported
-optional performance claim; a required budget or adoption criterion still blocks until qualified.
+optional performance claim; a required budget, an unmeasured and unjustified frequent-route cost or
+an adoption criterion still blocks until qualified.
 Class 13 separately requires byte-for-byte comparison of public exports.
 
 ## 16. A control trusts configuration from the PR it checks

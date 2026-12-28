@@ -83,6 +83,29 @@ says to post directly.
    In phase 2, read [commit scope](references/forges.md#commit-scope) before mapping every commit
    against the resolved destination to the stated PR outcome.
 
+   Before detailed edge-case analysis of any added mechanism, pass every structural addition in the
+   diff — custom script, CI step or option, dependency, wrapper/abstraction layer, or bypass of the
+   task orchestrator or its cache — through three checks:
+
+   - **Necessity.** Ask what problem disappears if the addition is removed, and whether it can be
+     eliminated at the source or covered by a native capability, an already-installed tool or
+     existing code. Search for and verify the alternative yourself; the author's claim that none
+     exists is not proof. Local code organization inside owned code — such as extracting a small
+     helper function or choosing a loop over chained combinators — is not a redundant mechanism.
+   - **Cost.** Identify which routes pay for the addition and how often. Resolve configuration
+     anchors and inheritance to establish the exact affected scope — including clone depth, cache
+     keys and inputs, parallelism, installations and network calls — then compare base and head or
+     require measurement. State the exact scope of a rare-route change without claiming impact on
+     all runs.
+   - **Repository rules.** Check every written repository rule. A required human decision must be
+     attributable to an authorized person; a self-written mention in the PR description does not
+     suffice.
+
+   If a structural addition should not exist because a simpler, named and verified native
+   capability, installed tool or existing-code alternative provides the same guarantee, or a
+   written repository rule forbids it, record that blocker directly and do not detail internal edge
+   cases of the rejected mechanism.
+
    Inventory every externally observable behavior added, removed or changed by the diff and start
    a changed-behavior ledger with one row per behavior. In phase 2, read
    [behavior evidence](references/behavior-evidence.md) for ledger, witness and user-action checks.
@@ -107,14 +130,15 @@ says to post directly.
    to approval under phase 5, explaining why and what would lift the gap; otherwise retain a bounded
    reservation. A demonstrated defect needs its named mechanism; missing proof does not establish
    one. When applicable, classes 11, 14 and 15 require Git-remote identity and hostile-input
-   evidence, accounting for every selection input, and base/head measurements of performance or
-   rewritten instructions. For class 14, check that every behavior-changing manifest, lockfile,
+   evidence, accounting for every selection input, and base/head measurements of claimed
+   performance, unannounced frequent-route operational costs or rewritten instructions. For class 14, check that every behavior-changing manifest, lockfile,
    tool configuration and pinned version is in the relevant task inputs, that file removal carries
    its role over to those inputs, and that a required job cannot silently pass with an empty
    affected-task selection on such changes. Every review requires an auditor distinct from the author
    in a fresh context with no inherited conversation history and an independent first analysis:
    withhold prior verdicts and author conclusions until
-   that pass is recorded. Supply the declared review mode, comparison and scope before the first
+   that pass is recorded. Supply the declared review mode, comparison, scope and the phase-2
+   necessity, cost and repository-rule questions before the first
    analysis; independence does not expand a follow-up into an initial audit. Instruct
    the auditor not to modify the candidate and verify its state before and after. Available write
    tools alone do not block; technical isolation is mandatory only for an explicit security
@@ -152,13 +176,21 @@ says to post directly.
    the complete changed-behavior ledger before the blocking paragraph. Keep one row per inventoried
    behavior; a prose summary does not replace the rows. Both approval verdicts require every ledger
    row to have sufficient relevant positive evidence and required negative witnesses, with provenance
-   and no contradictory result. Block on a demonstrated defect or essential missing evidence;
-   explain why that proof is essential and state its lift criterion. Document other evidence limits
-   without automatically blocking or downgrading approval. Each other blocking
-   finding carries its named mechanism and its lift criterion — what must become true for the block
-   to go away. Reservations cannot cover demonstrated defects, even with limited impact. Data loss
-   or corruption blocks even when disputed. A style, naming or structure
-   preference never blocks: label it non-blocking, or drop it.
+   and no contradictory result. Block on a demonstrated defect, an unnecessary or rule-violating
+   structural addition, an unmeasured and unjustified operational cost on a frequent route, or
+   essential missing evidence; present necessity, frequent-route cost and repository-rule blockers
+   **before** internal defects of the mechanism, and do not detail internal edge cases of an
+   addition that should not exist. Explain why essential missing proof is needed and state each
+   blocker's lift criterion — what must become true for the block to go away. Document other
+   evidence limits without automatically blocking or downgrading approval. Reservations cannot cover
+   demonstrated defects, even with limited impact. Data loss or corruption blocks even when
+   disputed. A redundant structural addition covered by a simpler, named and verified native
+   capability, installed tool or existing code, a violated written repository rule, or an
+   unmeasured and unjustified cost on a frequent route is not a preference: it blocks. A pure
+   style, naming or local code-organization preference — such as extracting a small helper
+   function, loop versus combinator style, or equivalent internal structure without a verified
+   capability duplication or violated written rule — never blocks: label it non-blocking, or drop
+   it.
 
    For an applicable proof-integrity audit, `PROOF_WEAK`, `PROOF_CIRCULAR`, or an absent or stale
    audit requires _changes required_; name the missing evidence or failing
@@ -223,7 +255,9 @@ block when the comparison exposes a promised compatibility break or when compati
 essential to approval. Missing hostile-input or output coverage in classes 11 and 12 is an evidence
 gap, not an invented leak: apply phase 5's essential-evidence rule and name the missing proof.
 For class 15, retain `unproven` until a relevant base/head comparison satisfies the declared criterion;
-block installation or merge when rule adoption or a required performance budget depends on it.
+block installation or merge when rule adoption, a required performance budget or an unmeasured and
+unjustified operational cost on a frequent route depends on it. State the exact resolved scope for
+a cost confined to a rare route without blocking on frequent-route impact.
 An optional unsupported claim can instead be removed or bounded; do not invent a measured defect.
 Class 16 blocks when a proposed weakening defeats a required security or authorization control.
 Class 17 blocks when an unusable tool skips a required check or prevents a promised workflow;
@@ -253,8 +287,10 @@ Classes 28 to 32 block a demonstrated expiring test, broken immutability or auth
 omitted legitimate source, lost reference, incorrect signature validity or source-rule violation.
 Missing evidence follows phase 5; do not infer a runtime failure from an unexecuted scenario.
 
-Classes are not exhaustive: apply phase 5 to defects and evidence gaps outside the catalogue too.
-Never downgrade a defect because no class names it; a preference never blocks.
+Classes are not exhaustive: apply phase 5 to defects, unnecessary or rule-violating additions,
+unjustified frequent-route costs and evidence gaps outside the catalogue too.
+Never downgrade a defect because no class names it; a pure style, naming or local code-organization
+preference without a verified redundant mechanism or written repository rule never blocks.
 
 For a standalone public summary, keep at most three other non-blocking remarks. When composing
 with `pr-fix`, return every actionable finding and evidence limit with its proof and lift
@@ -306,7 +342,8 @@ condition in the local handoff. The public summary limit applies only to present
 - Never publish a blocking defect without a named failure mechanism and a lift criterion.
 - Never publish an essential-evidence blocker without the missing proof, why approval needs it,
   and a lift criterion.
-- Never block on style, naming or structure preference; label it non-blocking.
+- Never block on a pure style, naming or local code-organization preference without a verified
+  redundant mechanism or written repository rule; label it non-blocking.
 - Never open a review that is not anchored on a head SHA.
 - Never approve with a demonstrated defect or essential proof missing. Require negative witnesses
   for modified oracles and critical guarantees, with reasoned exemptions for other behavior.
