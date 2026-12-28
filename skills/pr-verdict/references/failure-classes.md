@@ -196,15 +196,18 @@ superseded global index compatibly and test the same reference in two organizati
 
 ## 6. Error contract
 
-**Ask:** are the returned status codes documented, and do the documented ones match the real
-behavior?
+**Ask:** are the returned status codes declared in the normative external contract (external API/CLI
+specification, `--help`, ADR in force, or executable example), and do those declarations match the
+real behavior?
 
-**Broken when:** the code returns 409 where the documentation promises 412, or a new precondition
-failure is added and nothing says so. Clients build retry logic on these codes; an undocumented
-change is a silent behavioral break in every consumer.
+**Broken when:** the code returns 409 where the normative contract promises 412, or a new
+precondition failure is added without updating that contract. Clients build retry logic on these
+codes; an undeclared change is a silent behavioral break in every consumer.
 
-**Lift:** documentation and implementation agree, and the mapping is asserted somewhere that runs in
-CI.
+**Lift:** normative contracts and implementation agree, and the mapping is asserted somewhere that
+runs in CI. Limit synchronization to normative contracts; when a stale mention lives only in prose
+that paraphrases the implementation, configuration or `--help`, remove the redundant paraphrase
+(or propose its removal) instead of rewriting it up to date.
 
 A changed observable response on a versioned public API is a compatibility decision, including a
 new blanket refusal where deletion previously succeeded. Preserve the published contract, introduce
@@ -288,9 +291,13 @@ an assurance that no mechanism delivers.
 more; otherwise the missing mechanism, evidence or authority makes the stronger guarantee true.
 
 Before changing a factual assertion, warning or unresolved-gap entry, search the integrated tree's
-data and documentation for the underlying fact and all its mentions. Keep a warning while its fact
-holds; removing it requires cited evidence of the change. When the fact changes, update every affected
-mention in the same change, including gap tables, and repeat the search. Historical records may remain
+data and normative contracts (ADRs in force, external API/CLI contracts, `--help`, executable
+examples) for the underlying fact and all its mentions. Keep a warning while its fact holds;
+removing it requires cited evidence of the change. When the fact changes, update every affected
+normative mention in the same change, including gap tables, and repeat the search. When a stale
+mention lives in a document that merely paraphrases the implementation, configuration or `--help`,
+remove the redundant paraphrase (or propose its removal) instead of rewriting it up to date; never
+create or extend mirror documentation to track internal changes. Historical records may remain
 explicitly historical. For decisions on overlapping subjects, inspect relevant remote branches and
 open PRs: reconcile conflicting positions or declare the dependency and unresolved conflict. A pending
 proposal is not an accepted decision and cannot silently override one in force.
@@ -304,8 +311,9 @@ Require paid/unpaid data through the real query and rendered card, asserting lab
 together. Help text announcing a restriction needs the enforcing operation and its refusal case;
 otherwise narrow it to the observed fact or remove it, without inventing a new product rule.
 
-After a tooling refactor, search old routes and their consumers in registries, documentation and
-code. Align declared routes and proof levels with actual calls and relevant evidence. Remove dead
+After a tooling refactor, search old routes and their consumers in registries, normative contracts
+and code. Align declared routes and proof levels with actual calls and relevant evidence; remove
+redundant prose paraphrasing implementation routes instead of rewriting it. Remove dead
 functions and branches within scope; otherwise record their exact symbols, reason for deferral and
 named debt with a lift condition. Reconcile concurrency claims and decision status against the
 final candidate; an unmet target remains a target, not an achieved fact. Class 3 covers identifier
@@ -515,15 +523,20 @@ offline replay with the matching CLI through native or existing checks.
 **Ask:** does removing, renaming or superseding a component update its active references while
 preserving cleanup of existing installations?
 
-**Broken when:** documentation, configuration or install, upgrade and runtime commands still point
-to the retired component, or its removal also deletes recognition of legacy hooks, links or
-artifacts from cleanup. A clean checkout hides the installed hook still invoking a deleted binary.
+**Broken when:** normative contracts (ADRs in force, external API/CLI contracts, `--help`,
+executable examples), configuration or install, upgrade and runtime commands still point to the
+retired component, or its removal also deletes recognition of legacy hooks, links or artifacts
+from cleanup. A clean checkout hides the installed hook still invoking a deleted binary.
 
-**Lift:** search the former names and paths across docs, ADRs, READMEs, configuration, ignore rules
-and install, upgrade and runtime commands. Update active guidance, distinguish historical records
-and reconcile ignore rules with remaining artifacts. Retain owned legacy hooks, links and artifacts
-in the cleanup inventory after their installation entries disappear. Exercise cleanup on an existing
-installation, verifying removal of retired owned entries and preservation of foreign ones.
+**Lift:** search the former names and paths across normative contracts (ADRs in force, external
+API/CLI contracts, `--help`, executable examples), configuration, ignore rules and install,
+upgrade and runtime commands. Update active normative references, distinguish historical records
+and reconcile ignore rules with remaining artifacts. When an obsolete reference appears only in
+a document that paraphrases the implementation, remove the redundant paraphrase (or propose its
+removal) instead of rewriting it to match the new name. Retain owned legacy hooks, links and
+artifacts in the cleanup inventory after their installation entries disappear. Exercise cleanup
+on an existing installation, verifying removal of retired owned entries and preservation of
+foreign ones.
 
 ## 19. An inconclusive probe authorizes a decision
 
