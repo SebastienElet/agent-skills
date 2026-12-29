@@ -5,8 +5,6 @@ description: >
   a branch or work before committing. Make sure to use this skill whenever local implementation
   needs review, even if the changes are uncommitted. Excludes open-PR merge verdicts and PR repairs.
 license: MIT
-compatibility: >
-  Requires `codebase-design` from the same package version when reviewing refusal controls.
 metadata:
   category: dev
 ---
@@ -27,8 +25,7 @@ The upstream license is preserved in [LICENSE](LICENSE).
 Use `$code-review <scope>` or `/code-review <scope>`, or apply it to a requested local review.
 For example: `Review the current staged and unstaged changes before committing.` Without a
 supplied scope, use the current working changes. This skill returns local findings; it neither
-publishes a review nor grants a merge verdict. `pr-verdict` retains its explicit invocation contract;
-an authorized `pr-fix` retains responsibility for open-PR repair.
+publishes a review, grants a merge verdict, nor performs open-PR repair.
 
 ## Steps
 
@@ -45,10 +42,12 @@ an authorized `pr-fix` retains responsibility for open-PR repair.
    claim a check on one proves the other.
    Declare initial review or follow-up. Preserve initial candidate/comparison, requirements,
    covered scope, applicable controls, evidence, limits and every identified finding with a stable
-   ID. A follow-up covers open findings, corrective delta, affected consumers and invalidated
+   ID, mechanism or proof gap, impact, first observed candidate, origin (initial, correction
+   regression, late discovery, outside mandate, changed input, or unknown), disposition and lift
+   condition. A follow-up covers open findings, corrective delta, affected consumers and invalidated
    evidence; retain the initial reference and justify reuse instead of repeating the whole scan.
-   Read `pr-verdict/references/finding-origins.md` for origins and targeted reopening; this shared
-   reference does not activate `pr-verdict`. If unavailable, name the continuity gap.
+   Reopen a targeted check on a demonstrated contract defect or missing essential proof without
+   restarting an unrelated full sweep.
 2. For a branch or supplied ref, resolve the ref and capture `git diff <ref>...HEAD` and
    `git log <ref>..HEAD --oneline`. Report staged, unstaged or untracked changes outside that
    committed comparison explicitly. Include them when the requested scope is the complete current
@@ -87,13 +86,16 @@ an authorized `pr-fix` retains responsibility for open-PR repair.
    expansion or alignment. Retain requested normative contracts (ADRs in force, external API/CLI
    contracts, `--help`, executable examples).
 6. For spec, trace affected behavior through the consumers and report missing, wrong or unsolicited
-   behavior, including failure paths and compatibility. Test evidence must exercise the boundary
-   owning the behavior. Use `proof-integrity-review` when verification mechanisms or agent review
-   rules change; preserve its independence and execution-evidence requirements.
-   For refusal controls, read `codebase-design/references/controls.md` and inspect alternate
-   entry points, the protected value and the evidence for both refusal and permitted behavior.
-   If the guide is unavailable, report the missing guide and mark the refusal-control portion of
-   the spec review incomplete. Continue reviewing independent requirements and standards.
+   behavior, including failure paths, compatibility, bounded local storage or caches, subprocess
+   cleanup and alignment between normative contracts (`--help`, external API/CLI specs, ADRs) and
+   the implemented mechanism. Test evidence must exercise the boundary owning the behavior. When
+   verification mechanisms, test oracles, caches or agent review rules change, verify that the
+   barrier cannot silently pass on weakened or skipped checks and preserve independent execution
+   evidence.
+   For refusal controls (permission checks, validators, hooks or blocking checks), inspect the
+   protected value at the boundary owning the effect, alternate entry points and bypasses,
+   fail-closed diagnostics on missing or unreadable inputs, and discriminating evidence for both
+   refusal and permitted behavior.
 7. Consolidate the two axes into one concise severity-ranked report, retaining each finding's axis,
    location, failure mechanism and source. Omit unsupported suspicions. Report check outcomes,
    environment, files actually covered, untested supported targets and unresolved limitations; do
@@ -108,8 +110,8 @@ an authorized `pr-fix` retains responsibility for open-PR repair.
   existing request or spec and the repository's established tracker access.
 - **Treating a code smell as a certain defect** — subjective advice blocks delivery; name the
   heuristic and reserve blocking findings for demonstrated contract or standard violations.
-- **Calling a local review a merge verdict** — authority and evidence are overstated; retain the
-  separate `pr-verdict` activation and publication rules.
+- **Calling a local review a merge verdict** — authority and evidence are overstated; keep local
+  findings separate from open-PR merge verdicts and remote review publication.
 - **Asking to align or expand mirror documentation** — updating prose that paraphrases code,
   configuration or `--help`, or correcting a committed one-off audit, entrenches documentation
   churn; flag it for removal and reserve synchronization findings for normative contracts.
@@ -119,7 +121,7 @@ an authorized `pr-fix` retains responsibility for open-PR repair.
 - Never omit pending changes that belong to the requested review scope.
 - Never edit, commit, publish or repair files merely because a review was requested.
 - Never treat empty diffs, green checks or stylistic preferences as a merge decision.
-- Never invoke `pr-verdict` outside its authorized activation contract.
+- Never publish remote reviews or emit an open-PR merge verdict from a local review.
 - Never claim reviewer independence or execution evidence that was not actually available.
 - Never ask to complete, expand or align unsolicited documentation that paraphrases code,
   configuration or `--help`, or a one-off audit, diagnostic or inventory committed into the

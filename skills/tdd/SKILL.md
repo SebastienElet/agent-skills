@@ -6,9 +6,8 @@ description: >
   requested. Excludes declarative changes without owned behavior; use native or existing validation.
 license: MIT
 compatibility: >
-  Requires the `pr-verdict` skill from the same package version for its failure-class catalogue;
-  report the reference unavailable when absent. Requires same-version `codebase-design` when
-  designing an interface or testing a refusal control.
+  Consults same-version `codebase-design` when designing an interface or testing a refusal
+  control.
 metadata:
   category: dev
 ---
@@ -35,8 +34,8 @@ tests are part of that authorization; do not ask again when the behavior and tes
 1. Locate the affected behavior, consumers, authoritative requirements and existing tests. Read
    the domain glossary when present. Name the behavior and the public boundary that can detect its
    failure. For each proposed test boundary, state in one line what it detects and what it leaves
-   uncovered. Decide delegated choices; use `requirements-clarification` only for unresolved policy
-   requiring human authority.
+   uncovered. Decide delegated choices; escalate only unresolved policy decisions requiring human
+   authority.
 2. Choose the smallest relevant existing or native oracle. For configuration without owned
    behavior, use its parser, schema, dry-run or execution instead of a declaration mirror test.
    Consult `codebase-design` when the interface itself needs design, without expanding the scope.
@@ -54,22 +53,31 @@ tests are part of that authorization; do not ask again when the behavior and tes
    dependencies over mocks of internal calls. Search added or changed tests for date literals;
    distinguish fixed calendar cases from assumptions about today and use the controlled-clock
    procedure in `references/tests.md` for the latter.
-   Before RED, when the behavior touches a concern in the
-   failure-class domain index in the `pr-verdict` skill's `pr-verdict/references/failure-classes.md`,
-   read the index, then only the useful classes to choose discriminating failure cases. Process supervision
-   calls for class 24; execution-environment assumptions call for class 21 and the boundary
-   assertions above. This does not invoke `pr-verdict` or apply its verdict policy.
-   For refusal controls, use `codebase-design/references/controls.md` for the applicable contract,
-   bypasses and refusal evidence; retain both permitted and unavailable-input cases.
-   If the guide is unavailable, report it and pause the affected refusal-control cycle before RED.
-   Continue independent test cycles.
+   Before RED, choose discriminating failure cases for the risks the behavior touches:
+   - **Process supervision and child processes:** bound every wait, escalate termination for owned
+     process groups, verify cleanup completes before any success receipt, and test a second signal
+     during cleanup, a termination-resistant child, an unresponsive worker, truncated output with
+     exit 0, and cleanup failure after success or failure using bounded offline tests.
+   - **Execution environment:** verify explicit target resolution independent of cwd or branch
+     (with target options before or after subcommands), observed environment values, non-UTC
+     timestamps, tracked executable bits, and missing-base diagnostics.
+   - **Bounded local storage and collections:** test max size, expiry/eviction with an injected
+     clock, and pagination limits without loading unbounded datasets.
+   - **Contracts and claimed layers:** prove guarantees claimed by normative documentation
+     (external API/CLI contracts, `--help`, ADRs) at the layer enforcing them rather than through
+     mirror checks.
+     For refusal controls, use `codebase-design/references/controls.md` when available for the
+     applicable contract, bypasses and refusal evidence; otherwise verify the protected value at the
+     owning boundary, alternate entry points, permitted controls, valid empty inputs and fail-closed
+     refusals on unavailable or incomplete inputs directly.
 4. Write one failing test for the next behavior. Include the affected failure paths. Run it and
    confirm the expected assertion fails because of the missing or broken behavior, rather than a
    setup or syntax error. A test already passing does not demonstrate the regression.
 5. Implement only enough to pass that test. Run it again, then the existing checks relevant to
    the changed boundary. Repeat one behavior at a time rather than writing a speculative suite.
 6. After green, simplify the code directly touched by the change while preserving its contract.
-   Run the affected tests again. Use `code-simplify` for a separately requested refactoring pass.
+   Run the affected tests again. Keep a separately requested refactoring pass outside this
+   red-green cycle.
 7. Select only checks the repository already runs for affected files and consumers. Reuse evidence
    after comparing relevant source, oracle, configuration, dependency, environment and integration
    inputs; preserve its provenance and the reason for reuse. Run missing or invalidated affected
