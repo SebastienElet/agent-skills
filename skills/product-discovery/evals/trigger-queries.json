@@ -1,0 +1,46 @@
+{
+  "skill": "product-discovery",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "$product-discovery Add archive search to the inbox and stop there.",
+      "should_activate": true,
+      "reason": "Explicit capture without analysis or publication."
+    },
+    {
+      "query": "Group the questions that arrived this week by the decisions that would unblock them.",
+      "should_activate": true,
+      "reason": "Batch triage across several requests."
+    },
+    {
+      "query": "For the product inbox, D003 A, postpone D007 and prepare the newly unblocked drafts.",
+      "should_activate": true,
+      "reason": "Apply earlier choices to the batch and continue."
+    },
+    {
+      "query": "What does electronic invoicing mean?",
+      "should_activate": false,
+      "reason": "Ordinary domain question without an intake request."
+    },
+    {
+      "query": "Qualify the scope and architecture of this single new project brief.",
+      "should_activate": false,
+      "reason": "Single-brief qualification."
+    },
+    {
+      "query": "Create a Linear issue from this approved export request.",
+      "should_activate": false,
+      "reason": "Direct issue creation without batch discovery."
+    },
+    {
+      "query": "Implement ENG-482 and open a PR.",
+      "should_activate": false,
+      "reason": "Delivery of a ready issue."
+    },
+    {
+      "query": "$wayfinder Map the decisions for a multi-session storage migration.",
+      "should_activate": false,
+      "reason": "Explicitly selected single-effort mapping."
+    }
+  ]
+}
