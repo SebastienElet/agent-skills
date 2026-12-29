@@ -74,7 +74,11 @@ around the uniqueness invariant.` This is design guidance, not permission to reo
    bypasses and evidence without inventing a project policy.
 6. Compare alternatives only when a consequential design choice remains. State the gain in
    locality, caller effort and testability; separate a contract change from a behavior-preserving
-   restructuring. Escalate only unresolved policy requiring human authority, and keep authorized
+   restructuring. When diagnosis during design or refactoring shows that root complexity stems
+   from the structure itself (for example, duplicated sources of truth, stacked mechanisms, or
+   misplaced ownership boundaries) and cannot be resolved without changing the contract or design,
+   explicitly name the required redesign and the decision needed instead of recommending cosmetic
+   local cleanup. Escalate only unresolved policy requiring human authority, and keep authorized
    behavior-preserving cleanup separate from contract design.
 7. Before replacing tests or interfaces, inventory existing guarantees and independent consumers.
    Preserve their coverage until replacement checks exercise the same required behavior, including
@@ -90,6 +94,9 @@ around the uniqueness invariant.` This is design guidance, not permission to reo
   canonical names and explain design concepts in that vocabulary.
 - **Deleting unit tests as soon as integration tests exist** — uncovered invariants disappear;
   compare behavioral coverage before retiring the old checks.
+- **Recommending local cleanup around a structural flaw** — tidying around duplicated sources of
+  truth or stacked architectures leaves root complexity intact; name the required redesign and the
+  contract decision it implies.
 
 ## Constraints
 
@@ -97,4 +104,6 @@ around the uniqueness invariant.` This is design guidance, not permission to reo
 - Never introduce an abstraction solely for hypothetical future consumers or adapters.
 - Never merge responsibilities solely to reduce the number of files or methods.
 - Never erase a test boundary or its coverage solely because a broader test now exists.
+- Never mask an unresolved structural flaw behind cosmetic local cleanup; name the required
+  redesign explicitly.
 - Design discussion does not authorize unrelated implementation or architectural migration.

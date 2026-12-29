@@ -108,6 +108,17 @@ explicit authority.
    record unknowns and the resumption condition, and continue eligible independent units through
    verification.
 
+   For a refactoring or simplification request, preserve the observable contract and do not
+   silently drop features or mask discovered defects. When diagnosis shows the root complexity
+   comes from the structure itself (for example, duplicated sources of truth for the same entity,
+   stacked or competing mechanisms, or misplaced ownership boundaries) and cannot reach a sound
+   structure without changing the contract or design, explicitly name the required redesign,
+   explain why contract-preserving local cleanup is insufficient and what design or contract
+   decision is needed, and wait for an explicit user decision without executing the redesign. Do
+   not mask an unresolved structural flaw behind cosmetic local edits; continue only clearly
+   independent, value-adding local simplifications if any exist, and lead the report with the
+   named redesign.
+
    Before realizing a unit, challenge its invariants and failure paths directly: atomicity and
    concurrency constraints, retry idempotence and partial-failure recovery, authorization and trust
    boundaries, identifier uniqueness, process supervision, immutability and erasure/migration
@@ -285,6 +296,10 @@ explicit authority.
   candidate before assessing delivery.
 - **A saved plan becomes authority** — stale implementation choices survive contrary code;
   rediscover the current flow and return affected decisions to `plan`.
+- **Polishing around a structural flaw during refactoring** — tidying local code around duplicated
+  sources of truth or stacked mechanisms leaves root complexity intact and makes the problem look
+  resolved; name the required redesign explicitly and wait for a decision instead of shipping
+  cosmetic cleanup.
 - **PR creation is replayed after a timeout** — duplicate remote artifacts appear; inspect the
   selected forge's actual state and recover only the missing safe operation.
 - **Evidence copies written into the delivery tree** — untracked logs or artifacts trigger a
@@ -296,6 +311,9 @@ explicit authority.
 ## Constraints
 
 - Never implement from a plan-only or review-only request, or exceed the original scope.
+- Never execute a structural redesign during a contract-preserving refactoring without an explicit
+  decision, and never mask an unresolved structural flaw behind cosmetic local cleanup without
+  naming the redesign needed.
 - Apply the [Delivery mandate](#delivery-mandate) within its scope and honor explicit limits.
   Never push directly to a default or protected branch, and require separate explicit authority
   for approval, merge, force-push, rewriting published history and deployment.
@@ -312,6 +330,11 @@ These pinned inspirations inform the composition; local skills and the mandate g
 - [Feature](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/feature.md):
   retain overall responsibility, dependency-aware units and verification of consumers. Adapt
   delegation to available authority and isolation. Use the unified delivery mandate for publication.
+- [Refactoring](https://github.com/cursor/plugins/blob/21a2ea88a5d73022a8f8079f6a710399e343113b/pstack/skills/poteto-mode/playbooks/refactoring.md):
+  retain contract preservation, splitting out discovered bugs or missing features, and naming a
+  structural redesign explicitly. Keep redesign execution gated on an explicit user decision
+  rather than transitioning straight into a feature change, and omit pinned subagent models and
+  rebase-per-commit prescriptions.
 - [Opening a PR](https://github.com/cursor/plugins/blob/e8c120c934bfba4e95da2644a9fa573181c92bff/pstack/skills/poteto-mode/playbooks/opening-a-pr.md)
   and [Autopilot-stack](https://github.com/cursor/plugins/blob/e8c120c934bfba4e95da2644a9fa573181c92bff/pstack/skills/poteto-mode/playbooks/autopilot-stack.md)
   inform review-ready publication and the required CI stopping point.
