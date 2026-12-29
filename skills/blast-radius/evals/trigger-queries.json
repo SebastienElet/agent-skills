@@ -1,0 +1,26 @@
+{
+  "skill": "blast-radius",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "$blast-radius Check what the lock-timeout change could break beyond this diff",
+      "should_activate": true,
+      "reason": "Explicit Codex invocation of blast-radius."
+    },
+    {
+      "query": "/blast-radius Review this small diff I don't trust yet",
+      "should_activate": true,
+      "reason": "Explicit slash-command invocation of blast-radius."
+    },
+    {
+      "query": "What could this change break somewhere else?",
+      "should_activate": false,
+      "reason": "Natural-language impact questions do not invoke a manual-only skill."
+    },
+    {
+      "query": "Review my current staged diff before I commit",
+      "should_activate": false,
+      "reason": "Local diff review belongs to code-review and does not invoke blast-radius."
+    }
+  ]
+}
