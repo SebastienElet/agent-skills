@@ -15,6 +15,7 @@ This directory is the canonical source for user-scoped agent skills.
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `agent-instructions`         | Maintain coding-agent instructions and their discovery paths.                                                       |
 | `assertledger`               | Qualify committed Git/JS `node:test` regressions; replay AssertLedger evidence.                                     |
+| `blast-radius`               | Assess what a change could break beyond the diff and prove its core safety assumption by running real code.         |
 | `bug-fix`                    | Carry a bug through reproduction, confirmed cause, repair, replay and authorized delivery.                          |
 | `code-review`                | Review a local diff for standards and requirement compliance.                                                       |
 | `code-review-fix`            | Repair local code-review findings before delivery.                                                                  |

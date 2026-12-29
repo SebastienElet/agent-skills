@@ -1,0 +1,41 @@
+{
+  "skill": "blast-radius",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "$blast-radius Check what the lock-timeout change could break beyond this diff",
+      "should_activate": true,
+      "reason": "Direct Codex invocation of blast-radius."
+    },
+    {
+      "query": "/blast-radius Review this small default flip I don't trust yet",
+      "should_activate": true,
+      "reason": "Direct slash-command invocation of blast-radius."
+    },
+    {
+      "query": "What else could this change break outside the diff before we ship it?",
+      "should_activate": true,
+      "reason": "Implicit request for beyond-the-diff impact analysis and safety verification."
+    },
+    {
+      "query": "Is this one-line cache change actually safe, or does something downstream rely on the old behavior?",
+      "should_activate": true,
+      "reason": "Implicit request to identify and prove the core safety assumption beyond callers."
+    },
+    {
+      "query": "Review my staged changes for coding standards and spec compliance before I commit",
+      "should_activate": false,
+      "reason": "Local diff standards and requirement review belongs to code-review."
+    },
+    {
+      "query": "Diagnose why the invoice worker hangs under load in staging",
+      "should_activate": false,
+      "reason": "Investigating an active failure belongs to diagnosing-bugs."
+    },
+    {
+      "query": "/pr-verdict 293",
+      "should_activate": false,
+      "reason": "Open-PR merge verdicts belong to pr-verdict."
+    }
+  ]
+}
