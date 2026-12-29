@@ -1,0 +1,46 @@
+{
+  "skill": "system-audit",
+  "version": "1.0",
+  "queries": [
+    {
+      "query": "Why is this service unstable?",
+      "should_activate": true,
+      "reason": "Natural-language question asking why an existing service is unstable should trigger a cross-cutting system audit."
+    },
+    {
+      "query": "Audit this existing backend and give me a phased stabilization plan before we touch production.",
+      "should_activate": true,
+      "reason": "Direct request for an audit and stabilization plan of an existing system."
+    },
+    {
+      "query": "Run an operational architecture review of our worker pipeline: locks, retries, storage, and CI/prod parity.",
+      "should_activate": true,
+      "reason": "Natural-language operational architecture review spanning runtime and deployment reliability axes."
+    },
+    {
+      "query": "/system-audit Inspect the sync daemon and identify the main reliability and supply-chain risks.",
+      "should_activate": true,
+      "reason": "Explicit slash-command invocation of the system audit."
+    },
+    {
+      "query": "Fix the null-check bug in parseInvoiceDate and add a unit test.",
+      "should_activate": false,
+      "reason": "A targeted local bug fix does not warrant a cross-cutting system audit."
+    },
+    {
+      "query": "Review my current staged git diff before I commit.",
+      "should_activate": false,
+      "reason": "Reviewing a local diff is outside a system-wide operational audit."
+    },
+    {
+      "query": "We want to let workspace admins schedule recurring CSV exports; help scope this new feature brief.",
+      "should_activate": false,
+      "reason": "Qualifying a greenfield feature brief is not an audit of an existing system."
+    },
+    {
+      "query": "Implement exponential backoff on the webhook client and open a pull request.",
+      "should_activate": false,
+      "reason": "An authorized implementation request should build the change rather than run a read-only audit."
+    }
+  ]
+}
