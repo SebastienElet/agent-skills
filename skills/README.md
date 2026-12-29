@@ -18,7 +18,6 @@ This directory is the canonical source for user-scoped agent skills.
 | `bug-fix`                    | Carry a bug through reproduction, confirmed cause, repair, replay and authorized delivery.                          |
 | `code-review`                | Review a local diff for standards and requirement compliance.                                                       |
 | `code-review-fix`            | Repair local code-review findings before delivery.                                                                  |
-| `code-simplify`              | Simplify code to reduce understanding and maintenance costs.                                                        |
 | `codebase-design`            | Design cohesive modules with simple public interfaces.                                                              |
 | `design-claim-audit`         | Audit architectural and domain guarantees.                                                                          |
 | `diagnosing-bugs`            | Diagnose bugs and performance regressions.                                                                          |
