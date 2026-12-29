@@ -119,8 +119,9 @@ says to post directly.
    established external workflow. Reuse relevant observed commands on the same inputs instead of
    running a duplicate barrier; preserve the proof auditor's fresh context and independent first pass.
 
-3. **Apply the failure classes.** For an initial audit, put every question in
-   `references/failure-classes.md` to the diff and return all identified findings together.
+3. **Apply the failure classes.** For an initial audit, read the domain index in
+   `references/failure-classes.md`, select every class matching the diff's concerns, and apply each
+   applicable class to the diff, returning all identified findings together.
    For a follow-up, apply the relevant classes to its declared scope and reconcile retained
    coverage; do not restart an exploratory sweep automatically. A demonstrated contract defect
    or essential proof gap reopens its targeted control under `finding-origins.md` regardless of
@@ -368,8 +369,8 @@ condition in the local handoff. The public summary limit applies only to present
 
 - [references/forges.md](references/forges.md) — forge detection and the GitHub/Bitbucket command
   parity table. Read in phase 1, before the first CLI call.
-- [references/failure-classes.md](references/failure-classes.md) — the failure classes as
-  questions to put to the diff. Read in phase 3.
+- [references/failure-classes.md](references/failure-classes.md) — domain-indexed failure classes
+  to check against the diff. Read the index first in phase 3, then only the matching classes.
 - [assets/verdict-template.md](assets/verdict-template.md) — the verdict skeleton with its required
   slots for the internal audit. Completed in phase 5.
 - [assets/comment-template.md](assets/comment-template.md) — proportional public summaries;
