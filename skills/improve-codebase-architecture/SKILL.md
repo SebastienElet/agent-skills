@@ -7,7 +7,7 @@ description: >
 license: MIT
 compatibility: >
   Requires `codebase-design` from the same package version for the survey and `grilling` for the
-  selected candidate's interview. `codebase-design` requires the same-version `pr-verdict` catalogue.
+  selected candidate's interview.
 disable-model-invocation: true
 metadata:
   category: dev
@@ -37,8 +37,8 @@ established authorization.
 1. Locate the requested area and its consumers. Without a named area, inspect recent history and
    choose a bounded part that repeatedly changes; state that scope before scanning. Read the
    domain glossary and relevant ADRs before drawing conclusions about the architecture.
-2. Consult `codebase-design` for depth, cohesion, locality and test boundaries. If it or a required
-   catalogue reference is unavailable, report the missing capability and limit the survey accordingly;
+2. Consult `codebase-design` for depth, cohesion, locality and test boundaries. If it is
+   unavailable, report the missing capability and limit the survey accordingly;
    do not claim that guidance was applied. Retain canonical domain names and architectural
    constraints. Do not diagnose a useless module from one adapter, one caller or a line-count ratio alone.
 3. Inspect the located flow and record concrete friction: scattered decisions, leaking internals,
@@ -58,9 +58,9 @@ established authorization.
    for its constraints, alternatives, domain decisions and test boundaries. Report settled choices
    and remaining blockers without automatically changing the code, glossary or ADRs. If `grilling`
    is unavailable, report that the interview cannot proceed; do not claim it was conducted.
-7. Hand off the selected outcome to the user's requested next workflow. `code-simplify` owns an
-   authorized behavior-preserving cleanup; `issue-spec` synthesizes the decisions when the user
-   requests a specification. Choosing a candidate alone authorizes neither synthesis nor implementation.
+7. Hand off the selected outcome to the user's requested next step: behavior-preserving cleanup or
+   specification synthesis each require their own request and authorization. Choosing a candidate
+   alone authorizes neither synthesis nor implementation.
 
 ## Gotchas
 
