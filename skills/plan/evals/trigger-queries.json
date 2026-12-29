@@ -1,6 +1,6 @@
 {
   "skill": "plan",
-  "version": "1.0",
+  "version": "1.1",
   "queries": [
     {
       "query": "Plan the migration to the new storage contract; return the plan only",
@@ -30,7 +30,7 @@
     {
       "query": "Survey the whole codebase for architectural friction and list improvement candidates",
       "should_activate": false,
-      "reason": "Codebase-wide improvement surveys belong to improve-codebase-architecture"
+      "reason": "Codebase-wide improvement surveys are excluded from plan"
     }
   ]
 }
