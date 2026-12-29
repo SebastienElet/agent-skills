@@ -37,13 +37,12 @@ Select `unslop` for standalone revision. For drafting articles and documentation
 
 For interview and development workflows, the initial selection is:
 
-| Selected path                   | Same-version prerequisites                                                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `qualify-project`               | None; load `tech-choice` as needed                                                                                                    |
-| Direct `grilling`               | No caller skill; compositions require the authorized caller and its own prerequisites                                                 |
-| `improve-codebase-architecture` | `codebase-design` for the survey; its `pr-verdict` catalogue; `grilling` after a candidate is selected                                |
-| `implement`                     | `orchestrate`, `issue-workflow` for issue work and forge operations, and the `pr-verdict` catalogue. Load `plan` and `tdd` as needed. |
-| `bug-fix`                       | `orchestrate`, `diagnosing-bugs` and `implement` with its prerequisites. Use `issue-workflow` for issue work.                         |
+| Selected path     | Same-version prerequisites                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `qualify-project` | None; load `tech-choice` as needed                                                                                                    |
+| Direct `grilling` | No caller skill; compositions require the authorized caller and its own prerequisites                                                 |
+| `implement`       | `orchestrate`, `issue-workflow` for issue work and forge operations, and the `pr-verdict` catalogue. Load `plan` and `tdd` as needed. |
+| `bug-fix`         | `orchestrate`, `diagnosing-bugs` and `implement` with its prerequisites. Use `issue-workflow` for issue work.                         |
 
 For conditional stages, inspect the selected specialist's own prerequisites as well: for example,
 `plan` uses `codebase-design`, `requirements-clarification` only when a decision may require human authority,
