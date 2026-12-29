@@ -54,14 +54,14 @@ within the same transaction. Every path changing the sum or capacity follows tha
 moving a precheck into an ordinary transaction alone does not serialize concurrent writers.
 For at-most-once use, prefer a named unique or exclusion constraint with non-null keys and the
 correct organization scope. Validate positive quantities at entry and translate only the expected
-constraint violation. Follow `tdd` for overlapping real-database evidence.
+constraint violation. Prove concurrency with overlapping separate-connection tests on the real database.
 
 For each added or expanded database constraint, exclusion or trigger, name the expected refusals
 and their stable business errors. Translate structured driver identifiers and codes at the adapter
 boundary, including failures at transaction commit; do not parse free-form messages or classify an
 unknown technical failure as a business refusal. An early check may improve feedback, but the
-database still protects the invariant against concurrent changes. Verify translation and rollback
-through the application with the real database, following `tdd`'s database-refusal guidance.
+database still protects the invariant against concurrent changes. Verify translation, commit-time
+refusals and transaction rollback through the application with the real database.
 
 For a proposal/validation workflow promising independent actors, persist the first actor's identity.
 Keep permission separate from separation of duties: an authorized approver still cannot approve
@@ -85,8 +85,8 @@ A table made immutable, or holding a `RESTRICT` reference to an object that a de
 contract already requires (demo purge, personal-data erasure, account deletion) removes, ships its
 deletion path in the same change. Test it: create a row in the table, then run the routine. Keep an
 automatic guard comparing the catalog's foreign keys onto purged tables with the routine's list. The
-bypass takes its authority from a role the application role cannot assume, not from a settable flag;
-see `postgresql-engineering` schema integrity.
+bypass takes its authority from a dedicated privileged database role the application role cannot
+assume, not from a settable flag.
 Determine from the domain contract whether publication is permitted under a hold, who may lift it,
 and when historical attributes become stable; record missing decisions. When first use freezes an
 attribute, coordinate changes and first use so concurrent operations preserve the permitted outcome;
@@ -185,7 +185,8 @@ named behavior above the maximum. Default to cursor pagination with stable order
 unique ID; define the cursor and terminal-page contract, preserving an established alternative
 pagination contract where applicable. UI keys use stable element IDs. A composite key needs
 proof of uniqueness even when a component is null or empty; type plus optional expiry is no such
-proof. See `tdd`'s collection cases for the behavioral evidence at each owning boundary.
+proof. Exercise pagination bounds, continuation, terminal pages and colliding composite keys at
+each owning boundary.
 
 Reads must not create revisions or other domain writes; expose those effects as explicit commands.
 Keep sensitive search values out of URLs, logs and errors; moving a search into a request body
@@ -198,7 +199,7 @@ use scoped database grouping and verify indexes and query plans on representativ
 Display labels describe the query or predicate actually executed. A sum of invoiced amounts is
 not a refundable amount; deciding the latter requires its own rule. Help text announcing a
 precondition needs an operation enforcing it; otherwise describe only the observed fact or remove
-the promise. See `tdd` for evidence joining the real calculation and rendered wording.
+the promise. Pair the real aggregate query or predicate with the rendered wording in behavioral tests.
 
 Give distinct refusal causes stable codes with distinct recovery guidance, including a deliberate
 rejection of previously entered evidence. Each server-computed blocker has a screen naming the
@@ -244,14 +245,14 @@ Verify content before reusing an object; atomically record the identity, integri
 completion state needed by the contract before success. Make cleanup recoverable, remove abandoned
 objects when required by the contract, and protect objects referenced by other operations.
 Validate content at entry and integrity before release as in [Refusal Controls](controls.md);
-exercise applicable partial failures and recovery as in `tdd`.
+exercise applicable partial failures, abandonment and recovery at the owning boundaries.
 
 Analyse a user-supplied file (PDF, archive, image, XML) with explicit bounds: input size,
 decompressed size, time, memory and concurrency. When the library offers no such limit, run the
 analysis outside the server process, with a deadline, an output cap, a memory cap and an empty
 environment; a supervisor that fails to start stops its child. Every stop becomes an unreadable-file
 outcome with the contracted fallback, while a saturated queue answers with a distinct retryable
-refusal. A decompression-bomb test generated by the test accompanies the change; see `tdd`.
+refusal. Ship a test-generated decompression-bomb case exercising bounded refusal and server liveness.
 
 ## Schema evolution
 

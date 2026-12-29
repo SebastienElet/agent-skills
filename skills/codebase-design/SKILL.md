@@ -5,9 +5,6 @@ description: >
   boundary or test surface. Make sure to use this skill whenever another skill needs module-design
   guidance, even if architecture is unnamed. Excludes routine edits and separately requested cleanup.
 license: MIT
-compatibility: >
-  Requires the `pr-verdict` skill from the same package version for its failure-class catalogue;
-  report the reference unavailable when absent.
 metadata:
   category: dev
 ---
@@ -25,8 +22,8 @@ The upstream license is preserved in [LICENSE](LICENSE).
 
 ## Usage
 
-Use `$codebase-design <interface>` or `/codebase-design <interface>`, or consult it from `tdd`
-when the test boundary requires design. For example: `Design the invoice repository interface
+Use `$codebase-design <interface>` or `/codebase-design <interface>`, or consult it whenever a
+test boundary or module interface requires design. For example: `Design the invoice repository interface
 around the uniqueness invariant.` This is design guidance, not permission to reorganize a codebase.
 
 ## Steps
@@ -42,18 +39,18 @@ around the uniqueness invariant.` This is design guidance, not permission to reo
    For a referenced collection replacement, define the stable matching key, preserve retained
    identities and specify how removals and duplicate keys are handled. Require bounded pagination
    by default and a documented maximum for every exposed list; for each new creation endpoint,
-   define its idempotence contract or document why idempotence is unnecessary. Use class 2,
-   "Retry idempotence", in `pr-verdict/references/failure-classes.md` to assess duplicate effects
-   and recovery; replay, response retention and changed-content behavior follow the applicable
-   contract, with missing decisions made explicit. Composite item keys must remain unique when a component is null
+   define its idempotence contract or document why idempotence is unnecessary. Assess duplicate
+   effects, stale-decision retries, concurrency preconditions (expected version or database key)
+   and interruption recovery; replay, response retention and changed-content behavior follow the
+   applicable contract, with missing decisions made explicit. Composite item keys must remain unique when a component is null
    or empty; otherwise use a stable identifier. For a fingerprint or
    signature, define the covered fields from the protected content; exclude unrelated preferences
    and metadata.
    For rules derived from a text, cite its applicable source, status and version in the design;
    identify the reference date for each effect or attribution, inclusive/exclusive bounds,
    exceptions and counting modes. Put the established rule in the domain and derive boundary and
-   exception tests from that source. Resolve facts and delegated choices; route only decisions whose effects may require human
-   authority through `requirements-clarification`; a proposal or a document aligned on the code does not establish policy.
+   exception tests from that source. Resolve facts and delegated choices; surface decisions whose effects may require human
+   authority rather than resolving them implicitly; a proposal or a document aligned on the code does not establish policy.
    For database-backed contracts, include identified database refusals, including at commit,
    translated at the adapter boundary into named application errors;
    unexpected failures remain technical errors.
@@ -77,8 +74,8 @@ around the uniqueness invariant.` This is design guidance, not permission to reo
    bypasses and evidence without inventing a project policy.
 6. Compare alternatives only when a consequential design choice remains. State the gain in
    locality, caller effort and testability; separate a contract change from a behavior-preserving
-   restructuring. Use `requirements-clarification` only for unresolved policy requiring human authority, and
-   `code-simplify` for an authorized cleanup implementation.
+   restructuring. Escalate only unresolved policy requiring human authority, and keep authorized
+   behavior-preserving cleanup separate from contract design.
 7. Before replacing tests or interfaces, inventory existing guarantees and independent consumers.
    Preserve their coverage until replacement checks exercise the same required behavior, including
    failures. Follow repository size limits rather than expanding one file without a cohesion limit.

@@ -5,11 +5,6 @@ description: >
   verification and delivery. Use when asked to build a change, with or without a ticket.
   Make sure to use this skill whenever planning is followed by authorized implementation.
   Excludes plan-only requests, bug diagnosis and explicit open-PR repair.
-compatibility: >
-  Requires the `pr-verdict` and `issue-workflow` skills from the same package version for the
-  failure-class catalogue and forge adapters, respectively; report the reference unavailable when
-  its skill is absent. Requires same-version `codebase-design` for persistence, lifecycle or
-  collection API changes and for permission checks, validators, hooks or blocking checks.
 metadata:
   category: dev
 ---
@@ -19,9 +14,9 @@ metadata:
 ## Overview
 
 Conduct an authorized change from its requested outcome to a verified result and the permitted
-delivery boundary. Compose existing specialists under `orchestrate`; a finished unit returns to
-the same task owner rather than ending the request. No tracker, agent, delegation or independent
-review is required by this skill alone.
+delivery boundary. Preserve a single task owner across composed specialists so a finished unit
+returns to the same owner rather than ending the request. No tracker, agent, delegation or
+independent review is required by this skill alone.
 
 ## Usage
 
@@ -33,22 +28,22 @@ normally, delivers a PR ready for review and follows required CI; without a tick
 operations. `$implement ENG-482; commit locally; do not push` or `local only` ends at the verified
 local commit. A plan-only request belongs to `plan`.
 
-Preserve an enclosing workflow's owner and mandate. Use `bug-fix` for authorized bug repair,
-including reproduction and cause, and `pr-fix` for explicit open-PR repair.
+Preserve an enclosing workflow's owner and mandate. Bug diagnosis and reproduction-driven repair,
+as well as explicit open-PR repair loops, follow their own workflows.
 
 ## Delivery mandate
 
-Any authorized implementation (`implement`) or repair (`bug-fix`) request in a Git repository with
+Any authorized implementation request in a Git repository with
 a configured remote defaults, with or without a ticket, to: local readiness verification, a commit
 on a dedicated work branch, an ordinary push of that branch, a PR ready for review, and following
 required remote CI on the current PR head until it succeeds or a concrete blocker prevents
 delivery. Diagnose CI failures attributable to the change, repair them within scope and recheck
 the new head. If the checkout is on the default branch, create a dedicated work branch before
 committing; never push directly to `main`, `master` or a protected branch. Without a ticket, omit
-tracker operations (no issue creation or tracker updates). With a ticket, compose `issue-workflow`
-for ticket eligibility, startup transitions, issue-to-PR association and tracker-write limits. If
-no remote is configured or forge write access is unavailable, deliver the verified local result
-and report that limit explicitly.
+tracker operations (no issue creation or tracker updates). With a ticket, verify ticket eligibility,
+perform supported startup transitions, associate the PR with the issue and respect tracker-write
+limits. If no remote is configured or forge write access is unavailable, deliver the verified local
+result and report that limit explicitly.
 
 Explicit user limits and applicable repository rules take precedence, including `local only`,
 `commit locally; do not push` (or equivalent non-push phrasing), `plan-only`, `diagnosis-only` and
@@ -61,8 +56,8 @@ explicit authority.
 
 ## Steps
 
-1. **Recover the mandate.** Apply `orchestrate` for ownership, current candidate, decisions,
-   permitted effects, recovery budgets and resumption. Establish the observable outcome,
+1. **Recover the mandate.** Preserve a single task owner, current candidate, settled decisions,
+   permitted effects, bounded recovery budgets and resumption state. Establish the observable outcome,
    acceptance criteria, consumers and exclusions from the user's actual request. Apply the
    [Delivery mandate](#delivery-mandate) by default for an authorized implementation request,
    honoring any explicit user limit or stricter repository rule. Keep authority boundaries
@@ -72,12 +67,13 @@ explicit authority.
    follow-up unless restricted; an existing PR alone grants none of them. Do not restart
    completed preparation or introduce an approval between already authorized stages.
 
-2. **Ground the work.** With a ticket, compose `issue-workflow` for ticket startup and
-   tracker-specific delivery rules. Reuse verified eligibility, exact branch and PR and provider
-   limits when still current. Continue implementation in the same turn after startup. Without a
-   ticket, inspect Git state, remotes, the default branch and any existing work directly; create a
-   dedicated work branch from the verified target when starting from the default branch and
-   preserve unrelated changes.
+2. **Ground the work.** With a ticket, verify eligibility from structured tracker data (stop for
+   terminal issues, active blockers or open direct children), keep tracker facts separate from Git
+   and forge facts, reuse a verified existing branch or PR when current, and name new work branches
+   from the ticket (`<ISSUE-ID>-<slug>` or `issue-<number>-<slug>`). Continue implementation in the
+   same turn after startup. Without a ticket, inspect Git state, remotes, the default branch and
+   any existing work directly; create a dedicated work branch from the verified target when
+   starting from the default branch and preserve unrelated changes.
    Locate the affected flow and consumers, then inspect current code, instructions, contracts,
    applicable ADRs in force and existing checks. A ticket or saved plan supplies constraints to
    verify, not a historical implementation recipe. Resolve discoverable facts from sources.
@@ -98,44 +94,62 @@ explicit authority.
    An unpublished manifest version may be coordinated for joint delivery; once published, advance
    it under the deployment contract. Never renumber an applied migration.
 
-3. **Prepare only what is needed.** Decide delegated choices within the mandate; use `requirements-clarification`
-   only for a decision whose effects may require human authority and `plan` for consequential design choices or a requested plan. Reuse settled
-   decisions and proportionate preparation; an obvious declarative edit needs only its intended
-   change and relevant native or existing check. Consume the plan through `orchestrate` and
-   continue authorized implementation. A Backlog ticket, proposal or unapproved plan has no
-   architectural authority. Follow the ADR in force and carry out the ticket's compatible outcome
-   without reconfirmation. A reserved decision or a confirmed conflict between a required outcome
-   and an applicable ADR in force blocks dependent work. Continue independent authorized units.
-   For a prerequisite in another repository, use `orchestrate`'s external-prerequisite procedure
-   to prepare the follow-up or reuse existing work, retain the resumption condition and continue
-   eligible independent units through verification.
+3. **Prepare only what is needed.** Decide delegated choices within the mandate; escalate only
+   decisions whose effects may require human authority (irreversible effects, security or access
+   policy, sensitive data, external commitments), and use `plan` for consequential design choices
+   or a requested plan. Reuse settled decisions and proportionate preparation; an obvious
+   declarative edit needs only its intended change and relevant native or existing check. Consume
+   the plan under the same owner and continue authorized implementation. A Backlog ticket, proposal
+   or unapproved plan has no architectural authority. Follow the ADR in force and carry out the
+   ticket's compatible outcome without reconfirmation. A reserved decision or a confirmed conflict
+   between a required outcome and an applicable ADR in force blocks dependent work. Continue
+   independent authorized units.
+   For a prerequisite in another repository, draft or reuse the existing prerequisite request,
+   record unknowns and the resumption condition, and continue eligible independent units through
+   verification.
 
-   When the change touches a concern in the
-   failure-class domain index in the `pr-verdict` skill's `pr-verdict/references/failure-classes.md`,
-   read the index, then only the relevant classes to inform the design and its failure paths. This reads a
-   shared reference; it does not invoke `pr-verdict` or apply its verdict policy.
+   Before realizing a unit, challenge its invariants and failure paths directly: atomicity and
+   concurrency constraints, retry idempotence and partial-failure recovery, authorization and trust
+   boundaries, identifier uniqueness, process supervision, immutability and erasure/migration
+   compatibility, bounded local storage/caches/lists, execution-environment assumptions, and
+   alignment between normative documentation and enforced mechanisms.
 
 4. **Realize verifiable units.** Identify each unit's observable result, genuine prerequisites
    and relevant oracle, including affected failure paths. Use the plan's units when still valid;
    do not require a ticket, commit, worktree or PR for each unit.
-   For persistence, lifecycle or collection API changes, consult `codebase-design` and its
-   `codebase-design/references/dependencies.md` dependency guidance before implementation.
-   For a permission check, validator, hook or blocking check, read
-   `codebase-design/references/controls.md` before implementation and use its rollout procedure
-   when activating a gate. If required `codebase-design` guidance is unavailable, report the
-   missing resource and pause the units that require it. Continue independent units.
+   For persistence, lifecycle or collection API changes, enforce invariants at their owning
+   boundary (database constraints/locks for concurrency, stable matching keys for collection
+   replacements, bounded default and maximum pagination, explicit idempotence contracts for
+   creation endpoints, and schema-walking routine checks for migrations).
+   For a permission check, validator, hook or blocking check, inspect actual received values at
+   the boundary owning the effect, cover alternate entry points and fail-closed diagnostics on
+   missing or unreadable inputs, keep enforcing configuration outside the change under check, and
+   trial any newly activated blocking gate on the fetched target and its compositions with
+   relevant open PRs before rollout.
    Apply `tdd` to owned executable behavior and native or existing validation to declarative
    changes without owned behavior.
    Compose other relevant specialists rather than reproducing their procedures. Delegation is
-   optional and follows `orchestrate`'s ownership and isolation rules; actual dependencies govern
+   optional and preserves single-owner integration and write isolation; actual dependencies govern
    readiness. Inspect each returned delta and evidence before accepting the unit. A green test or
    completed delegate advances work; it does not establish the overall result.
 
-   For each unit touching an indexed concern, use the index above to select only the useful
-   classes before implementing and choosing failure-path checks. In particular, apply class 3
-   when choosing sequential or timestamped identifiers, class 24 when supervising processes, and
-   classes 10, 22 and 27 for immutability claims and their purge/erasure consequences. Exercise the
-   applicable failures at their owning boundary with existing or native checks and ordinary tests.
+   Exercise applicable high-risk failure paths at their owning boundary with existing or native
+   checks and ordinary tests:
+   - **Sequential or timestamped identifiers:** check against fetched destination, open/draft PRs
+     and remote branches without a PR; never renumber an applied migration.
+   - **Process supervision and child processes:** preserve original status before cleanup, prevent
+     reentrant exit, ignore further handled signals while cleaning up, bound every wait, escalate
+     termination for owned process groups, let cleanup failure fail an otherwise green command
+     without masking an earlier nonzero exit, check subprocess errors and output completeness, and
+     wait for cleanup completion before emitting success receipts.
+   - **Bounded local storage and caches:** enforce explicit maximum size, expiry/eviction with an
+     injected clock, or bounded pagination so memory and disk usage cannot grow without bound.
+   - **Immutability, erasure and schema routines:** enforce immutability at the declared layer
+     (e.g. database role/constraint/trigger), verify authorized purge/erasure paths and update
+     schema-walking routines (purge, archive, export, erasure, seed) in the same change.
+   - **Normative documentation vs code:** keep ADRs in force, external API/CLI contracts, `--help`
+     and executable examples aligned with the enforced mechanism without creating or expanding
+     unsolicited mirror documentation.
 
 5. **Verify the complete change.** Exercise the original acceptance criteria and affected
    consumers together, beyond individual units, at the boundary owning each invariant. Before
@@ -153,18 +167,17 @@ explicit authority.
    the target. Beyond that declared gate, select existing checks for affected files and consumers;
    do not invent a fixed checklist or invoke unrelated checks. Index intended new files before the
    relevant checks. Before writing non-versioned evidence copies, logs, captures or draft files,
-   select the task's persistent private directory outside the delivery working tree and outside Git
-   under `orchestrate`, so the checkout stays clean. Keep native receipts required by repository or
-   delivery tools at their normal expected location and bound to the exact revision rather than
-   moving, altering or reusing a stale receipt. Retain commands or observations, candidate,
-   environment and uncovered targets under `orchestrate`. When a check fails or cannot run, follow
+   select a persistent private directory outside the delivery working tree and outside Git, so the
+   checkout stays clean. Keep native receipts required by repository or delivery tools at their
+   normal expected location and bound to the exact revision rather than moving, altering or reusing
+   a stale receipt. Retain commands or observations, candidate, environment and uncovered targets.
+   When a check fails or cannot run, follow
    [verification outcomes](references/verification-outcomes.md) to distinguish a candidate regression,
    a reproduced base defect, unavailable execution and an unknown result before deciding delivery.
    Return candidate failures to their owning stage with the observations and remaining recovery
    budget, correct within scope and rerun affected checks.
-   Contrary design evidence returns to `plan`; reproduction or cause questions return to
-   `diagnosing-bugs`. Never weaken the oracle or replace missing essential evidence with a green
-   substitute. Reassess affected units and consumers after changes without repeating unaffected
+   Contrary design evidence returns to `plan`; reproduction or cause questions return to bug
+   diagnosis. Never weaken the oracle or replace missing essential evidence with a green substitute. Reassess affected units and consumers after changes without repeating unaffected
    checks by default.
    Reuse evidence when its relevant source, oracle, configuration, dependency, environment and
    integration inputs remain valid; retain its provenance and the comparison justifying reuse.
@@ -178,22 +191,22 @@ explicit authority.
 
 6. **Honor the review boundary.** Independent review remains optional unless requested or
    already required. Use the existing review or correction workflow for that authorized scope
-   and consume its result through `orchestrate`; retain its owner, limits and checkpoints.
+   and consume its result under the same task owner; retain its limits and checkpoints.
    Do not introduce another review/correction loop. A required review that is missing or
    unfinished remains an explicit limit on completion.
 
 7. **Complete authorized delivery.** Continue commits, pushes, PR work and further delivery
    included in the mandate without asking the user to relaunch each stage. For repository/PR
-   operations select the forge from verified Git remotes and read only its adapter in `issue-workflow`:
-   `issue-workflow/references/github.md` for GitHub or `issue-workflow/references/bitbucket.md` for
-   Bitbucket, even without a ticket. If no remote is configured or forge write access is
+   operations select the forge from verified Git fetch and push remotes (for example `gh` for
+   GitHub or `bkt` for Bitbucket), never from a tracker, even without a ticket; probe identity and
+   write permissions independently. If no remote is configured or forge write access is
    unavailable, deliver the verified local result and report that limit explicitly.
    Reuse the exact source branch of a matching open PR. For remaining ticket work after a terminal
-   PR, follow [issue startup](../issue-workflow/references/startup.md#start-or-resume) for the next
-   branch and PR. Resolve ambiguous associations before publication. Before PR delivery, fetch
+   PR, open a fresh work branch and follow-up PR rather than reusing a closed or merged branch.
+   Resolve ambiguous associations before publication. Before PR delivery, fetch
    the resolved target again and compare its SHA with the verified base. After the initial step 5
    integration, allow at most two reintegrations for target advances during this task, retaining
-   the count under `orchestrate`. Each returns to step 5 for consumer discovery and affected checks.
+   the count across steps. Each returns to step 5 for consumer discovery and affected checks.
    At the limit, stop chasing the target and publish the verified candidate within existing authority,
    reporting tested head/base, latest observed target SHA and remaining divergence. If repository
    policy requires the current target, publish only as draft/progress, or use an already authorized
@@ -220,8 +233,9 @@ explicit authority.
    normal PR opening. For new PRs and existing drafts, use the state that triggers
    required CI once the gates that precede that state pass. For example, mark an existing draft
    ready if required CI runs only on `ready_for_review` and the mandate and repository rules allow
-   that transition. With a ticket, use `issue-workflow` for PR association, completion evidence
-   and tracker writes.
+   that transition. With a ticket, associate the PR explicitly with the issue (on GitHub include
+   `Closes #<number>` for every addressed issue), keep completion evidence bound to actual runs
+   and respect tracker-write limits.
    Wait for required checks on the current PR head when the delivery mandate includes CI. Reuse
    active runs, or start a missing run on the task branch when the forge and mandate permit.
    Diagnose and fix failures attributable to the change, push through the same procedure and wait
@@ -229,9 +243,9 @@ explicit authority.
    blocker prevents successful verification. If the PR is still a draft, mark it ready when the
    applicable gates pass and the mandate permits. Recheck the head, PR state and required CI after
    any readiness transition before reporting the result.
-   Without a ticket, omit tracker operations. Recover uncertain external
-   effects through `orchestrate` before retrying, then independently read back the actual
-   delivery result. Do not infer approval, merge or deployment permission from a push or PR.
+   Without a ticket, omit tracker operations. Recover uncertain external effects by inspecting
+   actual remote state before retrying, then independently read back the actual delivery result.
+   Do not infer approval, merge or deployment permission from a push or PR.
    Carry unresolved verification outcomes into the PR with their evidence, dependency and replay
    steps. An authorized progress push or draft PR does not establish readiness; a mandatory gate
    still blocks the delivery it protects.
@@ -243,19 +257,20 @@ explicit authority.
    deferred root cause to a named ticket.
    Follow the repository's commit convention; do not publish temporary `wip` commits or rewrite
    shared history without authorization.
-   If identifiers were allocated, reread only class 3 via the domain index and refresh its
-   destination, open/draft PR and remote-branch comparison before publication and after destination
-   integration; preserve already applied migrations.
+   If sequential or timestamped identifiers were allocated, refresh the destination, open/draft PR
+   and remote-branch comparison before publication and after destination integration; preserve
+   already applied migrations.
    After changes or a push, compare evidence inputs, including source, oracle, configuration,
    dependencies, environment and integration state. Reuse still-valid observations with their
    original provenance and the comparison justifying reuse; a different SHA alone does not
    invalidate them. Replay only invalidated affected checks or name the remaining evidence gap,
    and align the delivery description with that evidence. Record tested head/base, command, exit
-   status and actual environment. When execution depends on inherited values, timezones or file
-   modes, use the index to read class 21 and verify the actual invocation before delivery.
+   status and actual environment. When execution depends on inherited values, target resolution,
+   timezones or file modes, verify explicit target resolution independent of cwd/branch, observed
+   environment values, non-UTC timestamps and tracked executable bits before delivery.
 
-8. **Report the actual end state.** Assess the final candidate against the whole request through
-   `orchestrate`. Report the changed behavior, checks and environment, supported targets not
+8. **Report the actual end state.** Assess the final candidate against the whole request and its
+   acceptance criteria. Report the changed behavior, checks and environment, supported targets not
    exercised, remaining decisions or missing evidence, and delivery actions actually completed
    with their commit or canonical PR identity. When publication was not authorized or no remote or
    forge write access is available, deliver the verified local result and name that boundary. If an

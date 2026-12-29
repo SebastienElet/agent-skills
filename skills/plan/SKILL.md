@@ -5,9 +5,6 @@ description: >
   consequential design choices need resolution before implementation. Make sure to use this skill
   whenever an ongoing task needs that preparation, even without a ticket. Excludes obvious changes,
   functional issue specification and codebase-wide improvement surveys.
-compatibility: >
-  Requires the `pr-verdict` skill from the same package version for its failure-class catalogue;
-  report the reference unavailable when absent.
 metadata:
   category: dev
 ---
@@ -17,9 +14,9 @@ metadata:
 ## Overview
 
 Turn an authorized outcome into a proportionate design and verifiable units of work. Reuse
-`codebase-design` for responsibilities, interfaces and test boundaries, and
-`requirements-clarification` for decisions whose effects may require human authority. A standalone plan is a deliverable;
-a plan inside authorized development returns to the same task owner through `orchestrate`.
+`codebase-design` for responsibilities, interfaces and test boundaries, and escalate only
+decisions whose effects may require human authority. A standalone plan is a deliverable;
+a plan inside authorized development returns to the same task owner.
 
 ## Usage
 
@@ -28,7 +25,7 @@ For example: `/plan Design invoice export; return the plan only.` Return the pla
 conversation unless saving to a specific destination is authorized. Planning alone authorizes no
 implementation, code scaffold, tracker write or publication.
 
-For `Plan then implement invoice export and verify it; do not push`, apply `orchestrate` to preserve
+For `Plan then implement invoice export and verify it; do not push`, preserve
 the existing owner and mandate. Return the preparation to that owner, who continues the authorized
 development without a new plan-approval checkpoint. An explicit request to stop after planning,
 an ADR contradiction or a decision reserved to the user still bounds continuation.
@@ -48,17 +45,18 @@ an ADR contradiction or a decision reserved to the user still bounds continuatio
    dependency behavior against its official documentation and local configuration. Cite relevant
    source revisions so a later implementer can recheck them.
 
-3. **Resolve the prerequisites.** Resolve facts and delegated choices within the mandate. Use
-   `requirements-clarification` only for decisions whose effects may require human authority;
-   it owns isolated sensitive proposals and the remaining human questions.
+3. **Resolve the prerequisites.** Resolve facts and delegated choices within the mandate. Escalate
+   only decisions whose effects may require human authority (irreversible effects, security or
+   access policy, sensitive data, external commitments), preparing isolated alternatives for new
+   security decisions.
    Preserve decisions already acquired. An apparent ADR conflict calls for investigation; a
    confirmed contradiction blocks the affected path, not an opportunistic ADR edit. Continue
    independent preparation within the mandate.
-   For a prerequisite in another repository, use `orchestrate`'s external-prerequisite procedure
-   for the draft or existing request, unknowns and resumption condition; continue independent
-   preparation within the plan-only boundary. Do not turn a bounded plan into a questionnaire,
-   functional specification or multi-session decision map. `issue-spec` owns requested specification
-   synthesis; `wayfinder` and interview skills retain their invocation restrictions.
+   For a prerequisite in another repository, draft or reuse the existing prerequisite request,
+   record unknowns and the resumption condition, and continue independent preparation within the
+   plan-only boundary. Do not turn a bounded plan into a questionnaire, functional specification or
+   multi-session decision map. Functional specification synthesis stays outside this workflow;
+   `wayfinder` and interview skills retain their invocation restrictions.
 
 4. **Sketch and choose.** Use `codebase-design` to describe caller usage, responsibilities,
    interfaces, invariant enforcement and relevant failure paths. Include inputs, results, ordering
@@ -66,10 +64,12 @@ an ADR contradiction or a decision reserved to the user still bounds continuatio
    step 2 to complete the rule's contract before implementation. For external writes, address partial
    failure, idempotence and safe retry; for a replacement, inventory existing guarantees and their
    oracles first.
-   When the design touches a concern in the
-   failure-class domain index in the `pr-verdict` skill's `pr-verdict/references/failure-classes.md`,
-   read the index, then only the useful classes to challenge its invariants and failure paths. This does
-   not invoke `pr-verdict` or apply its verdict policy.
+   Challenge the design's invariants and failure paths directly: atomicity and concurrency
+   constraints, retry idempotence and partial-failure recovery, explicit authorization and trust
+   boundaries, migration impact on existing rows and cleanup routines, bounded local storage,
+   caches and exposed lists, owned process-group cleanup and execution-environment assumptions,
+   and alignment between normative documentation (`--help`, external API/CLI contracts, ADRs) and
+   the mechanism actually enforced (without introducing mirror docs).
    When viable designs have materially different consequences, compare at least two distinct
    sketches against the same relevant criteria: caller effort, locality, testability, compatibility,
    operational risk or cost. State the chosen design, evidence, rejected alternative and remaining
@@ -91,19 +91,19 @@ an ADR contradiction or a decision reserved to the user still bounds continuatio
    source pointers are discovery aids, not a frozen file-by-file implementation recipe. Future
    implementers rediscover current code and contracts before changing them. Distinguish checks
    proposed from checks actually performed, with their candidate, environment and uncovered targets.
-   In composition, use `orchestrate`'s return contract and transition labels: readiness concerns
-   preparation only, and missing essential evidence or a reserved decision stays explicit. A
-   standalone plan ends at the requested deliverable; a composed plan returns the next authorized
-   action to its owner without adding publication or review authority.
+   In composition, report preparation readiness, settled decisions, evidence, missing essential
+   proof and any reserved decision to the enclosing owner without adding publication or review
+   authority. A standalone plan ends at the requested deliverable; a composed plan returns the next
+   authorized action to its owner.
 
 7. **Revise on contrary evidence.** When diagnosis or implementation refutes an assumption,
    identify the observation, affected decision and dependent units. Reopen that design choice
-   through `codebase-design` or a newly reserved decision through `requirements-clarification`;
-   route reproduction or cause questions back to `diagnosing-bugs` when applicable. Revise the
+   through `codebase-design` or escalate a newly reserved decision for human confirmation;
+   route reproduction or cause questions back to bug diagnosis when applicable. Revise the
    affected plan and verification criteria, retaining still-valid decisions and evidence. Repeated
    workarounds are a reason to reassess the design, not accumulate exceptions. Return the revision
-   to the same owner under `orchestrate`'s existing recovery budget; a new sketch or session never
-   resets it or expands authority.
+   to the same owner within the existing recovery budget; a new sketch or session never resets it
+   or expands authority.
 
 ## Gotchas
 
@@ -120,7 +120,8 @@ an ADR contradiction or a decision reserved to the user still bounds continuatio
 
 - Never infer implementation, sensitive-policy approval or external-write authority from a plan.
 - Never override an ADR in force or bypass a specialist's invocation restriction.
-- Never duplicate the procedures of `codebase-design`, `requirements-clarification` or `orchestrate`.
+- Never duplicate the interface-design procedure of `codebase-design` or turn planning into a
+  policy-approval workshop.
 - Never require a tracker, subagent, model, prototype, plan file or new gate for preparation.
 - Never present proposed verification as executed evidence or a ready plan as a verified product.
 
