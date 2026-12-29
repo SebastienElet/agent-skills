@@ -2,9 +2,8 @@
 name: grilling
 description: >
   Run a design interview by dependent decisions. Use only on explicit `$grilling` or `/grilling`
-  invocation, or an authorized interview from `wayfinder`, `prepare-next` or
-  `improve-codebase-architecture`. Never select it for ordinary implementation clarification or
-  an unrelated workflow.
+  invocation, or an authorized interview from `wayfinder` or `prepare-next`. Never select it for
+  ordinary implementation clarification or an unrelated workflow.
 license: MIT
 metadata:
   category: product
@@ -26,8 +25,7 @@ The upstream license is preserved in [LICENSE](LICENSE).
 
 Invoke `$grilling <decision>` or `/grilling <decision>`, or use it when a user-invoked `wayfinder`
 delegates an interview. A user-requested `prepare-next` may compose it for material
-decisions on its selected ticket before development. A user-invoked `improve-codebase-architecture`
-may also compose it after the user selects a candidate. These compositions permit interviewing and source research only;
+decisions on its selected ticket before development. These compositions permit interviewing and source research only;
 it does not authorize implementation, persistent documentation or issue publication. The caller
 restriction is instruction-level; model invocation remains available for the authorized composition.
 Direct invocation needs no caller skill. For a composition, the caller supplies its own scope and

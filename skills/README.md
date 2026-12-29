@@ -11,34 +11,33 @@ This directory is the canonical source for user-scoped agent skills.
 
 ## Dev
 
-| Skill                           | Description                                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `agent-instructions`            | Maintain coding-agent instructions and their discovery paths.                                                       |
-| `assertledger`                  | Qualify committed Git/JS `node:test` regressions; replay AssertLedger evidence.                                     |
-| `blast-radius`                  | Assess what a change could break beyond the diff and prove its core safety assumption by running real code.         |
-| `bug-fix`                       | Carry a bug through reproduction, confirmed cause, repair, replay and authorized delivery.                          |
-| `code-review`                   | Review a local diff for standards and requirement compliance.                                                       |
-| `code-review-fix`               | Repair local code-review findings before delivery.                                                                  |
-| `code-simplify`                 | Simplify code to reduce understanding and maintenance costs.                                                        |
-| `codebase-design`               | Design cohesive modules with simple public interfaces.                                                              |
-| `design-claim-audit`            | Audit architectural and domain guarantees.                                                                          |
-| `diagnosing-bugs`               | Diagnose bugs and performance regressions.                                                                          |
-| `harness-reflection`            | Turn repeated agent failures into evidence-backed harness improvements.                                             |
-| `implement`                     | Carry an authorized feature, refactoring or configuration change through implementation, verification and delivery. |
-| `improve-codebase-architecture` | Survey architectural friction and present improvement candidates.                                                   |
-| `issue-creation`                | Draft, validate, review, and publish tracker issues across forges.                                                  |
-| `issue-workflow`                | Apply shared issue execution and completion policy.                                                                 |
-| `orchestrate`                   | Preserve task ownership and state across skill transitions.                                                         |
-| `plan`                          | Prepare an architecture or actionable development plan.                                                             |
-| `postgresql-engineering`        | Engineer and verify PostgreSQL queries, schemas, transactions and migrations.                                       |
-| `pr-feedback`                   | Collect evidence-backed review feedback and reviewer-authored fixes from merged pull requests.                      |
-| `pr-fix`                        | Repair an open pull request after an independent merge review.                                                      |
-| `pr-verdict`                    | Deliver a PR verdict on an open pull request, yours or another author's.                                            |
-| `prepare-next`                  | Select and prepare the next available project ticket before development.                                            |
-| `requirements-clarification`    | Resolve decisions reserved to a human.                                                                              |
-| `tdd`                           | Develop owned behavior with test-driven development.                                                                |
-| `tech-choice`                   | Compare two to four open technology or architecture options on a fixed sourced grid and draft an ADR.               |
-| `visual-explanation`            | Explain relationships, diagnostics and changes visually.                                                            |
+| Skill                        | Description                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `agent-instructions`         | Maintain coding-agent instructions and their discovery paths.                                                       |
+| `assertledger`               | Qualify committed Git/JS `node:test` regressions; replay AssertLedger evidence.                                     |
+| `blast-radius`               | Assess what a change could break beyond the diff and prove its core safety assumption by running real code.         |
+| `bug-fix`                    | Carry a bug through reproduction, confirmed cause, repair, replay and authorized delivery.                          |
+| `code-review`                | Review a local diff for standards and requirement compliance.                                                       |
+| `code-review-fix`            | Repair local code-review findings before delivery.                                                                  |
+| `code-simplify`              | Simplify code to reduce understanding and maintenance costs.                                                        |
+| `codebase-design`            | Design cohesive modules with simple public interfaces.                                                              |
+| `design-claim-audit`         | Audit architectural and domain guarantees.                                                                          |
+| `diagnosing-bugs`            | Diagnose bugs and performance regressions.                                                                          |
+| `harness-reflection`         | Turn repeated agent failures into evidence-backed harness improvements.                                             |
+| `implement`                  | Carry an authorized feature, refactoring or configuration change through implementation, verification and delivery. |
+| `issue-creation`             | Draft, validate, review, and publish tracker issues across forges.                                                  |
+| `issue-workflow`             | Apply shared issue execution and completion policy.                                                                 |
+| `orchestrate`                | Preserve task ownership and state across skill transitions.                                                         |
+| `plan`                       | Prepare an architecture or actionable development plan.                                                             |
+| `postgresql-engineering`     | Engineer and verify PostgreSQL queries, schemas, transactions and migrations.                                       |
+| `pr-feedback`                | Collect evidence-backed review feedback and reviewer-authored fixes from merged pull requests.                      |
+| `pr-fix`                     | Repair an open pull request after an independent merge review.                                                      |
+| `pr-verdict`                 | Deliver a PR verdict on an open pull request, yours or another author's.                                            |
+| `prepare-next`               | Select and prepare the next available project ticket before development.                                            |
+| `requirements-clarification` | Resolve decisions reserved to a human.                                                                              |
+| `tdd`                        | Develop owned behavior with test-driven development.                                                                |
+| `tech-choice`                | Compare two to four open technology or architecture options on a fixed sourced grid and draft an ADR.               |
+| `visual-explanation`         | Explain relationships, diagnostics and changes visually.                                                            |
 
 ## Product
 
