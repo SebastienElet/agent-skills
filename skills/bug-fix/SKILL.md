@@ -94,9 +94,9 @@ explicit authority.
 5. **Require the original replay before delivery.** Before any optional review or delivery stage,
    rerun the unreduced original scenario on the matching surface and conditions, check the affected
    effects and run the required repository checks (including full affected package typecheck and
-   tests) on the complete candidate after integrating the fetched target branch. Consume the actual
-   results and environment, including the regression red/green evidence; a green reduced test does
-   not replace the original replay.
+   tests) on the complete candidate, after integrating the fetched target branch when a remote
+   delivery target exists. Consume the actual results and environment, including the regression
+   red/green evidence; a green reduced test does not replace the original replay.
    For intermittent symptoms, retain the baseline frequency, controlled conditions and observation
    window; a single clean run or inconclusive replay cannot establish correction. Never hide the
    symptom with retries, skips or weaker assertions. If evidence challenges the cause, return to
