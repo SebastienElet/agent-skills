@@ -92,7 +92,8 @@ user's language and the target project's canonical vocabulary and issue conventi
    in preparation, not as another body section. Remove limits of the current drafting session, such
    as not implementing during this session, from the implementation issue's non-goals. Reject or
    strip any unrequested generic documentation criterion and any versioned-file destination proposed
-   for a one-off audit, diagnostic or inventory. When the issue retires or replaces a business
+   for a one-off audit, diagnostic or inventory, unless a normative contract or ADR is explicitly
+   requested. When the issue retires or replaces a business
    concept, verify that acceptance criteria do not implicitly require preserving an obsolete
    internal symbol or module name; rewrite them on observable behavior or make rename, retirement
    or deliberate preservation explicit. On
