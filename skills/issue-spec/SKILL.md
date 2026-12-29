@@ -119,6 +119,11 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
    contract, `--help`, executable example) is requested. For a one-off inventory, diagnostic or
    audit, specify the pull request description or an issue comment explicitly as the deliverable,
    never a versioned repository file, unless a normative contract or ADR is explicitly requested.
+   When the issue retires or replaces an existing business concept, express acceptance criteria in
+   terms of observable behavior rather than mechanically anchoring a legacy internal symbol or
+   module name as an implicit invariant to preserve; if a legacy internal name is cited for
+   context, state explicitly whether it is to be retired or renamed, or deliberately preserved under
+   a scope lock or external public contract.
    For simplification, return the semantic diff required
    by its reference outside the proposed body. A standalone spec needs no issue identifier or
    tracker template. Hand issue content to `issue-creation` for its applicable draft/review or
@@ -155,6 +160,11 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
   behavior" criteria and unspecified audit destinations drive implementers to commit code
   paraphrases under `docs/`; require documentation only for requested normative contracts and
   direct one-off audits or inventories to the PR description or an issue comment.
+- **Anchoring a legacy internal name in acceptance criteria** — naming an obsolete internal symbol
+  or module in functional criteria when retiring the business concept it represents signals to
+  implementers to preserve the misleading name; state criteria at the observable behavior boundary,
+  and whenever a legacy internal name is cited, specify whether it is to be retired or renamed, or
+  deliberately preserved under an explicit scope lock or external public contract.
 
 ## Constraints
 
@@ -175,6 +185,10 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
 - Never add an unrequested generic documentation criterion (such as "document the behavior") or
   direct a one-off audit, diagnostic or inventory to a versioned file unless a normative contract
   or ADR is explicitly requested.
+- Never anchor a legacy internal symbol or module name as an implicit invariant to preserve in
+  acceptance criteria when retiring or replacing its business concept; express criteria on
+  observable behavior, or state explicitly whether the cited internal name is to be retired,
+  renamed or deliberately preserved.
 
 ## References
 

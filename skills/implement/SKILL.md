@@ -161,6 +161,14 @@ explicit authority.
    - **Normative documentation vs code:** keep ADRs in force, external API/CLI contracts, `--help`
      and executable examples aligned with the enforced mechanism without creating or expanding
      unsolicited mirror documentation.
+   - **Legacy internal names invalidated by a business change:** when a change retires or
+     contradicts a business concept, an internal module or symbol whose name still encodes that
+     retired concept is invalidated by the change rather than an unrelated refactor. Rename it in
+     the same change when the internal surface is bounded and scope is not explicitly locked,
+     leaving unrelated legacy modules untouched. When the requester explicitly locks scope to
+     specific files or symbols, or when the rename would cross an external public contract, respect
+     that boundary without silent expansion, report the obsolete name in the delivery note and
+     propose a follow-up rename, deprecation or dedicated issue.
 
 5. **Verify the complete change.** Exercise the original acceptance criteria and affected
    consumers together, beyond individual units, at the boundary owning each invariant. Before
@@ -300,6 +308,11 @@ explicit authority.
   sources of truth or stacked mechanisms leaves root complexity intact and makes the problem look
   resolved; name the required redesign explicitly and wait for a decision instead of shipping
   cosmetic cleanup.
+- **Keeping an internal name invalidated by a business change** — treating a bounded internal
+  module or symbol whose name still encodes a retired concept as an out-of-scope refactor leaves
+  misleading domain names in the codebase; rename it in the same change when scope is open, or
+  respect an explicit scope lock or external public contract while reporting the obsolete name and
+  proposing a follow-up rename or deprecation.
 - **PR creation is replayed after a timeout** — duplicate remote artifacts appear; inspect the
   selected forge's actual state and recover only the missing safe operation.
 - **Evidence copies written into the delivery tree** — untracked logs or artifacts trigger a
@@ -310,7 +323,10 @@ explicit authority.
 
 ## Constraints
 
-- Never implement from a plan-only or review-only request, or exceed the original scope.
+- Never implement from a plan-only or review-only request, or exceed the original scope; renaming a
+  bounded internal module or symbol whose name is directly invalidated by a retired business
+  concept belongs to an open-scope change, whereas an explicit scope lock or external public
+  contract stays intact and is flagged for follow-up.
 - Never execute a structural redesign during a contract-preserving refactoring without an explicit
   decision, and never mask an unresolved structural flaw behind cosmetic local cleanup without
   naming the redesign needed.

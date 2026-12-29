@@ -76,8 +76,12 @@ tests are part of that authorization; do not ask again when the behavior and tes
 5. Implement only enough to pass that test. Run it again, then the existing checks relevant to
    the changed boundary. Repeat one behavior at a time rather than writing a speculative suite.
 6. After green, simplify the code directly touched by the change while preserving its contract.
-   Run the affected tests again. Keep a separately requested refactoring pass outside this
-   red-green cycle.
+   When the change retires or contradicts a business concept, rename any bounded internal module or
+   symbol whose name still encodes the retired concept in the same change unless the requester
+   explicitly locked scope or the rename would break an external public contract; in those cases,
+   preserve the boundary, flag the obsolete name in the delivery report and propose a follow-up
+   rename, deprecation or dedicated issue. Run the affected tests again. Keep unrelated legacy
+   modules and separately requested refactoring passes outside this red-green cycle.
 7. Select only checks the repository already runs for affected files and consumers. Reuse evidence
    after comparing relevant source, oracle, configuration, dependency, environment and integration
    inputs; preserve its provenance and the reason for reuse. Run missing or invalidated affected
@@ -99,12 +103,19 @@ tests are part of that authorization; do not ask again when the behavior and tes
   database or protocol at the boundary that owns the guarantee.
 - **Testing a declaration against itself** — maintenance grows without detecting a real defect;
   use native validation and follow the existing policy before proposing any new validation tooling.
+- **Preserving a legacy internal name that contradicts the new behavior** — treating its rename as
+  an unrelated refactor leaves the codebase asserting a retired business rule; rename bounded
+  internal modules and symbols invalidated by the change when scope is open, and preserve explicit
+  scope locks or external public contracts while flagging the obsolete name for follow-up.
 
 ## Constraints
 
 - Observe the relevant failing behavior before changing owned implementation code.
 - Never test private methods or internal call counts as a substitute for observable behavior.
 - Never require additional permission for already authorized ordinary tests.
-- Never add speculative abstractions, unrelated refactors, mirror gates or retries hiding flakes.
+- Never add speculative abstractions, unrelated refactors, mirror gates or retries hiding flakes;
+  renaming a bounded internal module or symbol whose name encodes a business concept retired by the
+  current change belongs to an open-scope change, while explicit scope locks and external public
+  contracts are preserved and flagged for follow-up.
 - Never claim a passing check covers an environment or boundary it did not exercise.
 - Never lower a coverage threshold to make a package pass.

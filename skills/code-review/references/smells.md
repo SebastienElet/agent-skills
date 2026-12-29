@@ -21,3 +21,8 @@ ADRs and domain invariants take precedence. Do not duplicate findings already en
 
 For a concrete defect, state the failure mechanism and the affected contract. For a preference,
 name the heuristic, the suggested improvement and its trade-off without making it blocking.
+Distinguish `Mysterious name` as a non-blocking clarity preference (such as a short local variable
+or verb choice) from an internal module or symbol whose legacy name still encodes a business
+concept retired or contradicted by the diff: that mismatch is a coherence defect calling for an
+in-change rename on a bounded open scope, or an explicit follow-up rename or deprecation when scope
+is explicitly locked or the name belongs to an external public contract.
