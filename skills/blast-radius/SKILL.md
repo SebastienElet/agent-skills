@@ -1,12 +1,10 @@
 ---
 name: blast-radius
 description: >
-  Find what a change could break somewhere else before it ships, beyond the diff, and prove the
-  one fact it's safe because of by running real code instead of writing it up. Use only when the
-  user explicitly invokes `$blast-radius` or `/blast-radius`; never select it implicitly from
-  review requests or questions about what a change could break.
-license: MIT
-disable-model-invocation: true
+  Assess what a change could break beyond the diff and prove its core safety assumption by running
+  real code. Use when evaluating downstream impact, hidden coupling, or whether a change is safe to
+  ship. Make sure to use this skill whenever asked what else a change could break, even if blast
+  radius is unnamed. Excludes standards review, PR verdicts, and active bug diagnosis.
 metadata:
   category: dev
 ---
@@ -15,98 +13,91 @@ metadata:
 
 ## Overview
 
-Find what a change breaks somewhere else, before it ships. Explaining what the code does or why it
-is shaped that way is not the job here; blast radius tells you what it breaks somewhere else.
-
-Listing the callers is not the job. The agent can grep those in a second. The job is the breakage
-grep won't show you.
-
-Adapted from
-[blast-radius in cursor/plugins (pstack)](https://github.com/cursor/plugins/blob/21a2ea88a5d73022a8f8079f6a710399e343113b/pstack/skills/blast-radius/SKILL.md).
-The upstream license is preserved in [LICENSE](LICENSE).
+Identify what a change can break outside the diff before it ships, and test the safety assumption it
+relies on by executing real code. Listing lexical callers is insufficient because real failures hide
+in shared locks, lifecycle timing, wire or storage contracts, and dependency internals. A plausible
+prose argument is never proof; every load-bearing assumption must be executed or explicitly marked
+`unproven`.
 
 ## Usage
 
-Invoke `$blast-radius <diff, PR, or change>` in Codex or `/blast-radius <diff, PR, or change>` in
-Claude Code and Cursor. Use for "blast radius of X", "what could this break", or reviewing a small
-diff you don't trust yet. For example: `/blast-radius Check the lock-timeout change on this branch`.
-This invocation authorizes inspecting the change and surrounding code and running disposable proof
-scripts or tests; it does not authorize changing production code or merging.
-
-## Don't trust your own writeup
-
-A blast-radius writeup that sounds right is worthless. It reads as convincing whether or not it's
-true. So don't hand back the writeup. Find the one or two facts the whole thing depends on and
-prove them by running code.
-
-### How sure are you
-
-For each fact the change's safety depends on, get it as far down this list as is cheap, and say
-where it stopped.
-
-1. You said so. Worthless on its own.
-2. You pointed at the line. A real `file:line`, or the library's own source.
-3. You showed the bad case can't happen. You walked the failure step by step and it doesn't reach.
-4. You ran it. A script or test that calls the real code and fails loud if you're wrong.
-5. You reproduced it in the running app.
-
-Step 4 is usually one small script that imports the same library the app ships and calls the exact
-function you're worried about.
+Use `$blast-radius <diff, branch, commit, or PR>` or `/blast-radius <diff, branch, commit, or PR>`,
+or apply it when asked what else a change could break or whether a subtle change is safe to ship.
+For example: `Check what flipping this lock-timeout default could break elsewhere before I merge.`
+This invocation authorizes read-only inspection of the repository and dependencies plus running
+disposable proof scripts outside tracked paths; it does not authorize editing production files,
+committing, publishing, or merging. Local standards review, open-PR merge verdicts, and active bug
+diagnosis remain separate workflows.
 
 ## Steps
 
-1. Read the change. The diff, the symbols it adds, changes, and deletes, and what it now does
-   differently, including the part the diff doesn't spell out. Pull the PR and its commits.
-2. Find the one fact it's safe because of. Most changes that look risky are safe because of a
-   single fact, like "this call only drops already-dead cache entries and does nothing else". Find
-   that fact. If it holds, most risky cases are cleared at once. Spend your time here, not on a
-   long list of maybes.
-3. Look where grep stops. Read the source of the library you call, and check its pinned version
-   and any local patch. Work out when things run: microtasks, unmount and teardown, Solid versus
-   React. Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format,
-   another language reading the same bytes, a feature flag, code three hops downstream.
-4. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep
-   the risks you confirmed. List the ones you checked and cleared separately. Cite a real
-   `file:line`, a search that finds nothing is still an answer, and never make up a caller or an
-   API.
-5. Prove the one fact. Write a script or test that runs the real code, run it, and paste what
-   happened.
-6. For a big or wide change, ask more than one independent model the same question when available
-   and merge the answers. Different models catch different real bugs.
-
-## What to hand back
-
-- **What it does.** What changed, including the part that isn't obvious.
-- **The one fact it's safe because of.** State it, say which step you got it to, and show the
-  proof. If you couldn't prove it, write unproven.
-- **Risks.** Each names how it breaks, the `file:line`, how likely and how bad, and how to check.
-  Paste the proof for the ones that matter.
-- **Cleared.** What you checked and why it's fine.
-- **Before you merge.** The cheapest test or repro that catches the real bug, including the script
-  you wrote.
-
-Keep the writeup direct and free of filler, cite real code, and strip anything private before it
-goes anywhere public.
-
-**Reply:** the writeup above, with the one safety fact either proven or marked unproven.
+1. **Anchor the change.** Resolve the exact target (working diff, commit range, branch, or PR
+   commits) and record the base and head references. Summarize the effective behavior change,
+   including implicit effects the diff does not spell out such as flipped defaults, altered
+   ordering, removed guards, or changed error paths.
+2. **Isolate the core safety assumption.** Identify the one or two load-bearing facts the change's
+   safety depends on—for example, that a shared lock is never held across an I/O wait, or that a
+   cleanup path only drops expired entries. Focus investigation on validating or refuting those
+   facts before listing secondary concerns.
+3. **Trace beyond caller grep.** Follow non-lexical couplings the change touches:
+   - pinned dependency internals and local patches (inspect the installed or locked version rather
+     than assuming documented behavior);
+   - runtime ordering and resource ownership (async scheduling, teardown and signal handling,
+     shared locks, timeouts, and process lifecycles);
+   - implicit contracts (wire and JSON payloads, database columns and constraints, persisted state,
+     environment variables, feature flags, and downstream consumers several hops away).
+     Cite real `file:line` references for every finding, and report searches that return nothing
+     explicitly.
+4. **Prove or refute the safety assumption by running code.** Write and run the smallest disposable
+   script or targeted test outside tracked production paths that imports the real module or pinned
+   dependency and invokes the critical path, failing loudly if the assumption breaks. Classify each
+   load-bearing assumption on the evidence ladder and state the execution environment:
+   - **Level 1 — Asserted:** prose reasoning only (insufficient).
+   - **Level 2 — Located:** traced to a concrete `file:line` or pinned dependency source.
+   - **Level 3 — Traced:** failure path walked step by step and shown unreachable statically.
+   - **Level 4 — Executed:** disposable script or targeted test exercised the real code path with
+     observed output.
+   - **Level 5 — Reproduced:** exercised end to end in the running application or realistic target
+     environment.
+     Mark any assumption that stops below Level 4 as `unproven` and state what blocked execution.
+5. **Separate confirmed risks from cleared checks.** For each confirmed risk, state the failure
+   mechanism, real `file:line`, realistic likelihood and impact, and the observed proof or check.
+   List investigated areas that held up separately under cleared checks with the basis for clearing
+   them. For wide or high-impact changes, delegate an independent fresh read-only pass when
+   available—supplying the anchored scope without your prior conclusions—and reconcile any
+   discrepancies before reporting.
+6. **Deliver the report and clean up.** Remove temporary scripts outside the checkout, redact any
+   secrets or private data from outputs, and return a direct report with five sections:
+   - **Effective behavior change:** what changed, including non-obvious effects.
+   - **Core safety assumption:** the assumption, evidence level reached (1–5), execution
+     environment, command output, or `unproven`.
+   - **Confirmed risks:** failure mechanism, `file:line`, likelihood and impact, and proof.
+   - **Cleared checks:** what was checked and why it holds.
+   - **Cheapest guardrail before shipping:** the minimal regression test or check that catches the
+     real failure.
 
 ## Gotchas
 
-- **Stopping at caller grep** — symbol searches miss wire formats, DB columns, shared locks,
-  library internals, and lifecycle timing; read dependency sources and trace behavior beyond the
-  diff.
-- **Handing back an unrun prose argument** — a convincing narrative hides false assumptions; run a
-  script or test against the real code or explicitly mark the safety fact `unproven`.
-- **Listing speculative maybes instead of confirming risks** — real failures get buried in noise;
-  state likelihood and impact honestly, cite a real `file:line`, and separate cleared checks from
-  confirmed risks.
+- **Stopping at lexical caller grep** — symbol searches miss wire formats, database columns, shared
+  locks, lifecycle ordering, and dependency internals; trace runtime couplings and inspect pinned
+  library source beyond the diff.
+- **Accepting a convincing writeup as proof** — plausible prose hides false assumptions about timing,
+  concurrency, or library behavior; run a disposable script against the real code path or mark the
+  safety assumption `unproven`.
+- **Mixing speculative maybes with confirmed risks** — unverified noise buries real breakage; keep
+  confirmed risks with `file:line`, likelihood, and impact separate from cleared checks and report
+  empty searches explicitly.
+- **Leaving proof scripts inside the working tree** — temporary probes can leak into commits or
+  skew local checks; create disposable scripts in a temporary directory outside the repository and
+  remove them when done.
 
 ## Constraints
 
-- Activate only on explicit `$blast-radius` or `/blast-radius` invocation.
-- Never claim a safety fact is proven without running real code or reproducing it; otherwise state
-  which step you reached and mark it `unproven`.
-- Never invent a caller, library behavior, or API; cite real `file:line` references and report
-  empty searches explicitly.
-- Keep disposable proof scripts outside tracked production code unless a separate change request
-  authorizes adding a test.
+- Never report a safety assumption as proven without Level 4 or Level 5 execution evidence and a
+  named execution environment; mark lower levels `unproven`.
+- Never invent callers, API contracts, or library internals; cite real `file:line` references or
+  pinned dependency sources and state empty searches explicitly.
+- Never modify tracked production files, commit, publish, or merge under blast-radius analysis
+  authority; keep disposable scripts outside tracked paths unless a separate change authorizes a
+  test.
+- Redact credentials, tokens, and private payloads before sharing command output or reports.
