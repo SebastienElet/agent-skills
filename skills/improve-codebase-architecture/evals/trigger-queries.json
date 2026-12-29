@@ -13,14 +13,34 @@
       "reason": "Explicit slash-command invocation of the survey."
     },
     {
-      "query": "Simplify this invoice calculation without changing its behavior",
-      "should_activate": false,
-      "reason": "An authorized bounded cleanup belongs to code-simplify."
+      "query": "This billing area has grown tangled across modules—review its architecture and propose a structural refactoring",
+      "should_activate": true,
+      "reason": "Natural-language request for an architecture review and structural overhaul."
     },
     {
-      "query": "Review the current staged changes",
+      "query": "Where are the main architectural friction points in our order processing codebase, and how should we restructure it?",
+      "should_activate": true,
+      "reason": "Natural-language request to survey architectural friction and propose restructuring candidates."
+    },
+    {
+      "query": "Fix the off-by-one bug in the pagination helper for invoice listing",
       "should_activate": false,
-      "reason": "Local review belongs to code-review and does not start an architectural survey."
+      "reason": "A targeted local bug fix does not warrant an architectural survey."
+    },
+    {
+      "query": "Simplify this invoice calculation without changing its behavior",
+      "should_activate": false,
+      "reason": "A bounded behavior-preserving local cleanup does not start an architectural survey."
+    },
+    {
+      "query": "Review the current small diff in the header component before I commit",
+      "should_activate": false,
+      "reason": "Reviewing a small local diff is out of scope for an architectural survey."
+    },
+    {
+      "query": "Why does this background worker keep hanging and leaking child processes in production? Audit its operational reliability",
+      "should_activate": false,
+      "reason": "An operational reliability audit of a running system is distinct from a structural architecture survey."
     }
   ]
 }

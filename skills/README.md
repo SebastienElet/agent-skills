@@ -24,7 +24,7 @@ This directory is the canonical source for user-scoped agent skills.
 | `diagnosing-bugs`               | Diagnose bugs and performance regressions.                                                                          |
 | `harness-reflection`            | Turn repeated agent failures into evidence-backed harness improvements.                                             |
 | `implement`                     | Carry an authorized feature, refactoring or configuration change through implementation, verification and delivery. |
-| `improve-codebase-architecture` | Survey architectural friction and present improvement candidates.                                                   |
+| `improve-codebase-architecture` | Survey architectural friction and present structural refactoring candidates.                                        |
 | `issue-creation`                | Draft, validate, review, and publish tracker issues across forges.                                                  |
 | `issue-workflow`                | Apply shared issue execution and completion policy.                                                                 |
 | `orchestrate`                   | Preserve task ownership and state across skill transitions.                                                         |
