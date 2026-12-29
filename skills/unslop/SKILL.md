@@ -2,9 +2,9 @@
 name: unslop
 description: >
   Revise existing prose with minimal edits that preserve the author's voice. Use when asked to
-  polish, clarify, tighten, or remove formulaic language from a draft. Use writing-style for
-  substantial article or documentation restructuring. Make sure to use unslop for focused
-  editorial revisions and the final pass of writing-style.
+  polish, clarify, tighten, or remove formulaic language from a draft. Excludes drafting articles
+  or documentation from scratch or substantial restructuring. Make sure to use this skill for
+  focused editorial revisions and final polish passes.
 metadata:
   category: ops
 ---
@@ -19,9 +19,9 @@ voice, technical terms, and degree of certainty. Change only what improves the d
 ## Usage
 
 Use `$unslop`, `/unslop`, or a request such as “Clarify this message before I send it.” For a
-standalone edit, ask for the draft if it is missing. When called by `writing-style`, review the
-completed draft once and return it to that workflow for delivery. Code review, issue scoping,
-and skill maintenance follow their own workflows.
+standalone edit, ask for the draft if it is missing. When used as the final editing pass of a
+drafting workflow, review the completed draft once and return it for delivery. Code review, issue
+scoping, and skill maintenance follow their own workflows.
 
 ## Steps
 

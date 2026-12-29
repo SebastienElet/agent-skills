@@ -71,8 +71,9 @@ Bound CI observation by the task's existing recovery budget. Preserve the last e
 check state with a resumption condition when observation cannot finish. A failed check reproduced
 on the base remains failed: retain the paired evidence and dependency, keep mandatory gates
 blocking the stage they protect, and distinguish an allowed progress push/draft PR from readiness.
-When `implement` owns the task, use its verification-outcomes procedure for attribution, private
-proof environments and indicative third-party compositions. Never silently exclude a failing check.
+Classify check failures explicitly (distinguishing candidate regressions, reproduced base
+failures, unavailable execution and unknown results, as well as private proof environments and
+indicative third-party compositions). Never silently exclude a failing check.
 
 Use current native help for command fields and official provider contracts before relying on API
 semantics. Do not assume issue relations, conditional updates or Projects permissions from PR access.

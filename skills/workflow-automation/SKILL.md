@@ -61,8 +61,9 @@ $workflow-automation review these repeated agent runs for an automation candidat
   and reserve checkpoints for real authority or judgment.
 - **Reading private telemetry formats** — internal schemas are unstable and may contain sensitive
   data; consume only supported summaries or queries.
-- **Overlapping reflection** — repeated failures require `harness-reflection`; use this skill for a
-  recurring workflow whose desired outcome is already understood.
+- **Overlapping reflection** — repeated failures require root-cause reflection on the harness
+  rather than automating the failure; use this skill for a recurring workflow whose desired outcome
+  is already understood.
 
 ## Constraints
 

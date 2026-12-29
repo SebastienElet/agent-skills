@@ -33,11 +33,11 @@ or "Turn our agreed export decisions into a standalone specification; no ticket.
 
 Return the draft in the user's language, using canonical product vocabulary. Drafting is the
 default. Saving a standalone specification requires an explicitly requested file destination and
-its documentation conventions. Issue drafting, review or requested new publication composes with
-`issue-creation`: issue-spec owns content; issue-creation owns lifecycle validation, publication
-authority, writing and retrieval. Simplification remains proposal-only, including when a remote update is
-requested; it uses only draft/review responsibilities. Existing-issue editing is not an
-`issue-creation` mode. No specification request authorizes implementation or readiness labels.
+its documentation conventions. Requested new issue publication requires separate duplicate search,
+coherence validation, explicit publication authority, single creation and fresh read-back
+verification. Simplification remains proposal-only, including when a remote update is requested,
+and never edits existing remote issues. No specification request authorizes implementation or
+readiness labels.
 
 ## Workflow
 
@@ -121,8 +121,9 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
    never a versioned repository file, unless a normative contract or ADR is explicitly requested.
    For simplification, return the semantic diff required
    by its reference outside the proposed body. A standalone spec needs no issue identifier or
-   tracker template. Hand issue content to `issue-creation` for its applicable draft/review or
-   authorized new-publication lifecycle, regardless of which skill activated first.
+   tracker template. Keep draft/review output local; any separately authorized new publication
+   requires duplicate search across open and closed issues, coherence checks and independent
+   read-back verification.
 
 8. **Verify and return the actual result.** Trace every promised outcome and original requirement
    to observable acceptance criteria; expose missing criteria and label suggestions as proposed.
@@ -131,9 +132,9 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
    never hide unfinished criteria. Remove speculative architecture, files, classes, functions,
    libraries, implementation sequences and test topology, retaining sourced constraints already
    in force. Return the draft, explicitly requested saved standalone file, or independently
-   verified new-issue state from `issue-creation`. Do not present an unresolved spec as final or
-   implementation-ready. For simplification, state that no remote write occurred and stop at the
-   proposal even under update pressure.
+   verified new-issue state when publication was separately authorized. Do not present an
+   unresolved spec as final or implementation-ready. For simplification, state that no remote
+   write occurred and stop at the proposal even under update pressure.
 
 ## Gotchas
 
@@ -144,13 +145,13 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
 - **Grouping checked and unchecked criteria** — the combined line invents proof; retain distinct
   statuses, evidence links and environments without implying a rerun.
 - **Restarting an interview during synthesis** — settled choices reopen; synthesize them and name
-  only remaining material questions without invoking `grilling`.
+  only remaining material questions without restarting a full decision interview.
 - **Requiring a tracker for a standalone spec** — drafting becomes publication preparation;
   use the requested format and keep drafting, saving and publishing separate.
 - **Treating a proposal as established fact** — assumptions silently become requirements; retain
   provenance and block finalization on material contradictions.
-- **Letting composition escape simplification** — a proposal request mutates the tracker; use
-  `issue-creation` only for draft/review and report no remote write.
+- **Letting a proposal request mutate the tracker** — simplification edits an existing remote issue;
+  return only a proposal and report that no remote write occurred.
 - **Specifying boilerplate documentation or versioned one-off audits** — generic "document the
   behavior" criteria and unspecified audit destinations drive implementers to commit code
   paraphrases under `docs/`; require documentation only for requested normative contracts and
@@ -168,10 +169,12 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
 - Never optimize slices solely for minimal code change or defer known journey behavior without
   explicit product rationale or dependency.
 - Never claim inaccessible sources were inspected or require a ticket for standalone synthesis.
-- Never mutate a tracker from this procedure. Requested new publication uses `issue-creation` and
-  its separate authority; simplification never enters publication or existing-issue editing.
+- Never mutate a tracker from this procedure. Requested new publication requires separate
+  publication authority and duplicate/read-back verification; simplification never enters
+  publication or existing-issue editing.
 - Never activate solely for implementation startup, status lookup, tracker synchronization or
-  automatic interview follow-up. `implement` and `bug-fix` own execution from an existing issue.
+  automatic interview follow-up; execution from an existing issue belongs to a separate
+  implementation or bug-repair request.
 - Never add an unrequested generic documentation criterion (such as "document the behavior") or
   direct a one-off audit, diagnostic or inventory to a versioned file unless a normative contract
   or ADR is explicitly requested.

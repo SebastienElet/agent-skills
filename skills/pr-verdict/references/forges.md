@@ -73,7 +73,8 @@ value to be non-empty and resolve it with `git rev-parse` as above. Comparing it
 
 ## Resolving the repair target
 
-`pr-fix` pushes to the PR source, which is not necessarily `origin`. Parse the same metadata payload
+An open-PR repair pushes to the PR source, which is not necessarily `origin`. Parse the same
+metadata payload
 used for the head anchor and require every source value before editing:
 
 - GitHub: `.headRepository.nameWithOwner`, `.headRefName` and `.headRefOid`.

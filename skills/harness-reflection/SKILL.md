@@ -47,8 +47,9 @@ project instructions are discoverable.
    `playbook-recipe`, `avoid-strategy`, or `subagent-routing`.
 6. For `propose`, include the trigger, desired behavior, scope, supporting evidence, counterexample,
    falsifier, expiry condition, and the cheapest behavioral trial that could disprove the candidate.
-7. Keep the candidate session-local until the user approves a trial. Use `skill-manager` for a skill
-   change and `agent-instructions` for instruction discovery or deployment changes.
+7. Keep the candidate session-local until the user approves a trial. Follow the repository's
+   skill-maintenance conventions for a skill change and its agent-instruction deployment
+   conventions for instruction discovery or deployment changes.
 8. Promote only after the trial changes the target behavior in three independent sessions without a
    contradictory result. Roll back on two failed trials, one safety regression, or a user veto.
 

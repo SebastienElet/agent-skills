@@ -42,8 +42,9 @@ it cannot undo.
 
 For `sum <= capacity`, identify the capacity-row lock shared by every contributor and capacity
 mutation, with sum reread and write in that transaction. An ordinary transaction around an unlocked
-sum is insufficient. Require overlapping separate-connection tests and persisted totals, as in
-`tdd`'s database refusals. Across independent stores, require explicit order and durable recovery;
+sum is insufficient. Require overlapping separate-connection tests, translated constraint refusals
+and verified rollback on the real database. Across independent stores, require explicit order and
+durable recovery;
 a local rollback cannot undo an object deposit. Classes 2 and 24 cover replay and compensation.
 
 In a parallel task graph, declare every written output and order its readers after the producer.
@@ -163,8 +164,8 @@ and a permissive global guard do not suffice. Use minimally privileged subjects 
 missing-permission and out-of-scope cases, not administrator-only tests. Isolate each refusal's
 predicate and observe a failing assertion when it is removed or broken, then success after restoration.
 For two-step flows (propose/approve, prepare/sign), record the first step's author and test refusal
-of self-approval separately from permission. Enforce it with a deterministic database constraint and
-named domain error where possible; apply step 5 of the `codebase-design` skill.
+of self-approval separately from permission. Enforce it with a deterministic database constraint
+and named domain error where possible, testing refusal and rollback on the real database.
 Resolve the permission named for the action by the design in force: a general parent edit
 permission is insufficient where a dedicated action permission is required. With valid scope,
 test the parent-only subject's refusal without writes and the action-authorized subject's success.
@@ -317,7 +318,7 @@ redundant prose paraphrasing implementation routes instead of rewriting it. Remo
 functions and branches within scope; otherwise record their exact symbols, reason for deferral and
 named debt with a lift condition. Reconcile concurrency claims and decision status against the
 final candidate; an unmet target remains a target, not an achieved fact. Class 3 covers identifier
-collisions; `implement` owns separation of independently reversible production fixes.
+collisions; keep independently reversible production fixes in separate PRs.
 
 ## 11. Hostile input in normalization and redaction
 
@@ -627,8 +628,9 @@ reuse it rather than introducing a separate client service. Apply the target's t
 and place new migrations after its latest migration, without renaming applied migrations. Class 3
 covers identifier collisions.
 Replay also the checks that a commit hook or PR CI skips, such as the typecheck of test directories
-and every static convention check in the declared full local gate. A change of build or module-resolution tooling is
-proven on the produced artifact and a started image, per `tdd` build-output guidance.
+and every static convention check in the declared full local gate. A change of build or
+module-resolution tooling is proven on the produced artifact and a started image, exercising the
+actual packaged output.
 Before production exposure of widened file types, quotas or origins, require a pre-production
 exercise naming environment and result. Missing access is a proof limit, not an invented success.
 

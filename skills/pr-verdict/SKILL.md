@@ -2,9 +2,9 @@
 name: pr-verdict
 description: >
   Deliver a PR verdict on an open pull request, yours or another author's. Use only on explicit
-  `$pr-verdict` or `/pr-verdict` invocation, or when an authorized `pr-fix` workflow composes it,
-  including in a delegated review. Never select it for a standalone review, merge, approval,
-  re-review, push, or PR-authoring request without explicit invocation.
+  `$pr-verdict` or `/pr-verdict` invocation, or when an authorized open-PR repair workflow composes
+  an unpublished review, including in a delegated pass. Never select it for a standalone review,
+  merge, approval, re-review, push, or PR-authoring request without explicit invocation.
 compatibility: >
   Authenticated `gh` (GitHub) or `bkt` (Bitbucket) CLI, plus an issue tracker CLI (`linear`,
   `gh issue create`) when a blocking defect needs a fix ticket.
@@ -32,18 +32,19 @@ a request-changes review on your own PR.
 Invoke `$pr-verdict <pr-number|pr-url>` in Codex or `/pr-verdict <pr-number|pr-url>` in Claude Code
 and Cursor. The forge is detected from `git remote get-url origin`.
 
-`pr-fix` is the sole composition entry point: a user-authorized repair permits both its initial
-review and its delegated reviews to invoke this skill through the host's normal skill mechanism.
-This permission does not authorize verdict publication or ticket creation; composed reviews stop
-after phase 5. Other workflows require direct user invocation.
+An authorized open-PR repair workflow is the sole composition entry point: a user-authorized repair
+permits both its initial review and its delegated reviews to invoke this skill through the host's
+normal skill mechanism. This permission does not authorize verdict publication or ticket creation;
+composed reviews stop after phase 5. Other workflows require direct user invocation.
 
 Activation is instruction-scoped, not host-enforced: the description and this usage contract limit
 selection. Keep model invocation available because a host-level manual-only flag also blocks the
 composed call; reading files manually after a rejected invocation is not the composition mechanism.
 
 Run the six phases in order; phase 4 precedes phase 5 because a verdict without an executed barrier
-is an opinion. When `pr-fix` composes this skill for an initial or delegated review, stop after
-phase 5 and return the unpublished verdict to that workflow. This skill and its references are
+is an opinion. When an authorized open-PR repair workflow composes this skill for an initial or
+delegated review, stop after phase 5 and return the unpublished verdict to that workflow. This skill
+and its references are
 English; the published verdict follows the language of the PR. Publishing (phase 6) is
 outward-facing and visible to the team — ask for confirmation first, unless the request explicitly
 says to post directly.
@@ -111,8 +112,11 @@ says to post directly.
    [behavior evidence](references/behavior-evidence.md) for ledger, witness and user-action checks.
 
    When the aggregate PR diff changes a verification mechanism (CI routing, test oracles, caches,
-   proof policy, or agent review rules), activate `proof-integrity-review` on the same base and
-   exact head. This also applies when `pr-fix` composes the review. Select by the semantic change,
+   proof policy, or agent review rules), run an independent proof-integrity audit in a fresh context
+   on the same base and exact head, verifying that the changed check fails on the real defect,
+   exercises actual target inputs and cannot be bypassed (`PROOF_ADEQUATE`, `PROOF_WEAK`, or
+   `PROOF_CIRCULAR`). This also applies during a composed open-PR repair review. Select by the
+   semantic change,
    not filenames alone; ordinary application changes and editorial-only changes do not require
    this audit. Complete it before phase 5, retaining its anchored evidence report with the review's
    evidence. Structured receipts are optional unless explicitly requested by the user or an
@@ -200,13 +204,15 @@ says to post directly.
    structured receipt was explicitly required, its missing, stale or rejected gate also blocks;
    absence of an optional receipt alone does not.
    Retain the full audit and its evidence in the review context or a local artifact; return it to
-   `pr-fix` when composed, including initial coverage, retained evidence, origins, dispositions
-   and targeted reopenings with consumed resources. Use `assets/comment-template.md` for the public summary. A shorter comment
+   the enclosing open-PR repair workflow when composed, including initial coverage, retained
+   evidence, origins, dispositions and targeted reopenings with consumed resources. Use
+   `assets/comment-template.md` for the public summary. A shorter comment
    never waives an audit step, ledger row, negative witness, approval prerequisite, or the merge-confidence line.
    Do not publish a separate proof verdict or interpret a path-only `NOT_APPLICABLE` as an exemption.
 
-6. **Trace and publish.** When running inside any review pass of `pr-fix`, return the phase 5
-   verdict without a ticket or publication and let that workflow continue. Otherwise, open or reuse
+6. **Trace and publish.** When running inside any composed open-PR repair review pass, return the
+   phase 5 verdict without a ticket or publication and let that workflow continue. Otherwise, open
+   or reuse
    a fix ticket for blocking defects, and link the initial verdict if one exists. Never open a
    ticket solely to request or record a re-review: the new
    head-specific verdict comment is that record. Write one general comment from
@@ -292,9 +298,9 @@ unjustified frequent-route costs and evidence gaps outside the catalogue too.
 Never downgrade a defect because no class names it; a pure style, naming or local code-organization
 preference without a verified redundant mechanism or written repository rule never blocks.
 
-For a standalone public summary, keep at most three other non-blocking remarks. When composing
-with `pr-fix`, return every actionable finding and evidence limit with its proof and lift
-condition in the local handoff. The public summary limit applies only to presentation.
+For a standalone public summary, keep at most three other non-blocking remarks. When composed by
+an open-PR repair workflow, return every actionable finding and evidence limit with its proof and
+lift condition in the local handoff. The public summary limit applies only to presentation.
 
 ## Gotchas
 
@@ -360,7 +366,8 @@ condition in the local handoff. The public summary limit applies only to present
   account's latest opinionated review before a native state transition.
 - Never sweep the failure classes on a head you wrote in this session from the context that wrote it.
 - Never create a ticket solely to request, schedule or record a re-review.
-- Never create a ticket or publish a verdict when `pr-fix` composes phases 1 through 5.
+- Never create a ticket or publish a verdict when an open-PR repair workflow composes phases 1
+  through 5.
 - Never publish without confirmation, unless the request explicitly says to post directly.
 - Never claim GitHub mechanically blocks merging solely because a request-changes review was recorded.
 

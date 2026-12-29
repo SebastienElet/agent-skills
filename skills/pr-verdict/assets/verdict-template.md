@@ -64,7 +64,7 @@ not cover. The verdict is invalid without that second half. Evidence the author 
 attachment, a pasted output — is named as theirs: never counted as measured here, never reported
 as absent.>
 
-<Non-blocking remarks. In a composed pr-fix handoff, include every actionable finding and
+<Non-blocking remarks. In a composed open-PR repair handoff, include every actionable finding and
 evidence limit with its proof and lift condition. For standalone use, keep at most three other
 non-blocking remarks, each prefixed "Non-blocking:". Omit this section when empty.>
 

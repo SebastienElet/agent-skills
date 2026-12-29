@@ -2,7 +2,7 @@
 name: assertledger
 description: >
   Qualify committed Git/JS `node:test` regressions; replay AssertLedger evidence.
-  Excludes Rust, ordinary Bun/TS and declarative changes. Use when `bug-fix` reaches stable
+  Excludes Rust, ordinary Bun/TS and declarative changes. Use when a bug repair reaches stable
   RED/GREEN revisions or qualification or replay is requested. Make sure to use this skill
   for those cases even if unnamed. Excludes routine TDD, coverage and general review.
 compatibility: Requires the native assertledger CLI version pinned in this skill's version.env, Git, and a compatible Node.js runtime; container execution also requires a Linux Docker-compatible daemon and a locally available digest-pinned image.
@@ -26,10 +26,9 @@ version pinned in the installed skill.
 
 Use `$assertledger <repository and regression>` or `/assertledger <manifest to replay>`.
 For example: `Check whether the committed parity regression detects the supplied buggy revision.`
-Use `tdd` for ordinary implementation and `proof-integrity-review` when the verification mechanism
-itself changes. AssertLedger runs once from `bug-fix` after RED/GREEN and stable committed
-revisions, or on a direct qualification or replay request. Routine `tdd` and `implement` do not
-start another campaign.
+Reserve this workflow for qualifying an eligible regression once after RED/GREEN and stable
+committed revisions during a bug repair, or for a direct qualification or replay request. Ordinary
+implementation, routine TDD and verification-mechanism audits do not start another campaign.
 
 The distribution is the native `assertledger` binary from GitHub Releases at the version in this
 skill's `version.env`. Obtain it through the host's declared tool installation; the skill itself

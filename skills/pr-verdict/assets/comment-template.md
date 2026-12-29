@@ -57,7 +57,7 @@ Merge confidence: <score>/100.
 
 <Decisive evidence with provenance, actual tested candidate and link.>
 <Material limits; bounded reservations or non-blocking remarks only when useful.>
-Fix: <url, required when blocking outside a composed pr-fix review>
+Fix: <url, required when blocking outside a composed open-PR repair review>
 Initial review: <url, when a previous verdict exists>
 ```
 

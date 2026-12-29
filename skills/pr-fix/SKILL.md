@@ -5,7 +5,7 @@ description: >
   invokes `$pr-fix` or `/pr-fix`; never select it implicitly for a request to repair a PR.
 disable-model-invocation: true
 compatibility: >
-  Requires the `pr-verdict` skill, authenticated access to the selected forge through `gh` or `bkt`,
+  Requires authenticated access to the selected forge through `gh` or `bkt`,
   permissions for the authorized operations, and the repository's validation toolchain.
 metadata:
   category: dev
@@ -42,18 +42,19 @@ also authorizes the named delivery actions through the final-head gate without a
 or merge confirmation. Approval alone authorizes neither merge nor queue entry.
 
 Only an explicit `$pr-fix` or `/pr-fix` invocation selects this workflow, including when resuming
-a journal. A request only to judge, approve or re-review a PR must not mutate the branch; activate
-`pr-verdict` only if the user explicitly invokes it.
+a journal. A request only to judge, approve or re-review a PR must not mutate the branch; a
+standalone PR merge verdict requires its own explicit invocation.
 
 An existing PR alone does not select this repair workflow for an ordinary local feature request.
 The development workflow owns that task and its local final review; PR repair requires the
 explicit correction request above. This distinction does not change any push or approval gate.
 
-Apply `orchestrate` with this workflow as the sole repair-loop owner. Stricter user limits on
-commits, pushes or publication still win: prepare permitted local corrections and report dependent
-remote stages as incomplete when delivery is excluded. Missing approval permission does not block
-authorized repairs. Never compose `code-review-fix` inside this loop; a delegated writer returns
-its correction and evidence here without starting another workflow.
+Keep this workflow as the sole repair-loop owner across passes, delegations and resumptions.
+Stricter user limits on commits, pushes or publication still win: prepare permitted local
+corrections and report dependent remote stages as incomplete when delivery is excluded. Missing
+approval permission does not block authorized repairs. Never start a nested local review-correction
+loop inside this repair; a delegated writer returns its correction and evidence here without
+starting another workflow.
 
 ## Steps
 
@@ -71,9 +72,9 @@ its correction and evidence here without starting another workflow.
    carry them through delegation and resumption without expanding or reconfirming valid authority.
 
    Verify the canonical PR URL, destination and
-   source repository, source ref, full head SHA and destination SHA through the selected forge.
-   Use only that provider's adapter in `issue-workflow` and the routed `pr-verdict` references;
-   the other forge's client or credentials are not prerequisites. Never infer the push target
+   source repository, source ref, full head SHA and destination SHA through the selected forge
+   (`gh` for GitHub or `bkt` for Bitbucket; a repository's own forge wrapper wins when present).
+   The other forge's client or credentials are not prerequisites. Never infer the push target
    from the local branch name or `origin`.
 
    Before another review or correction in step 1, read [journal recovery](references/repair-journal.md#recovery)
@@ -88,19 +89,29 @@ its correction and evidence here without starting another workflow.
    worktree and preserve the caller's branch, HEAD, index and uncommitted files.
 
    Recover the initial audit reference, coverage, all finding IDs and dispositions from the
-   journal before selecting a review. Activate `pr-verdict`, read its routed references, and run
-   phases 1 through 5 on the exact head SHA when a current applicable review is absent. Declare
-   an initial audit when no baseline exists; otherwise declare the follow-up comparison, open
-   findings, corrective delta, affected consumers and invalidated evidence. Missing coverage
-   requires explicit recovery, not a claim that it was examined. Use a separate clean detached
-   worktree for that review if the recovered repair worktree contains pending changes. Reuse traceable review and check evidence only
-   after comparing candidate, scope, requirements, policy, source, oracle, configuration,
+   journal before selecting a review. When a current applicable review is absent, run an
+   unpublished independent five-phase PR review on the exact head SHA: (1) anchor head, real base,
+   stacked parent and effective branch rules; (2) inspect the PR body, attachments, commit scope
+   and changed-behavior ledger (positive evidence and required negative witnesses); (3) sweep
+   applicable failure classes in a fresh independent context (transactions/locks/idempotence,
+   authorization/refusal controls, input/path integrity, bounded pagination/storage/memory,
+   process/signal/cleanup supervision, execution-environment assumptions, migrations/immutability,
+   doc-vs-code drift and simulated tests vs real contracts); (4) run or reuse affected CI barrier
+   commands with exact counts and explicit non-coverage limits; and (5) return an unpublished
+   verdict (`approved`, `approved with reservations`, or `changes required`) with named failure
+   mechanisms, essential-evidence gaps and lift criteria. Declare an initial audit when no
+   baseline exists; otherwise declare the follow-up comparison, open findings, corrective delta,
+   affected consumers and invalidated evidence. Missing coverage requires explicit recovery, not a
+   claim that it was examined. Use a separate clean detached worktree for that review if the
+   recovered repair worktree contains pending changes. Reuse traceable review and check evidence
+   only after comparing candidate, scope, requirements, policy, source, oracle, configuration,
    dependencies, environment and integration inputs; record why each retained result still applies.
-   Refresh affected evidence rather than replaying unaffected stages. Return the verdict here
-   without opening a ticket or publishing it. `pr-verdict` owns conditional activation of
-   `proof-integrity-review`; do not start a second parallel audit. Carry its findings and evidence
-   locations into the journal with the head they concern. Retain the initial candidate, scope,
-   controls, evidence, limits and complete findings even when the public summary is shorter.
+   Refresh affected evidence rather than replaying unaffected stages. Keep the verdict unpublished
+   and open no ticket. When the aggregate PR diff changes a verification mechanism (CI routing,
+   test oracles, caches, proof policy or review rules), include one fresh-context proof-integrity
+   audit over the aggregate diff without starting a second parallel audit. Carry its findings and
+   evidence locations into the journal with the head they concern. Retain the initial candidate,
+   scope, controls, evidence, limits and complete findings even when the public summary is shorter.
 
 2. **Bound the repair.** Before editing, verify findings against the anchored candidate. Exclude
    automated reviewers' approvals and verdicts from the review decision. Investigate their factual
@@ -112,10 +123,12 @@ its correction and evidence here without starting another workflow.
    Pause only the affected work for decisions reserved to the user, including new policies on
    access, personal data, amounts, retention or external commitments. Continue independent work.
 
-   Classify every new finding with `pr-verdict/references/finding-origins.md` before deciding
-   its disposition. A late discovery is not automatically outside the mandate. A demonstrated
-   contract defect or essential proof gap reopens its targeted control, including unchanged
-   consumers; a late non-blocking observation alone does not start another corrective slate.
+   Classify every new finding by origin (`initial`, `correction regression`, `late discovery`,
+   `outside mandate`, `changed input`, or `unknown`) separately from severity and disposition
+   before deciding its disposition. A late discovery is not automatically outside the mandate. A
+   demonstrated contract defect or essential proof gap reopens its targeted control, including
+   unchanged consumers; a late non-blocking observation alone does not start another corrective
+   slate.
 
    Number and charge each pass before its first correction write. Continue productive passes
    while permitted resources remain. Repeated mechanisms, oscillation or repeated attempts with
@@ -135,11 +148,12 @@ its correction and evidence here without starting another workflow.
    and unrelated changes.
    Keep the worktree when a failed push or unresolved conflict leaves local commits the user may need.
 
-   Fetch and integrate the resolved destination before the barrier, following `pr-verdict`'s
-   integration and consumer checks. Resolve conflicts by preserving the intended behavior, not by
-   selecting one side wholesale. Recheck sequential identifiers against the destination and open PR
-   heads as required by failure class 3. If integration needs an unresolved architectural decision,
-   retain the work and report that blocker without claiming readiness.
+   Fetch and integrate the resolved destination before the barrier: search the integrated tree for
+   affected consumers added on the destination, rerun controls whose rejected behavior conflict
+   resolution could have restored, and preserve intended behavior rather than selecting one side
+   wholesale. Recheck sequential or timestamped identifiers against the destination and open PR
+   heads. If integration needs an unresolved architectural decision, retain the work and report
+   that blocker without claiming readiness.
 
 4. **Prove each correction.** Add the cheapest failure-path test that reproduces each mechanism,
    observe it fail for the expected reason, then correct the cause. A declarative change with no
@@ -158,15 +172,16 @@ its correction and evidence here without starting another workflow.
 
    If selection is uncertain, investigate the affected scope and existing checks, then state the
    uncertainty and evidence gap rather than defaulting to the complete barrier. Report selected
-   checks, reused evidence and reasoned omissions, with counts and evidence gaps as `pr-verdict`
-   requires; essential missing evidence remains a blocker. Keep independent mechanisms in separate
-   commits and coupled corrections together.
+   checks, reused evidence and reasoned omissions, with exact counts, tested head/base,
+   environment and explicit non-coverage limits; essential missing evidence remains a blocker.
+   Keep independent mechanisms in separate commits and coupled corrections together.
 
 6. **Re-anchor, then land the whole slate in one push.** Query the forge again and validate that the
    source repository, source ref and head SHA are all present and still identify the anchored head.
    Recheck the destination SHA too; if it advanced beyond the integrated base, integrate it and
-   refresh affected evidence before pushing. Apply `pr-verdict`'s commit-scope review to the complete
-   destination-to-head range, not only the repair commits.
+   refresh affected evidence before pushing. Inspect every commit across the complete
+   destination-to-head range against the stated PR outcome (removing or disclosing unrelated
+   changes and separating or justifying coupled verification tooling), not only the repair commits.
    Create no temporary `wip` or nonconforming outgoing commits. Report existing author-history
    violations rather than using an unauthorized rewrite to remove them.
    If the head moved, do not push: anchor the new head, inspect the overlap, and reapply only
@@ -182,16 +197,16 @@ its correction and evidence here without starting another workflow.
 
    Record prepared commits before pushing and mark them pushed only after verifying the remote
    result. On interruption or an ambiguous push result, reconcile remote commits before resuming.
-   In the same push step, refresh evidence in the journal under `pr-verdict` phase 4: current
-   head/base, commands, statuses and environment, or explicit historical/unproven labels. Keep this
-   refresh local through step 7, including composed reviews.
+   In the same push step, refresh barrier evidence in the journal: current head/base, commands,
+   counts, statuses, environment and explicit non-coverage or historical/unproven labels. Keep this
+   refresh local through step 7, including delegated reviews.
 
 7. **Judge the pushed head independently.** If no review input changed and step 1 already supplies
    an independent review covering this exact candidate and all required evidence, retain it after
    verifying the same input basis; no duplicate review is needed. Otherwise resolve the SHA now
-   shown by the PR and delegate a follow-up
-   `pr-verdict` review of that exact head to a distinct auditor in a fresh context with no inherited
-   conversation history, including its barrier. Withhold earlier verdicts and author conclusions until the auditor records its
+   shown by the PR and delegate an unpublished follow-up independent review of that exact head
+   (including its barrier) to a distinct auditor in a fresh context with no inherited conversation
+   history. Withhold earlier verdicts and author conclusions until the auditor records its
    independent first analysis. Supply the declared comparison and scope first: corrective delta,
    affected consumers and invalidated evidence. Then reconcile the initial audit, all open finding
    IDs, origins, dispositions and traceable evidence. Verify the
@@ -202,8 +217,9 @@ its correction and evidence here without starting another workflow.
    Return newly confirmed required corrections to step 2; record other observations with their
    disposition rather than automatically expanding the slate. Scope the next independent review to the
    delta and affected checks when retained evidence still applies to the aggregate candidate.
-   If the aggregate PR diff changes a verification mechanism, require `pr-verdict` to renew its `proof-integrity-review` audit over the complete aggregate diff at the
-   new head, even when the latest correction is editorial. An audit of the previous head cannot
+   If the aggregate PR diff changes a verification mechanism, require the fresh auditor to renew
+   its independent proof-integrity audit over the complete aggregate diff at the new head, even
+   when the latest correction is editorial. An audit of the previous head cannot
    satisfy that requirement; refresh the report's candidate and policy bindings while reusing
    traceable observations, including CI, when their relevant inputs are unchanged. Regenerate
    receipts only when the structured path was explicitly required. Keep ordinary review work scoped to the
@@ -258,8 +274,8 @@ its correction and evidence here without starting another workflow.
 ## Gotchas
 
 - **The repair context reviews its own head** — it shares the blind spot that produced the fix and
-  can approve the same defect twice. Delegate the final `pr-verdict` sweep and barrier to a fresh
-  context.
+  can approve the same defect twice. Delegate the final independent review sweep and barrier to a
+  fresh context.
 - **The destination is inferred from `origin`** — a fork PR is pushed to the wrong repository or
   fails after all work is complete. Resolve and validate the forge's source repository and ref before
   editing and again before pushing.

@@ -15,9 +15,9 @@ metadata:
 ## Overview
 
 Choose one available ticket from current project evidence and resolve the material decisions needed
-before development. Reuse `grilling` for the interview and return a concise preparation handoff.
-Preparation can reduce foreseeable interruptions; newly discovered facts may still require a decision
-during implementation.
+before development. Conduct a focused dependent-decision interview when user judgment is needed
+and return a concise preparation handoff. Preparation can reduce foreseeable interruptions; newly
+discovered facts may still require a decision during implementation.
 
 ## Usage
 
@@ -42,8 +42,9 @@ launch agents, change tracker fields or apply a readiness label.
    tracker. Exhaust the relevant pages before claiming a project-wide selection. Retain open,
    unblocked, available tickets consistent with the project's assignment and start policy. Exclude
    completed, canceled or already active work and parents with any open sub-issue, including blocked
-   children. For Linear or GitHub Issues, compose `issue-workflow` for shared policy and its read-only
-   transports, including the selected tracker's ownership requirements. Use structured fields for eligibility. A missing
+   children. For Linear or GitHub Issues, probe only the selected tracker's read-only API or CLI,
+   apply its ownership and assignment policy, inspect every direct child's structured state, and
+   keep tracker state separate from Git and pull-request state. Use structured fields for eligibility. A missing
    field is not evidence that a blocker or owner is absent. Dependencies that are themselves eligible
    are candidates. Keep excluded and blocked-ticket inventories out of the response; if none qualify,
    say that no available ticket was found.
@@ -63,21 +64,24 @@ launch agents, change tracker fields or apply a readiness label.
    Identify material functional and technical decisions, known manual prerequisites, and the existing
    checks relevant to acceptance. Leave local reversible implementation choices to the future agent.
 
-5. **Resolve material decisions with `grilling`.** When user judgment is needed, delegate the
-   interview to `grilling` with the selected scope, established constraints, verified sources and
-   unresolved choices. Preparation is the authorized caller; the delegated scope is interviewing and
-   source research only. Reuse its dependent-decision procedure rather than maintaining a second
-   questionnaire. Skip the interview when no material decision remains. Continue independent research
-   while waiting, but never adopt an unanswered recommendation as a decision. A contradiction with an
-   ADR in force or unavailable evidence blocks the affected preparation; report that specific blocker
-   without adding a list of blocked backlog tickets.
+5. **Resolve material decisions by interview.** When user judgment is needed, conduct a focused
+   dependent-decision interview grounded in the selected scope, established constraints, verified
+   sources and unresolved choices: map decision dependencies, ask small groups of independent
+   frontier questions with a recommended default and concrete trade-off, wait for answers before
+   resolving dependent branches, keep ADRs in force authoritative, and record a concise decision
+   log (settled choices, constraints, assumptions and blockers). Skip the interview when no
+   material decision remains. Continue independent research while waiting, but never adopt an
+   unanswered recommendation as a decision. A contradiction with an ADR in force or unavailable
+   evidence blocks the affected preparation; report that specific blocker without adding a list of
+   blocked backlog tickets.
 
 6. **Consolidate the result.** Preserve the intended outcome and propose only the ticket amendments
-   needed to record settled decisions, constraints and observable acceptance criteria. For a Linear or GitHub
-   product ticket requiring functional shaping, compose `issue-spec` for the substantive draft.
-   Keep amendments to existing tickets in the conversation. Tracker updates require a separately
-   authorized workflow that supports editing. Do not start a separate specification from interview
-   completion alone. Keep implementation architecture, files, libraries
+   needed to record settled decisions, constraints and observable acceptance criteria. For a Linear
+   or GitHub product ticket requiring functional shaping, draft the observable product outcome,
+   user journey, visible states and acceptance criteria without speculative implementation
+   architecture. Keep amendments to existing tickets in the conversation. Tracker updates require a
+   separately authorized workflow that supports editing. Do not start a separate specification from
+   interview completion alone. Keep implementation architecture, files, libraries
    and detailed test plans out of a proposed product specification.
    Scale the handoff to the ticket instead of expanding every preparation into a full specification.
 
@@ -114,5 +118,5 @@ launch agents, change tracker fields or apply a readiness label.
 - Never implement, provision worktrees, launch agents, mutate tracker state or publish preparation
   from this invocation alone; saving or external writing requires an explicit requested destination
   and the applicable workflow's authority.
-- Reuse `grilling` for material decision interviews and specialist skills for their own responsibilities.
+- Reserve decision interviews for genuinely consequential choices and keep preparation read-only.
 - Never promise interruption-free development or treat preparation readiness as an execution guarantee.

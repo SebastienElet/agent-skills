@@ -70,12 +70,13 @@ than arbitrary Agent Skills implementations; no other non-standard top-level fie
 
 When a skill must also be invoked by another authorized workflow, keep model invocation available:
 omit `disable-model-invocation` and any `policy.allow_implicit_invocation: false` setting. Name the
-allowed caller and delegated scope in the description and Usage; state phase and side-effect
+allowed caller role and delegated scope in the description and Usage; state phase and side-effect
 limits in Usage. This is an instruction-level selection contract,
 not a host-enforced manual-only guarantee; prose cannot override a host's invocation refusal.
 Keep direct-invocation positives, add composition positives and unrelated-workflow negatives, and
-retain standalone natural-language negatives. For `pr-verdict`, only an authorized `pr-fix` may
-compose it; that permission does not authorize publication or ticket creation.
+retain standalone natural-language negatives. For a composed review skill, only its declared
+authorized caller workflow may compose it; that permission does not authorize publication or ticket
+creation.
 
 ### Description format
 

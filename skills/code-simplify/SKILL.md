@@ -5,9 +5,6 @@ description: >
   lighten an implementation, or reduce abstractions. Make sure to use this skill whenever a code
   cleanup request targets conceptual complexity, even without naming refactoring. Excludes routine
   edits, merge reviews, and simplification of skills, issues, or the harness.
-compatibility: >
-  Requires `codebase-design` from the same package version when simplifying security or refusal
-  controls.
 metadata:
   category: dev
 ---
@@ -64,10 +61,15 @@ or a repository-wide cleanup. It does not activate merely because code was modif
    modifying code. Follow the project's canonical validation strategy. For unprotected historical
    code, propose the smallest characterization of the threatened observable behavior; establish
    that protection before a risky refactor, following existing authorization for tests. For a
-   security or refusal control, read `codebase-design/references/controls.md` before changing it.
-   Upstream validation alone does not prove a downstream trust-boundary check redundant. If the
-   guide is unavailable, report it and pause the affected control change. Continue independent
-   simplifications.
+   security or refusal control, apply these checks before changing it:
+   - Identify the protected operation, the actual resolved value received (resolved paths, received
+     bytes, effective permissions) and the owning trust boundary; upstream UI validation, declared
+     types or command strings do not prove a downstream check redundant.
+   - Preserve refusal paths, unknown-input rejection and diagnostic errors on unreadable, missing
+     or incomplete inputs (distinguishing a valid empty set from a failed probe).
+   - Enumerate alternate entry points and bypasses (direct API calls, aliases, argument variants,
+     missing request context) and keep discriminating tests for permitted, refused, valid-empty
+     and unavailable-input cases, confirming the refusal fails when the guard is removed.
 8. Apply the supported simplifications and run the relevant checks. Use native syntax, schema,
    dry-run, or public execution for declarative configuration. Do not add mirror suites,
    tests of tests, or reflexive new gates. Preserve failure behavior as well as successful results;
@@ -84,8 +86,8 @@ or a repository-wide cleanup. It does not activate merely because code was modif
 - **Inlining every single-use helper** — a meaningful step loses its name and increases mental
   load; retain the helper when that name explains intent.
 - **Trusting upstream validation** — alternate callers or entry points may bypass it; establish
-  the actual trust boundary and follow `codebase-design/references/controls.md` before changing
-  a refusal.
+  the actual trust boundary, check resolved inputs and verify refusal tests before changing a
+  refusal control.
 - **Calling a feature superfluous** — deleting it changes the requirement; propose that tradeoff
   for an explicit decision instead of including it in the refactor.
 - **Counting green checks as equivalence** — uncovered errors or effects may change unnoticed;

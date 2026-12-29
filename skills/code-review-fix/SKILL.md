@@ -1,11 +1,11 @@
 ---
 name: code-review-fix
 description: >
-  Repair local code-review findings before delivery. Use when local review corrections are
+  Repair local code review findings before delivery. Use when local review corrections are
   requested, including an authorized review stage in a development workflow. Use this
   skill for authorized local corrections even if unnamed. Excludes review-only requests and
-  open-PR repairs, which belong to pr-fix.
-compatibility: Requires Git, code-review and repository checks; completing independent review requires an authorized fresh reviewer. An explicitly requested Codex stage in Claude Code additionally requires the official codex@openai-codex plugin.
+  explicit open-PR repairs.
+compatibility: Requires Git and repository checks; completing independent review requires an authorized fresh reviewer. An explicitly requested Codex stage in Claude Code additionally requires the official codex@openai-codex plugin.
 metadata:
   category: dev
 ---
@@ -27,8 +27,9 @@ in Codex or Cursor. Example: `Review and fix the current local changes before op
 A direct invocation or an explicit request to repair authorizes local edits and relevant checks.
 A request only to review authorizes no correction. Commits, pushes and PR publication require
 authorization from the surrounding task; this skill never approves or merges. Repairing existing
-open-PR findings routes to `pr-fix`. Ordinary local implementation on an existing PR branch can
-compose this local review without extending its authority to the PR. Do not compose `pr-verdict`.
+open-PR findings belongs to an explicit open-PR repair workflow. Ordinary local implementation on
+an existing PR branch can compose this local review without extending its authority to the PR.
+Never issue or publish an open-PR merge verdict from this workflow.
 
 Under existing repair authority, correct verified minor, reversible defects in the task's own diff
 without asking again, including additions already committed or pushed. Apply the repository's
@@ -37,52 +38,58 @@ base comments and third-party work. Commit and push corrections only within the 
 mandate; a pushed addition still belongs to the task. Review the affected delta under step 5 rather
 than restarting a full review solely because the correction is editorial.
 
-Development workflows, including `implement` and `bug-fix`, may compose this
-stage when local review corrections are authorized. Preserve their mandate and stricter limits
-through `orchestrate`; implementation alone does not require independent review or this stage.
+Authorized development and bug-repair workflows may compose this stage when local review
+corrections are authorized. Preserve their mandate, single task owner and stricter limits;
+implementation alone does not require independent review or this stage.
 The existing repair owner retains one ledger, pass history, progress evidence and applicable
 recovery budgets across calls and resumptions. Two completed passes alone do not end an authorized repair.
 A delegated writer corrects its slate and returns evidence without re-entering this workflow.
-Planning-only tasks and repairs owned by `pr-fix` do not use this composition. This routing is
+Planning-only tasks and explicit open-PR repair loops do not use this composition. This routing is
 instruction-level, not host-enforced.
 
 ## Steps
 
 1. **Anchor the candidate.** Record the absolute worktree, HEAD, requested comparison and included
-   files. Inspect staged, unstaged and relevant untracked changes using `code-review`'s scope rules;
-   resolve an explicit base rather than assuming `main`. Preserve the exact scoped diff and untracked file
-   contents outside the candidate. Record their hashes alongside HEAD: a SHA alone cannot identify
-   local edits. Keep unrelated changes outside the repair slate. Recover the existing ledger,
-   authorizations, pass count, disagreements and evidence before another pass. Missing required
-   history stops dependent work rather than resetting its counters or inventing progress.
+   files. Inspect staged (`git diff --cached`), unstaged (`git diff`) and relevant untracked
+   changes; resolve an explicit base rather than assuming `main`. Preserve the exact scoped diff
+   and untracked file contents outside the candidate. Record their hashes alongside HEAD: a SHA
+   alone cannot identify local edits. Keep unrelated changes outside the repair slate. Recover the
+   existing ledger, authorizations, pass count, disagreements and evidence before another pass.
+   Missing required history stops dependent work rather than resetting its counters or inventing
+   progress.
    Recover the initial review's candidate, comparison, coverage, controls, evidence and limits.
-   Retain every finding ID and its origin/disposition using
-   `pr-verdict/references/finding-origins.md`; reading that shared reference grants no PR verdict.
+   Retain every finding ID and classify its origin separately from severity and disposition
+   (`initial`, `correction regression`, `late discovery`, `outside mandate`, `changed input`, or
+   `unknown`), without granting any PR verdict.
 2. **Establish one writer and the runtime.** Suspend the author's writes until the correction
    ends. Use the current agent for corrections and fresh contexts for independent reviews.
    When the mandate specifically requests Codex from Claude Code, read
    [references/claude-code.md](references/claude-code.md) and verify that transport before delegating;
    do not substitute another writer for an explicitly requested runtime. Otherwise no Codex plugin
    is required. Do not invoke Claude from Codex or Cursor. An unavailable required runtime or
-   independent reviewer leaves this stage incomplete. Use `code-review` step 4 to seek an already
-   authorized alternative or report the missing review and reason in any authorized PR delivery.
+   independent reviewer leaves this stage incomplete. Seek another already authorized fresh
+   session or human reviewer (respecting both human prohibitions and runtime refusals), or report
+   the missing review and reason in any authorized PR delivery.
    Preserve the candidate; self-review cannot satisfy required independence, and delivery that
    requires this review first remains blocked. An absent optional integration alone does not
    block ordinary development.
 3. **Review before accepting findings.** Run the relevant repository checks on the anchored
    candidate when raw evidence is missing or stale, even if the candidate has not changed. Record
    their results; if a check changes the candidate, re-anchor and rerun affected checks. Unavailable
-   essential evidence leaves the workflow incomplete. Reuse an existing independent `code-review`
-   when its candidate, scope, requirements and raw evidence inputs still match; record the source
-   and why it remains applicable. Otherwise obtain a fresh `code-review` of the anchored
-   candidate, with requirements, applicable ADRs and raw check evidence. Withhold
-   the author's verdict and supplied findings until the reviewer records its first analysis, then reconcile
-   them against the initial review. Declare initial or follow-up and its comparison/scope before
-   that first analysis. Preserve the full initial coverage and all identified findings outside
-   the public summary. For each finding, record the location, failure mechanism, violated requirement and relevant
-   check in a scratchpad outside Git. Mark it `confirmed`, `refuted` with evidence, or
-   `decision-required`. Style preferences do not enter the repair slate. Apply established policy and decide delegated choices; route only decisions whose effects
-   may require human authority through `requirements-clarification`. Review authorized isolated
+   essential evidence leaves the workflow incomplete. Reuse an existing independent local code
+   review when its candidate, scope, requirements and raw evidence inputs still match; record the
+   source and why it remains applicable. Otherwise obtain a fresh independent two-axis local review
+   (repository standards and spec/requirement compliance, including refusal controls and failure
+   paths) of the anchored candidate, with requirements, applicable ADRs and raw check evidence.
+   Withhold the author's verdict and supplied findings until the reviewer records its first
+   analysis, then reconcile them against the initial review. Declare initial or follow-up and its
+   comparison/scope before that first analysis. Preserve the full initial coverage and all
+   identified findings outside the public summary. For each finding, record the location, failure
+   mechanism, violated requirement and relevant check in a scratchpad outside Git. Mark it
+   `confirmed`, `refuted` with evidence, or `decision-required`. Style preferences do not enter the
+   repair slate. Apply established policy and decide delegated choices; escalate only decisions
+   whose effects require human authority (irreversible effects, access rights, sensitive data,
+   financial amounts, retention or external commitments). Review authorized isolated
    proposals against their explicit assumptions; keep sensitive policy `decision-required` until
    the user validates it on the prepared result. Missing authority, an ADR contradiction or essential
    evidence stops only the dependent correction. If the independent review finds no confirmed defect
@@ -118,9 +125,11 @@ instruction-level, not host-enforced.
    targeted control with impact, origin, lift condition and resources consumed. A late non-blocking
    observation alone starts no new slate; retain its disposition and any useful local follow-up
    draft without creating a ticket. Do not restart a general exploratory scan automatically.
-   Changed verification mechanisms require `proof-integrity-review` over the complete affected
-   change. Compare candidate hashes before and after review; concurrent edits invalidate the
-   affected review and require a new anchor.
+   Changed verification mechanisms (CI routing, test oracles, caches, proof policy or review rules)
+   require an independent proof-integrity audit over the complete affected change verifying the
+   check fails on the real defect, covers actual target inputs and cannot be silently bypassed.
+   Compare candidate hashes before and after review; concurrent edits invalidate the affected
+   review and require a new anchor.
 6. **Assess progress and deliver.** Each correction pass ends with validation and an independent
    review. Compare their raw results with the previous candidate in the same ledger: name the
    confirmed failure resolved, remaining or recurring mechanisms, regressions and next action.
@@ -135,7 +144,7 @@ instruction-level, not host-enforced.
    When a correction fails, the same mechanism recurs or evidence contradicts the proposed cause,
    stop repeating that correction and return to diagnosis, design or the owning check with the
    observed failure. Before recovery, retain the applicable finite attempt or investigation-time
-   budget under `orchestrate`; charge it to the same blocker across resumptions. New causal
+   budget; charge it to the same blocker across resumptions. New causal
    evidence may justify another correction within that budget; uninformative repetition or
    exhaustion stops dependent work as `incomplete`. Record the failed approach and the evidence
    needed to resume. A reserved decision, ADR contradiction, missing authority, unavailable
@@ -159,7 +168,7 @@ instruction-level, not host-enforced.
 - **Reusing an old SHA for local edits** — HEAD may stay unchanged through every pass; bind the diff
   and untracked contents too, then invalidate reviews when that candidate changes.
 - **Turning a review request into repair authority** — the user did not authorize mutation; return
-  findings through `code-review` until a repair is requested.
+  read-only review findings until a repair is requested.
 
 ## Constraints
 
@@ -169,5 +178,6 @@ instruction-level, not host-enforced.
   correction without new causal evidence, or override a stricter user limit or explicit stop.
 - Never treat failed, missing, stale or empty reviewer output as acceptance.
 - Never treat a proposal's passing checks or review as human approval of its sensitive policy.
-- Never approve, merge, publish a verdict, or activate `pr-verdict` from this local workflow.
+- Never approve, merge, publish a verdict, or invoke an open-PR merge-verdict workflow from this
+  local workflow.
 - Never install missing runtimes during a repair or enable the companion's automatic Stop gate.

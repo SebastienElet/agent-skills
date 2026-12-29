@@ -26,9 +26,8 @@ to PostgreSQL work, including SQL emitted by an ORM. Example: `Review this tenan
 summary: two child joins inflate the totals.`
 
 This skill supplies database reasoning to the current implementation, diagnosis or review
-workflow. That workflow retains ownership, test policy and delivery authority. When available
-and applicable, compose the `implement`, `diagnosing-bugs`, `code-review` and `tdd` skills;
-otherwise follow the project's existing workflow. Do not restart their procedures here.
+workflow. That workflow retains ownership, test policy and delivery authority; follow the
+project's existing workflow without restarting its procedure here.
 
 ## Steps
 

@@ -2,9 +2,9 @@
 name: grilling
 description: >
   Run a design interview by dependent decisions. Use only on explicit `$grilling` or `/grilling`
-  invocation, or an authorized interview from `wayfinder`, `prepare-next` or
-  `improve-codebase-architecture`. Never select it for ordinary implementation clarification or
-  an unrelated workflow.
+  invocation, or when an authorized decision-mapping, ticket-preparation or architecture-survey
+  workflow delegates a structured decision interview. Never select it for ordinary implementation
+  clarification or an unrelated workflow.
 license: MIT
 metadata:
   category: product
@@ -24,10 +24,11 @@ The upstream license is preserved in [LICENSE](LICENSE).
 
 ## Usage
 
-Invoke `$grilling <decision>` or `/grilling <decision>`, or use it when a user-invoked `wayfinder`
-delegates an interview. A user-requested `prepare-next` may compose it for material
-decisions on its selected ticket before development. A user-invoked `improve-codebase-architecture`
-may also compose it after the user selects a candidate. These compositions permit interviewing and source research only;
+Invoke `$grilling <decision>` or `/grilling <decision>`, or use it when an authorized
+decision-mapping workflow delegates an interview. A user-requested ticket-preparation workflow may
+compose it for material decisions on its selected ticket before development. A user-invoked
+architecture survey may also compose it after the user selects a candidate. These compositions
+permit interviewing and source research only;
 it does not authorize implementation, persistent documentation or issue publication. The caller
 restriction is instruction-level; model invocation remains available for the authorized composition.
 Direct invocation needs no caller skill. For a composition, the caller supplies its own scope and
@@ -40,8 +41,8 @@ prerequisites; an unavailable caller cannot be treated as having completed its p
    yourself; delegate bounded reading only after locating the relevant sources.
 2. Map the decisions and their dependencies. Identify the frontier: choices whose prerequisites
    are already settled. A question depending on an unanswered choice belongs to a later round.
-   When composed by `wayfinder`, limit charting questions to the destination and map; on resume,
-   limit the frontier to the selected decision.
+   When composed by a multi-session decision-mapping workflow, limit charting questions to the
+   destination and map; on resume, limit the frontier to the selected decision.
 3. Ask a small group of independent frontier questions, with a recommendation and its concrete
    trade-off for each. Word each question so "yes" accepts the recommended answer.
    Prioritize decisions affecting the outcome, users, scope, security, data,
@@ -51,10 +52,11 @@ prerequisites; an unavailable caller cannot be treated as having completed its p
    while waiting. Do not interpret silence or a default option as a decision.
 5. Incorporate the answers, surface contradictions and recompute the frontier. Keep an ADR in force
    authoritative; an interview cannot silently supersede it. Continue until material decisions are
-   settled or a named blocker requires unavailable evidence or another decision-maker. When composed
-   by `wayfinder`, use its phase boundary instead: chart the destination and decision map without
-   resolving branches initially; on resume, interview only the selected decision until answered or
-   blocked, retaining the remaining questions for the caller.
+   settled or a named blocker requires unavailable evidence or another decision-maker. When
+   composed by a multi-session decision-mapping workflow, use its phase boundary instead: chart
+   the destination and decision map without resolving branches initially; on resume, interview only
+   the selected decision until answered or blocked, retaining the remaining questions for the
+   caller.
 6. Return a concise decision log: intended outcome, settled choices, constraints, explicit
    assumptions and remaining blockers. State the limit when a branch remains unresolved. Return
    to the caller without automatically writing a spec or starting implementation.

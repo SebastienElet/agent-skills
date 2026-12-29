@@ -41,14 +41,13 @@ user's language and the target project's canonical vocabulary and issue conventi
    the exact search, create, retrieval, and field surfaces before relying on them. Never infer
    capability from a binary name, stale configuration, or historical usage.
 
-3. **Compose specialist work by responsibility.** Activate any domain skill whose trigger applies
-   and let it prepare the substantive content. When Wayfinder is explicitly invoked, it owns map
-   and decision content; preserve that artifact's purpose instead of imposing an implementation
-   specification. For a Linear or GitHub implementation product issue, `issue-spec` owns
-   product evidence, personas, journey, functional slicing, visible states, and product acceptance
-   criteria; this skill still owns the lifecycle gate and external publication. Composition is
-   responsibility-based: either skill may activate first, and neither assumes that the other has
-   already run.
+3. **Preserve domain artifact purpose.** Let domain content reflect the artifact's actual
+   purpose without forcing one template onto every ticket. For a decision map or open-question
+   ticket, preserve its map or decision purpose instead of imposing an implementation
+   specification. For a Linear or GitHub product implementation issue, preserve product evidence,
+   personas, journey, functional slicing, visible states, and observable product acceptance
+   criteria while this workflow enforces duplicate search, coherence validation, publication
+   authority, single creation and read-back verification.
 
 4. **Search duplicates and adjacent work.** Search open and closed issues in the resolved target
    before every new publication. Use the outcome, primary deliverables, canonical domain terms,

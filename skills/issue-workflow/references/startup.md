@@ -6,9 +6,9 @@ forge and issue through [issue-workflow](../SKILL.md).
 ## Start or resume
 
 1. **Keep shaping separate.** When the issue is too broad or materially underspecified, return the
-   missing preparation to the owner. `issue-spec` owns explicitly requested functional shaping;
-   `plan` owns consequential implementation design within the existing mandate. Do not rewrite
-   product scope merely to start work.
+   missing preparation to the owner. Explicitly requested functional shaping and consequential
+   implementation design stay separate from startup. Do not rewrite product scope merely to start
+   work.
 
 2. **Recover existing work before creating.** Inspect structured issue links and exact issue-to-PR
    associations, then inspect local/remote issue-prefixed branches and the verified forge
@@ -35,8 +35,8 @@ forge and issue through [issue-workflow](../SKILL.md).
    Record a partial failure; do not reverse someone else's update or repeat the whole sequence.
 
 4. **Continue the work.** Carry the canonical identities, eligibility, branch and PR, acceptance
-   criteria, mandate and limits into the next stage under `orchestrate`. Resume the active
-   workflow in the same turn after checkout.
+   criteria, mandate and limits into the next stage while preserving task ownership and recovery
+   budgets. Resume the active workflow in the same turn after checkout.
 
 ## Associate the pull request
 

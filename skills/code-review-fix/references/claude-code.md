@@ -35,7 +35,8 @@ results itself: its task invocation sends the substantive request to Codex.
 
 For the initial reviewer and any required later reviewer, the forwarded request must explicitly say
 **read-only; do not edit, stage, commit or publish**, name the exact worktree and candidate
-identity, and require the `code-review` procedure with its independent axes. For correction,
+identity, and require a two-axis local review (repository standards and spec/requirement
+compliance). For correction,
 explicitly authorize edits only
 to the confirmed slate and relevant tests. Include the user's actual requirements, checked source
 references, verification commands and permission limits in every request. Never inherit a rescue

@@ -36,10 +36,10 @@ authority.
 1. **Identify the owner and mandate.** Retain the original outcome, acceptance criteria, scope,
    exclusions, applicable instructions and ADRs in force. Record acquired decisions and
    authorizations with their sources, including explicit limits on edits, commits, publication,
-   approvals and merges. When `implement` or `bug-fix` owns an authorized change or repair, with
-   or without a ticket, retain `implement`'s
-   [Delivery mandate](../implement/SKILL.md#delivery-mandate) with its explicit limits (and
-   `issue-workflow` for ticket-specific rules when a ticket is present).
+   approvals and merges. When an implementation or bug-repair workflow owns an authorized change
+   or repair, with or without a ticket, retain its unified delivery default (verified commit on a
+   dedicated branch, ordinary push, review-ready PR and required CI on the current head, plus
+   ticket-specific rules when a ticket is present) with any explicit limits.
 
    When permissions or restrictions must be recovered from repository or handoff material, the
    first content-reading call reads only their authority sources. Inspect the returned mandate and
@@ -48,13 +48,13 @@ authority.
 
    Choose the request class from the user's actual intent:
 
-   | Request                                       | Boundary                                                                                                                |
-   | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-   | Analysis or review only                       | Return findings and evidence; no implementation or correction.                                                          |
-   | Plan only                                     | Return the requested plan with decisions and limits; no implementation.                                                 |
-   | Implementation, including plan then implement | Continue through authorized realization, verification and delivery; the plan is an intermediate result.                 |
-   | Bug                                           | Distinguish diagnosis alone from authorized repair; use `diagnosing-bugs` for reproduction and cause before correction. |
-   | Explicit open-PR repair                       | Retain the `pr-fix` owner, journal and authorization boundaries; an attached PR alone does not select repair.           |
+   | Request                                       | Boundary                                                                                                                   |
+   | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+   | Analysis or review only                       | Return findings and evidence; no implementation or correction.                                                             |
+   | Plan only                                     | Return the requested plan with decisions and limits; no implementation.                                                    |
+   | Implementation, including plan then implement | Continue through authorized realization, verification and delivery; the plan is an intermediate result.                    |
+   | Bug                                           | Distinguish diagnosis alone from authorized repair; require reproduction and confirmed cause before correction.            |
+   | Explicit open-PR repair                       | Retain the open-PR repair owner, repair journal and authorization boundaries; an attached PR alone does not select repair. |
 
    Decide reversible product, scope and technical choices within the mandate. Monitoring the task's
    own CI and adding relevant tests or evidence continue without another permission request.
@@ -126,7 +126,7 @@ authority.
    | Missing or stale evidence                                                           | Obtain or refresh the relevant existing check. If essential evidence remains unavailable, keep the affected step `blocked`; do not report success.                                                                                       |
    | Empty, malformed or timed-out return                                                | Inspect any artifacts and candidate changes first. Treat the step as unfinished; retry only a safe, bounded operation with remaining budget.                                                                                             |
    | Discoverable unknown                                                                | Investigate through authorized sources; do not ask the user to supply repository facts.                                                                                                                                                  |
-   | Reserved decision or missing authorization (`decision-required`)                    | Use `requirements-clarification` to prepare the permitted result and ask the smallest material question; pause only dependent actions. Silence is not approval.                                                                          |
+   | Reserved decision or missing authorization (`decision-required`)                    | Prepare isolated alternatives when sensitive policy is involved, return the permitted result and ask the smallest material question; pause only dependent actions. Silence is not approval.                                              |
    | ADR contradiction, exhausted budget or unavailable essential capability (`blocked`) | Preserve the candidate, evidence and exact missing condition; report the limit and continue independent authorized work.                                                                                                                 |
 
    Before treating a code prerequisite as missing, fetch the verified target branch of the
@@ -137,8 +137,8 @@ authority.
    units; a structured active blocker still forbids starting its issue. Continue other eligible,
    authorized work through verification without asking whether to prepare a follow-up.
 
-   When a capability in another repository is verified missing, prepare an actionable prerequisite using
-   `issue-creation` in draft mode: verified target repository, title, expected outcome, complete
+   When a capability in another repository is verified missing, prepare an actionable prerequisite
+   draft (without publishing it): verified target repository, title, expected outcome, complete
    body, observable acceptance criteria, sources and exact resumption condition. Describe the
    needed result without prescribing speculative implementation. Reference a relevant existing
    request instead of drafting a duplicate. Keep an unknown target or contract explicit; do not
@@ -152,10 +152,10 @@ authority.
    or decision needed to resume and the next authorized action. A draft never resolves an ADR
    contradiction, supplies essential proof or makes the overall acceptance complete.
 
-   Independent review is optional unless requested or already required. Route review-only work
-   to `code-review`; local review corrections to `code-review-fix`; explicit open-PR
-   repair to `pr-fix`. An attached PR alone does not change that choice. `pr-feedback` collects
-   retrospective evidence from merged PRs, not current repair findings. Verify human and bot
+   Independent review is optional unless requested or already required. Keep review-only work,
+   local review corrections and explicit open-PR repair strictly separated. An attached PR alone
+   does not select open-PR repair. Retrospective merged-PR feedback analysis is distinct from
+   current repair findings. Verify human and bot
    findings against the candidate before treating them as defects; preferences alone authorize
    no cleanup. Continue confirmed corrections under existing repair authority without asking
    again. Consume the repair workflow's result and retain its loop owner, ledger and counters;
@@ -163,17 +163,18 @@ authority.
    demonstrated progress and failed approaches too; a pass count alone does not establish
    exhaustion when the owning specialist permits further productive corrections. Reuse a review only
    with its candidate, independence and evidence basis still applicable. For an unavailable reviewer,
-   use `code-review`'s recovery path without bypassing delegation restrictions. Required review
+   follow the local review recovery path without bypassing delegation restrictions. Required review
    remains unfinished; continue delivery already authorized without it and record the missing review
    and reason in the PR when publication is permitted. A mandate requiring review before delivery
    still blocks that delivery. Verdict publication, native approval and merge are
-   separate actions: only explicit invocation or authorized `pr-fix` composition can select
-   `pr-verdict`, and its existing checkpoints still apply.
+   separate actions: only explicit invocation or an authorized open-PR repair composition can select
+   a PR merge-verdict pass, and its existing checkpoints still apply.
 
 5. **Bound recovery across relays.** Apply the task's investigation budget and each specialist's
    progress rules and correction limits, preserving stricter user limits and explicit stops.
-   Continuing a demonstrated productive correction under `code-review-fix` is not itself failed
-   recovery; do not introduce a pass ceiling for it. A recurring failure instead returns to its
+   Continuing a demonstrated productive correction within a local review-correction pass is not
+   itself failed recovery; do not introduce a pass ceiling for it. A recurring failure instead
+   returns to its
    owning stage with the failed approach and new evidence needed to justify another attempt.
    If no applicable recovery limit exists, name a finite attempt or time limit before
    the first recovery loop. Charge attempts and elapsed investigation to the same blocker across
@@ -228,15 +229,3 @@ authority.
 - Never replace an existing oracle with a prose validator, mirror gate or checklist of claims.
 - Never report unavailable, stale or unperformed verification as successful, or these instructions
   as qualified behavior on Claude Code, Codex or Cursor without observed executions.
-
-## References
-
-The sources below are design inspirations at fixed snapshots, not local authority.
-
-| Source                                                                                                                                                                                                                                                                                     | Retained or adapted                                                                             | Excluded and reason                                                                                                                                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [poteto-mode](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/SKILL.md), [Feature](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/feature.md)               | One owner consumes specialist work; route by intent and prerequisites; separate shared writes.  | Omit mandatory delegates, models and Cursor/cloud tools. The active workflow supplies its delivery mandate.                                                                       |
-| [Bug fix](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/bug-fix.md)                                                                                                                                                  | Evidence directs return to diagnosis and replay of the symptom through the existing specialist. | Unbounded pursuit of reproduction and Cursor loops conflict with bounded investigation and available capabilities.                                                                |
-| [architect](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/architect/SKILL.md), [Multi-phase plan](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md) | Feed design failures back into design; distinguish a standalone plan from an intermediate plan. | Mandatory competing designs, plan templates/validators, ten verification lanes and a new execution go-ahead regardless of existing authority add unsupported cost or checkpoints. |
-| [implement](https://github.com/mattpocock/skills/blob/5beb35b040e3de97e54fa9e386d7e42d15c295c2/skills/engineering/implement/SKILL.md)                                                                                                                                                      | Pass settled scope to `tdd` where applicable; check the complete result after local units.      | Automatic review and commits would replace local requirements and authorization.                                                                                                  |
-| [implement-spec](https://github.com/mattpocock/skills/blob/5beb35b040e3de97e54fa9e386d7e42d15c295c2/skills/engineering/implement-spec/SKILL.md)                                                                                                                                            | Retain the overall outcome, dependency-ready work and concise source pointers across delegates. | Integration branches, worktree fan-out, merger agents, tracker closure and PR writes remain workflow choices with separate authority.                                             |

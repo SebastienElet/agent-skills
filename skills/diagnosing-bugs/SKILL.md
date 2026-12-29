@@ -5,9 +5,6 @@ description: >
   or a test is intermittent. Make sure to use this skill whenever a fix depends on understanding
   an unexpected failure, even if the user suggests a cause.
 license: MIT
-compatibility: >
-  Performance diagnosis requires the `pr-verdict` skill from the same package version for
-  `pr-verdict/references/performance-evidence.md`; report the reference unavailable if absent.
 metadata:
   category: dev
 ---
@@ -28,9 +25,9 @@ The upstream license is preserved in [LICENSE](LICENSE).
 Use `$diagnosing-bugs <symptom>` or `/diagnosing-bugs <symptom>` when investigating a failure.
 For example: `Diagnose why concurrent invoice creation sometimes succeeds twice.` Inspect source
 and existing probes freely; permission to diagnose does not authorize production mutation.
-Diagnosis alone ends with the evidence and next action, without applying a repair. In `bug-fix`,
-return the diagnosis to the same owner before correction; that path continues authorized repair
-through `implement` without a new user go-ahead.
+Diagnosis alone ends with the evidence and next action, without applying a repair. When diagnosis
+runs inside an authorized repair workflow, return the confirmed evidence to the task owner so
+repair continues without a new user go-ahead.
 
 ## Steps
 
@@ -39,7 +36,9 @@ through `implement` without a new user go-ahead.
    compensating for assumed external behavior. Redact secrets from every shared command or artifact.
 2. Find the cheapest existing or native feedback loop: a failing test, public CLI invocation,
    HTTP request, browser interaction, trace replay or profiler. State the exact symptom it detects.
-   For performance symptoms, select the mode through step 5's reference before executing a probe.
+   For performance symptoms, select the mode before running a probe (read an existing capture
+   without rerunning, qualify a timing measurement, or run an authorized optimization campaign; a
+   diagnosis request alone authorizes no campaign).
    Execute it and retain the command, result and environment. A process exiting successfully is
    insufficient when the symptom is a wrong value, missing side effect or slow operation.
 3. If the reproducing environment is unavailable, continue source inspection and prepare the
@@ -49,13 +48,26 @@ through `implement` without a new user go-ahead.
    the symptom. For intermittent failures, pin the controllable conditions and record reproduction
    frequency. Do not convert an intermittent bug into a passing check with retries or skips.
 5. Rank plausible hypotheses with a prediction for each. Test one variable at a time, using a
-   debugger, focused temporary instrumentation or bisection. For performance symptoms only, read
-   `pr-verdict/references/performance-evidence.md` from the required `pr-verdict` skill for measurement
-   validity, existing captures and authorized campaigns. Reading this reference does not invoke
-   `pr-verdict`. Keep instrumentation bounded and remove it after diagnosis.
+   debugger, focused temporary instrumentation or bisection. For performance symptoms, apply these
+   measurement validity checks:
+   - State the claim, metric, decision criterion, revisions, commands and environment up front;
+     compare equivalent workloads with production settings, warmup and interleaved runs where needed.
+   - Count errors, rejections, timeouts and retries on both sides and confirm the intended work
+     actually ran and was consumed inside the timed window (fast failures or dead-code elimination
+     are not speedups).
+   - Check load-generator utilization and physical plausibility against hardware limits; run
+     profiling separately from timing and map hot paths to symbols and source.
+   - Lead with **faster**, **slower**, **no measurable difference** or **inconclusive** with units,
+     run counts and dispersion; label a single run as a single estimate, and treat missing validity
+     checks or an unpaired profile as `inconclusive` / hypothesis only.
+   - For an existing capture, read it with suitable tooling without rerunning or instrumenting a
+     live process; for an authorized optimization campaign, establish a finite budget, validate
+     sensitivity, freeze the baseline command, test one hypothesis per trial and revert non-gains.
+     Keep instrumentation bounded and remove it after diagnosis.
 6. Once execution confirms the cause, return the evidence when the scope is diagnosis-only or
-   `bug-fix` owns the continuation. Otherwise, for an authorized repair, use `tdd` to turn the
-   reproduction into the smallest regression test at the boundary owning the failure. If a
+   an enclosing repair workflow owns the continuation. Otherwise, for an authorized repair, turn the
+   reproduction into the smallest failing regression test at the boundary owning the failure before
+   applying the fix. If a
    temporary code or fixture mutation forces the red result, diff against a pristine pre-mutation
    copy to confirm the mutation landed
    before trusting that result. Preserve existing edits and undo only the temporary mutation after

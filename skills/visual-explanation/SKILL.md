@@ -16,7 +16,7 @@ metadata:
 
 Make the mechanism, difference or decision visible with the smallest useful representation.
 The shared presentation preference chooses the default; this skill builds and checks the visual.
-`output-discipline` owns concise reporting. Existing diagnosis, planning and review workflows
+General response-formatting rules remain separate. Existing diagnosis, planning and review workflows
 continue to own their investigation and verdicts.
 
 Locally adapted from ideas in `effective-html` and `visual-explainer`; the comparison records

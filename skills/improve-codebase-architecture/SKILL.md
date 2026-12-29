@@ -5,9 +5,6 @@ description: >
   explicitly invokes `$improve-codebase-architecture` or `/improve-codebase-architecture`; never
   select it implicitly for routine edits, local review or an implementation request.
 license: MIT
-compatibility: >
-  Requires `codebase-design` from the same package version for the survey and `grilling` for the
-  selected candidate's interview. `codebase-design` requires the same-version `pr-verdict` catalogue.
 disable-model-invocation: true
 metadata:
   category: dev
@@ -37,10 +34,11 @@ established authorization.
 1. Locate the requested area and its consumers. Without a named area, inspect recent history and
    choose a bounded part that repeatedly changes; state that scope before scanning. Read the
    domain glossary and relevant ADRs before drawing conclusions about the architecture.
-2. Consult `codebase-design` for depth, cohesion, locality and test boundaries. If it or a required
-   catalogue reference is unavailable, report the missing capability and limit the survey accordingly;
-   do not claim that guidance was applied. Retain canonical domain names and architectural
-   constraints. Do not diagnose a useless module from one adapter, one caller or a line-count ratio alone.
+2. Evaluate candidate areas for module depth, cohesion, locality and test boundaries: judge depth
+   by caller complexity hidden rather than line counts, preserve domain vocabulary and ADR,
+   transaction and security boundaries, verify that invariants can be tested at the boundary that
+   owns them (including persistence, concurrency and refusal paths), and do not diagnose a useless
+   module from one adapter, one caller or a line-count ratio alone.
 3. Inspect the located flow and record concrete friction: scattered decisions, leaking internals,
    duplicated policy, excessive caller knowledge or a test boundary unable to exercise the real
    failure. Use a fresh reader for bounded synthesis when available; pass known source locations
@@ -54,13 +52,15 @@ established authorization.
    source locations and a recommendation strength for each candidate. Open it with an available
    preview tool and give the absolute path. If preview is unavailable, retain the file and report
    that limitation; do not claim the rendering was checked.
-6. Ask which candidate the user wants to explore. After the user selects one, invoke `grilling`
-   for its constraints, alternatives, domain decisions and test boundaries. Report settled choices
-   and remaining blockers without automatically changing the code, glossary or ADRs. If `grilling`
-   is unavailable, report that the interview cannot proceed; do not claim it was conducted.
-7. Hand off the selected outcome to the user's requested next workflow. `code-simplify` owns an
-   authorized behavior-preserving cleanup; `issue-spec` synthesizes the decisions when the user
-   requests a specification. Choosing a candidate alone authorizes neither synthesis nor implementation.
+6. Ask which candidate the user wants to explore. After the user selects one, conduct a focused
+   decision interview one question at a time to settle its constraints, alternatives, domain
+   decisions, invariants and test boundaries: resolve dependent decisions in order, verify
+   discoverable codebase facts yourself instead of asking the user, recommend a default with clear
+   trade-offs when helpful, and report settled choices and remaining blockers without automatically
+   changing code, glossary or ADRs.
+7. Hand off the selected outcome to the user's requested next step (such as an authorized
+   behavior-preserving refactoring pass or a requested specification draft). Choosing a candidate
+   alone authorizes neither synthesis nor implementation.
 
 ## Gotchas
 
@@ -79,4 +79,5 @@ established authorization.
 - Preserve domain vocabulary and every architectural decision in force.
 - Never turn a design heuristic or speculative candidate into a certain defect without evidence.
 - Never implement a candidate or rewrite permanent documentation from survey authority alone.
-- Invoke `grilling` only after the user selects a candidate from the requested survey.
+- Begin the candidate decision interview only after the user selects a candidate from the requested
+  survey.

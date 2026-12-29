@@ -41,12 +41,12 @@ There is no fixed section or length budget.
 
 Use the established tracker convention for types. Where `wayfinder:` labels are already supported,
 use `wayfinder:map` for the map and `wayfinder:<type>` for each decision; read that label when
-resuming. Otherwise record one explicit type field: map, research, prototype, grilling or task.
+resuming. Otherwise record one explicit type field: map, research, prototype, interview or task.
 Do not add implementation-triage labels such as `ready-for-agent` to decision work or remove
 unrelated existing tracker metadata.
 Applying labels still requires the write authority described in the skill.
 
-Choose `research` for a discoverable fact, `grilling` for a user choice, or a separately authorized
+Choose `research` for a discoverable fact, `interview` for a user choice, or a separately authorized
 `prototype` when a concrete artifact is needed to make a decision. A prerequisite `task` is justified
 only by the decision it unblocks; it does not silently extend planning into delivery.
 

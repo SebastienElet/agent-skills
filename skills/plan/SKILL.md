@@ -5,9 +5,6 @@ description: >
   consequential design choices need resolution before implementation. Make sure to use this skill
   whenever an ongoing task needs that preparation, even without a ticket. Excludes obvious changes,
   functional issue specification and codebase-wide improvement surveys.
-compatibility: >
-  Requires the `pr-verdict` skill from the same package version for its failure-class catalogue;
-  report the reference unavailable when absent.
 metadata:
   category: dev
 ---
@@ -16,22 +13,22 @@ metadata:
 
 ## Overview
 
-Turn an authorized outcome into a proportionate design and verifiable units of work. Reuse
-`codebase-design` for responsibilities, interfaces and test boundaries, and
-`requirements-clarification` for decisions whose effects may require human authority. A standalone plan is a deliverable;
-a plan inside authorized development returns to the same task owner through `orchestrate`.
+Turn an authorized outcome into a proportionate design and verifiable units of work, settling
+module responsibilities, public interfaces, test boundaries and reserved-decision escalations
+directly. A standalone plan is a deliverable; a plan inside authorized development returns to the
+same task owner and continues within its mandate.
 
 ## Usage
 
-Use `$plan <change>` or `/plan <change>`, or compose it when development needs design preparation.
+Use `$plan <change>` or `/plan <change>`, or apply it when development needs design preparation.
 For example: `/plan Design invoice export; return the plan only.` Return the plan in the
 conversation unless saving to a specific destination is authorized. Planning alone authorizes no
 implementation, code scaffold, tracker write or publication.
 
-For `Plan then implement invoice export and verify it; do not push`, apply `orchestrate` to preserve
-the existing owner and mandate. Return the preparation to that owner, who continues the authorized
-development without a new plan-approval checkpoint. An explicit request to stop after planning,
-an ADR contradiction or a decision reserved to the user still bounds continuation.
+For `Plan then implement invoice export and verify it; do not push`, preserve the existing owner
+and mandate and continue the authorized development without a new plan-approval checkpoint. An
+explicit request to stop after planning, an ADR contradiction or a decision reserved to the user
+still bounds continuation.
 
 ## Steps
 
@@ -48,35 +45,44 @@ an ADR contradiction or a decision reserved to the user still bounds continuatio
    dependency behavior against its official documentation and local configuration. Cite relevant
    source revisions so a later implementer can recheck them.
 
-3. **Resolve the prerequisites.** Resolve facts and delegated choices within the mandate. Use
-   `requirements-clarification` only for decisions whose effects may require human authority;
-   it owns isolated sensitive proposals and the remaining human questions.
+3. **Resolve the prerequisites.** Resolve facts and delegated choices within the mandate. Escalate
+   only decisions whose effects require human authority (irreversible effects, access rights,
+   sensitive data, financial amounts, retention or external commitments); prepare isolated
+   alternatives for new sensitive policy choices and ask only the remaining human questions.
    Preserve decisions already acquired. An apparent ADR conflict calls for investigation; a
    confirmed contradiction blocks the affected path, not an opportunistic ADR edit. Continue
    independent preparation within the mandate.
-   For a prerequisite in another repository, use `orchestrate`'s external-prerequisite procedure
-   for the draft or existing request, unknowns and resumption condition; continue independent
-   preparation within the plan-only boundary. Do not turn a bounded plan into a questionnaire,
-   functional specification or multi-session decision map. `issue-spec` owns requested specification
-   synthesis; `wayfinder` and interview skills retain their invocation restrictions.
+   For a prerequisite in another repository, verify its actual state on the target branch, prepare
+   a concise draft or link the existing request with its unknowns and resumption condition, and
+   continue independent preparation within the plan-only boundary. Do not turn a bounded plan into
+   a questionnaire, full functional specification or multi-session decision map.
 
-4. **Sketch and choose.** Use `codebase-design` to describe caller usage, responsibilities,
-   interfaces, invariant enforcement and relevant failure paths. Include inputs, results, ordering
-   and errors beyond type signatures. When encoding rules derived from text, apply `codebase-design`
-   step 2 to complete the rule's contract before implementation. For external writes, address partial
-   failure, idempotence and safe retry; for a replacement, inventory existing guarantees and their
-   oracles first.
-   When the design touches a concern in the
-   failure-class domain index in the `pr-verdict` skill's `pr-verdict/references/failure-classes.md`,
-   read the index, then only the useful classes to challenge its invariants and failure paths. This does
-   not invoke `pr-verdict` or apply its verdict policy.
-   When viable designs have materially different consequences, compare at least two distinct
-   sketches against the same relevant criteria: caller effort, locality, testability, compatibility,
-   operational risk or cost. State the chosen design, evidence, rejected alternative and remaining
-   limits. Do not manufacture a competition around a settled choice. Parallel exploration or a
-   prototype is optional: use it only for a discriminating uncertainty, within available
-   capabilities, authorization, isolation and budget; otherwise keep sketches in the conversation.
-   Never require executable stubs or commit planned breakage as a planning artifact.
+4. **Sketch and choose.** Describe caller usage, responsibilities, public interfaces, invariant
+   enforcement and relevant failure paths. Include inputs, results, ordering and errors beyond type
+   signatures; apply the deletion test so abstractions carry real decisions rather than passthrough
+   delegation. When encoding rules derived from text, cite the applicable source, status and
+   version, reference dates, inclusive/exclusive bounds, exceptions and counting modes before
+   implementation. For external writes, address partial failure, idempotence and safe retry; for a
+   replacement, inventory existing guarantees and their oracles first.
+   Challenge the design's invariants and failure paths against core operational risk classes where
+   relevant:
+   - **Transactions, locks, leases and retry idempotence** (concurrent writers, commit-time
+     constraint refusals, replay vs changed-content handling, sequential ID allocation).
+   - **Authorization, tenant scoping and refusal controls** (alternate entry points, resolved input
+     integrity, diagnostic failures on unreadable/missing probes, path/symlink boundaries).
+   - **Resource bounds and operational limits** (pagination caps, bounded local storage and
+     request-keyed memory, file-analysis size/time/memory limits, frequent-route cost).
+   - **External writes, schema evolution and immutability** (cross-system recovery, historical row
+     migrations, purge/erasure compatibility).
+   - **Process supervision and execution environment** (subprocess/process-group shutdown, visible
+     cleanup failures, inherited env/timezone/file-mode assumptions, controlled clocks).
+     When viable designs have materially different consequences, compare at least two distinct
+     sketches against the same relevant criteria: caller effort, locality, testability, compatibility,
+     operational risk or cost. State the chosen design, evidence, rejected alternative and remaining
+     limits. Do not manufacture a competition around a settled choice. Parallel exploration or a
+     prototype is optional: use it only for a discriminating uncertainty, within available
+     capabilities, authorization, isolation and budget; otherwise keep sketches in the conversation.
+     Never require executable stubs or commit planned breakage as a planning artifact.
 
 5. **Sequence verifiable results.** Size the plan to the change. Prefer independently verifiable
    behavior over layer-by-layer task lists, with only genuine blocking dependencies. For each
@@ -91,19 +97,19 @@ an ADR contradiction or a decision reserved to the user still bounds continuatio
    source pointers are discovery aids, not a frozen file-by-file implementation recipe. Future
    implementers rediscover current code and contracts before changing them. Distinguish checks
    proposed from checks actually performed, with their candidate, environment and uncovered targets.
-   In composition, use `orchestrate`'s return contract and transition labels: readiness concerns
-   preparation only, and missing essential evidence or a reserved decision stays explicit. A
-   standalone plan ends at the requested deliverable; a composed plan returns the next authorized
-   action to its owner without adding publication or review authority.
+   In an ongoing development task, state clearly what is ready to execute, what requires retry, a
+   human decision or an external prerequisite, and any missing essential evidence: readiness
+   concerns preparation only, and missing essential evidence or a reserved decision stays explicit.
+   A standalone plan ends at the requested deliverable; an intermediate plan returns the next
+   authorized action to its owner without adding publication or review authority.
 
 7. **Revise on contrary evidence.** When diagnosis or implementation refutes an assumption,
-   identify the observation, affected decision and dependent units. Reopen that design choice
-   through `codebase-design` or a newly reserved decision through `requirements-clarification`;
-   route reproduction or cause questions back to `diagnosing-bugs` when applicable. Revise the
-   affected plan and verification criteria, retaining still-valid decisions and evidence. Repeated
-   workarounds are a reason to reassess the design, not accumulate exceptions. Return the revision
-   to the same owner under `orchestrate`'s existing recovery budget; a new sketch or session never
-   resets it or expands authority.
+   identify the observation, affected decision and dependent units. Reopen the affected interface
+   or contract choice, escalate any newly reserved human decision, or return reproduction and
+   root-cause questions to diagnosis when applicable. Revise the affected plan and verification
+   criteria, retaining still-valid decisions and evidence. Repeated workarounds are a reason to
+   reassess the design, not accumulate exceptions. Return the revision to the same owner within
+   the existing recovery budget; a new sketch or session never resets it or expands authority.
 
 ## Gotchas
 
@@ -119,29 +125,8 @@ an ADR contradiction or a decision reserved to the user still bounds continuatio
 ## Constraints
 
 - Never infer implementation, sensitive-policy approval or external-write authority from a plan.
-- Never override an ADR in force or bypass a specialist's invocation restriction.
-- Never duplicate the procedures of `codebase-design`, `requirements-clarification` or `orchestrate`.
+- Never override an ADR in force or bypass explicit invocation restrictions.
+- Never silently expand a bounded plan into implementation, full specification authoring or
+  unrelated architectural redesign.
 - Never require a tracker, subagent, model, prototype, plan file or new gate for preparation.
 - Never present proposed verification as executed evidence or a ready plan as a verified product.
-
-## References
-
-These pinned sources inform the workflow; local skills and the user's mandate govern its use.
-
-- [architect](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/architect/SKILL.md):
-  retain caller-first sketches, comparable alternatives and redesign on contrary evidence; adapt
-  competition to consequential choices and omit mandatory models, fan-out and code scaffolds.
-- [Multi-phase plan](https://github.com/cursor/plugins/blob/190d28736eff128ec94f502a22c7fe0c4b56cd37/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md):
-  retain standalone planning and verifiable units; omit mandatory prototypes, PR-sized units,
-  templates, prose validators and universal live/performance lanes. Existing execution authority
-  does not need a second go-ahead.
-- [wayfinder](https://github.com/mattpocock/skills/blob/5beb35b040e3de97e54fa9e386d7e42d15c295c2/skills/engineering/wayfinder/SKILL.md):
-  retain progressive decisions and dependencies for uncertain work; reuse the local manual skill
-  only when invoked, without imposing tracker maps or one-decision-per-session limits here.
-- [to-spec](https://github.com/mattpocock/skills/blob/5beb35b040e3de97e54fa9e386d7e42d15c295c2/skills/engineering/to-spec/SKILL.md)
-  and [to-tickets](https://github.com/mattpocock/skills/blob/5beb35b040e3de97e54fa9e386d7e42d15c295c2/skills/engineering/to-tickets/SKILL.md):
-  retain settled context, observable results and genuine blocking edges; omit automatic publication,
-  readiness labels, exhaustive stories and mandatory granularity or test-surface approvals.
-- [codebase-design](https://github.com/mattpocock/skills/blob/5beb35b040e3de97e54fa9e386d7e42d15c295c2/skills/engineering/codebase-design/SKILL.md):
-  reuse the local adaptation for interface contracts and testability instead of copying its
-  principles or imposing upstream vocabulary and test topology.

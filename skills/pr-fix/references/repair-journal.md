@@ -42,10 +42,12 @@ authority and never overlap a repair with an identified active owner.
 ## Finding dispositions and convergence
 
 Give each finding a stable ID, mechanism or missing proof, impact, scope, first observed
-candidate, evidence and current disposition. Read
-`pr-verdict/references/finding-origins.md` to distinguish initial findings,
-correction regressions, late discoveries, outside-mandate defects, changed inputs and unknown
-origins with their comparison basis. Unchanged consumer lines do not exclude a regression.
+candidate, evidence and current disposition. Distinguish finding origins separately from severity
+and disposition, recording the supporting comparison basis for each: `initial` (identified during
+initial coverage), `correction regression` (caused by the corrective delta, including unchanged
+consumers), `late discovery` (present earlier but first identified later), `outside mandate`
+(belongs to a different contract), `changed input` (changed requirement, dependency, destination,
+environment or policy), or `unknown` (retain uncertainty with a bounded discriminating check).
 Use these dispositions:
 
 - Corrected and verified on the identified candidate.
@@ -70,7 +72,8 @@ attempts. Continue while independent evidence shows progress, such as a mechanis
 or a required check newly exercised. Before repeating a mechanism, an oscillation or an
 attempt with no new causal evidence, enter bounded recovery: record the recurrence, what new
 observation could distinguish a next attempt, and the finite remaining investigation budget.
-Use the user's limit when given and otherwise apply the finite recovery rule in `orchestrate`.
+Use the user's limit when given and otherwise name a finite attempt or time limit before the first
+recovery loop and stop uninformative repetition.
 Charge elapsed investigation and attempts to the same mechanism across names, heads, sessions
 and delegates. Stop the dependent work at exhaustion or when no informative next attempt
 remains. Preserve the result and resumption condition, and continue independent work within

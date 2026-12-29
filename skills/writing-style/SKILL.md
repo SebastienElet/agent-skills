@@ -4,8 +4,6 @@ description: >
   Draft articles and documentation for human readers in French or English. Use when creating or
   substantially restructuring an article, guide, README, or documentation page. Make sure to use
   it whenever drafting those deliverables, even if style is not mentioned.
-compatibility: >
-  Requires `unslop` from the same package version for the final editorial pass.
 metadata:
   category: ops
 ---
@@ -20,7 +18,8 @@ language, the author's voice, and the publication or repository's conventions.
 ## Usage
 
 Use `$writing-style`, `/writing-style`, or a request such as “Turn these notes into a French
-article for backend engineers.” Use `unslop` directly for a focused edit to an existing draft.
+article for backend engineers.” For a focused edit to an existing draft without restructuring, use
+a minimal editorial pass instead.
 
 ## Steps
 
@@ -36,9 +35,14 @@ article for backend engineers.” Use `unslop` directly for a focused edit to an
 3. Draft in the destination language. Use headings that help readers find what they need. Give
    claims space in proportion to their evidence. Ask for missing information when it materially
    changes the piece and leave the gap visible if it remains open.
-4. Load the same-version `unslop` skill and apply it once to the complete draft before returning
-   it or saving it to the requested destination. If the skill is unavailable, deliver the draft
-   and disclose that the editorial pass could not run.
+4. Run one minimal final editorial pass over the complete draft before returning or saving it:
+   - Cut filler openings, empty transitions, and conclusions that merely repeat the previous point.
+   - Replace vague or interchangeable claims with the concrete action, condition, actor, source, or
+     result supported by the supplied material.
+   - Use direct verbs, consistent terminology per concept, and varied sentence rhythm without
+     erasing the author's voice or specialist terms.
+   - Preserve supported facts, quoted wording, and honest uncertainty; flag unsubstantiated claims
+     instead of inventing details.
 
 ## Gotchas
 
@@ -53,7 +57,8 @@ article for backend engineers.” Use `unslop` directly for a focused edit to an
 
 - Use the language of the deliverable and honor its established vocabulary and conventions.
 - Never invent observations, quotations, sources, or product behavior to complete a draft.
-- Keep the final editing procedure in `unslop`. Publishing requires separate authorization.
+- Keep the final editorial pass minimal and grounded in the supplied material. Publishing requires
+  separate authorization.
 
 ## References
 

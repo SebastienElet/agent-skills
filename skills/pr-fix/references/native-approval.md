@@ -4,8 +4,8 @@ Use the description correction procedure during repair. In step 8 evaluate the g
 recovered authority before asking the user, and run the approval
 procedure only when their explicit upfront mandate or step 8 answer allows approval, before
 building the repair record. A repository's own forge skill wins over these raw commands.
-`pr-verdict` never runs this procedure:
-native approval belongs to the `pr-fix` invocation, not to the composed review.
+Standalone or delegated PR reviews never run this procedure:
+native approval belongs to the `pr-fix` invocation, not to an audit pass.
 
 ## Gate
 
@@ -192,12 +192,18 @@ approving. If a change to material review inputs invalidates a head-specific ver
 answer, present the revised decision for consent. A valid upfront mandate applies to the refreshed
 evidence without another confirmation.
 
-- **Authorized verdict publication:** publish the verdict through `pr-verdict/references/forges.md` (its
-  marker lookup updates a same-head verdict in place), read it back, record its comment ID and URL
-  in the journal, then approve if authorized. If the publishing account has an active GitHub
-  change request, follow that adapter's pending-verdict sequence: approve once under the
-  gate, verify the approval, then publish the final verdict. A failed or uncertain publication
-  pauses delivery until a remote read by marker settles it.
+- **Authorized verdict publication:** write the verdict body to a file, identify the publishing
+  account (`gh api user --jq .id` on GitHub; `bkt api /2.0/user --json --jq .uuid` on Bitbucket
+  Cloud; stop on Bitbucket Data Center unless authenticated ownership is verified), search
+  paginated comments/reviews for an exact first-line match of the per-head marker owned by that
+  account (stop on multiple matches, misplaced reply/inline match or incomplete listing), update
+  that single owned match or publish a new comment via file (`gh pr comment <n> --body-file`,
+  `gh api -X PATCH ... -F body=@...`, `bkt pr comment <n> --text "$(cat ...)"`, or Cloud
+  `PUT .../comments/<id>` with `jq --rawfile`), read it back, record its comment ID and URL in the
+  journal, then approve if authorized. If the publishing account has an active GitHub change
+  request, use a pending body first, approve once under the gate, verify `APPROVED` as the
+  account's latest opinionated review, then replace with the final verdict body and read back. A
+  failed or uncertain publication pauses delivery until a remote read by marker settles it.
 - **Approve only:** approve without publishing the verdict.
 - **Do nothing:** perform no further remote write, including the factual summary or description
   edit. Preserve drafts and record `approval: not performed — user declined` in `Delivery`.
@@ -223,8 +229,9 @@ Search all existing comments for the stable marker `<!-- pr-fix:<pr> -->`. Updat
 comment only when owned by the publishing account; otherwise keep publication pending and report
 the ownership conflict. Create one only when none exists. For legacy `<pr>:<sha>` markers, reuse
 the latest repair comment owned by the publishing account and replace its marker, preserving other comments
-and replies. Pass the body through a file using `pr-verdict/references/forges.md` and save the
-returned comment ID, URL and published SHA in `Delivery`. After a timeout or uncertain response,
+and replies. Pass the body through a file (never inline in a shell argument: `--body-file` /
+`-F body=@...` on GitHub, `$(cat ...)` or `jq --rawfile` on Bitbucket) and save the returned
+comment ID, URL and published SHA in `Delivery`. After a timeout or uncertain response,
 re-read remote comments before retrying; if lookup fails, keep publication pending.
 
 ## Merge delivery

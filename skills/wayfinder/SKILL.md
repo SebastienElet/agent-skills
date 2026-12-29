@@ -34,10 +34,12 @@ destination and write. An invocation does not authorize production tasks or impl
 1. Locate the relevant sources and inspect current behavior, domain language and ADRs. For an
    existing map, read its destination, index, open questions and dependencies before fetching every
    ticket. Treat map notes as evidence and preferences, not new execution authority.
-2. For initial charting, use `grilling` to clarify the destination and map the decisions required
-   to reach it. Stop the interview when the map is sufficiently clear to record; do not resolve
-   decision branches during charting. Preserve open questions and dependencies. If the route is
-   already clear and bounded, return that finding instead of manufacturing a multi-session map.
+2. For initial charting, conduct a focused dependent-decision interview (clarifying the
+   destination and frontier questions, offering concrete recommendations and trade-offs) to map the
+   decisions required to reach it. Stop the interview when the map is sufficiently clear to record;
+   do not resolve decision branches during charting. Preserve open questions and dependencies. If
+   the route is already clear and bounded, return that finding instead of manufacturing a
+   multi-session map.
 3. Read [references/map.md](references/map.md). Name the map and each decision in domain terms.
    Ticket a question when it can be stated precisely, even if blocked. Keep in-scope uncertainty
    that cannot yet be phrased as a question separate from deliberately excluded work.
@@ -46,16 +48,19 @@ destination and write. An invocation does not authorize production tasks or impl
    and assignment capabilities before relying on them. Assignment is coordination, not an atomic
    lock; reread shared state before updates and do not overwrite another session's work.
 5. When saving is explicitly requested, use the established local destination and one canonical map.
-   For requested issue creation, use `issue-creation` for each coherent map or decision issue. It
-   owns duplicate search, publication authority and verified creation. Create identities before
-   linking dependencies and cross-references with verified real IDs, then read back the links.
+   For requested issue creation, search open and closed issues for duplicates, verify coherence
+   and explicit publication authority, publish once and verify the stored result by a fresh read
+   for each coherent map or decision issue. Create identities before linking dependencies and
+   cross-references with verified real IDs, then read back the links.
    Follow the type and label conventions in the map reference; do not invent tracker labels or
    require a setup skill. If linking fails after creation, retain the verified IDs and report the
    incomplete graph rather than creating replacement issues.
 6. When resuming, take the named decision or the next available frontier question and read its type
-   from the established label or explicit ticket field before choosing the workflow. Use `grilling`
-   for the one selected user choice, stopping when it is answered or blocked; research discoverable
-   facts with existing read-only tools and relevant skills. Preserve all other open questions.
+   from the established label or explicit ticket field before choosing the workflow. Conduct a
+   focused dependent-decision interview for the one selected user choice (challenging assumptions
+   with realistic failure scenarios, waiting for answers and never inferring consent from silence),
+   stopping when it is answered or blocked; research discoverable facts with existing read-only
+   tools. Preserve all other open questions.
    Locate sources before any delegated reading. A prototype, prerequisite task or external mutation
    needs its own established authorization; do not import additional skills as an assumed dependency.
    If authorized research uses a disposable `research/<name>` branch, link it from the ticket.
@@ -66,8 +71,8 @@ destination and write. An invocation does not authorize production tasks or impl
    rereading shared state. A failed update or unavailable source remains an explicit pending state.
 8. Return the resolved question, remaining frontier, blockers and canonical map location or draft.
    The route is clear only when no material decision or in-scope uncertainty remains. Hand off to
-   `issue-spec` for specification synthesis on the user's request, or implementation under its
-   separate authority; map completion alone does not authorize either action.
+   functional specification synthesis on the user's request, or implementation under its separate
+   authority; map completion alone does not authorize either action.
 
 ## Gotchas
 

@@ -70,7 +70,8 @@ research only, not specification publication, ADR edits or implementation.
      one-way doors, unverified unknowns and any contradiction with an ADR in force (never edit or
      silently supersede an ADR).
    - If choosing between options hinges on an open technology or dependency choice that merits a
-     formal sourced comparison, note that `tech-choice` can optionally settle that single point.
+     formal sourced comparison, note that a dedicated sourced comparison and ADR draft can
+     optionally settle that single point.
 
 5. **Deliver in the conversation and surface only user decisions.**
    Present the result in one scannable response in this order:
@@ -114,5 +115,4 @@ research only, not specification publication, ADR edits or implementation.
 - Never silently override an ADR in force; report any contradiction as a risk or blocker.
 - Never present an assumption, deduction or unavailable source as a verified fact.
 - Never decide contested product scope, irreversible effects or sensitive policy from silence.
-- Never require chaining other skills (`grilling`, `plan`, `tech-choice`, `issue-spec`,
-  `wayfinder`) to complete a qualification pass.
+- Never require chaining another skill or external workflow to complete a qualification pass.

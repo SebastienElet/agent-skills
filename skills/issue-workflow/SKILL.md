@@ -1,8 +1,8 @@
 ---
 name: issue-workflow
 description: >
-  Apply shared issue execution and completion policy. Use when an issue execution skill composes
-  it or when verifying merged work against acceptance evidence. Make sure to use this skill
+  Apply shared issue execution and completion policy. Use when managing an issue lifecycle from
+  startup through delivery or when verifying merged work against acceptance evidence. Make sure to use this skill
   whenever starting, resuming, verifying or finishing Linear or GitHub Issues work, even if only
   an issue reference is given. Excludes product specification and simple status lookup.
 compatibility: Requires access to the selected tracker and repository forge, independently.
@@ -21,20 +21,25 @@ state nor a merge proves acceptance criteria.
 
 ## Usage
 
-Compose `issue-workflow` from `implement` or `bug-fix` when the request names a ticket.
-The active workflow owns the task from startup through delivery. An explicit request to verify merged
-work enters the verification pass in [completion evidence](references/completion-evidence.md).
-Standalone work can proceed without tracker access.
+Use `$issue-workflow <issue>` or `/issue-workflow <issue>`, or apply it during implementation or
+repair when the request names a ticket. The active workflow owns the task from startup through
+delivery. An explicit request to verify merged work enters the verification pass in
+[completion evidence](references/completion-evidence.md). Standalone work can proceed without
+tracker access.
 
 ## Delivery mandate
 
-For an eligible ticket, `implement` and `bug-fix` apply `implement`'s
-[Delivery mandate](../implement/SKILL.md#delivery-mandate), extended with supported startup
-transitions and normal issue-to-PR association. Under an explicit local limit such as
-`commit locally; do not push` or `local only`, perform only tracker writes the user separately
-authorizes. Without an implementation or repair request on a ticket, use only the delivery
-authority provided by that request or its governing policy. Ticketless work follows the same
-delivery default in `implement` without invoking `issue-workflow` or tracker operations.
+For an eligible ticket in a Git repository with a configured remote, an authorized implementation
+or repair request defaults to: local readiness verification, a commit on a dedicated work branch
+(never directly on `main`, `master` or a protected branch), an ordinary push of that branch, a
+linked PR ready for review, supported startup transitions and normal issue-to-PR association, and
+following required remote CI on the current PR head until it succeeds or a concrete blocker
+prevents delivery. Under an explicit local limit such as `commit locally; do not push` or
+`local only`, verify and commit locally without pushing, and perform only tracker writes the user
+separately authorizes. Without an implementation or repair request on a ticket, use only the
+delivery authority provided by that request or its governing policy. Approval, merge, force-push,
+rewriting published history and deployment always require separate explicit authority. Ticketless
+work omits tracker operations entirely.
 
 ## Steps
 
@@ -62,9 +67,10 @@ delivery default in `implement` without invoking `issue-workflow` or tracker ope
    trackers; its dated Linear guard observations apply only to that transport. A required
    conditional write that is unavailable blocks that write, not classification or independent work.
 6. On an explicit verification request, run that reference's verification pass. Otherwise return
-   facts, decisions, evidence, partial effects and the next authorized action to the composing owner
-   through `orchestrate`. Use `plan` only when consequential design preparation is needed; do not
-   turn lifecycle maintenance into implementation, review or product analysis.
+   facts, decisions, evidence, partial effects and the next authorized action to the active task
+   owner while preserving ownership, candidate state and limits. Keep consequential design
+   preparation separate; do not turn lifecycle maintenance into implementation, review or product
+   analysis.
 
 ## Gotchas
 

@@ -2,8 +2,8 @@
 name: tech-choice
 description: >
   Compare two to four open technology or architecture options on a fixed sourced grid and draft
-  an ADR. Use when a stack, dependency, runtime or tool choice is still open, including when plan
-  delegates that choice. Make sure to use this skill whenever that comparison is needed, even if
+  an ADR. Use when a stack, dependency, runtime or tool choice is still open, including during
+  architecture planning. Make sure to use this skill whenever that comparison is needed, even if
   the user does not name the grid.
 metadata:
   category: dev
@@ -20,9 +20,9 @@ asks to record it.
 
 ## Usage
 
-Use `$tech-choice <choice>` or `/tech-choice <choice>`. `plan` may compose this skill when an
-open choice is a technology, stack, dependency or runtime. The delegated scope is the grid and
-the ADR draft, not the implementation.
+Use `$tech-choice <choice>` or `/tech-choice <choice>`. An architecture planning workflow may
+compose this skill when an open choice is a technology, stack, dependency or runtime. The delegated
+scope is the grid and the ADR draft, not the implementation.
 
 Example: `/tech-choice Compare the two local test runners and draft the ADR.`
 
