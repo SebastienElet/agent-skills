@@ -80,6 +80,11 @@ publishes a review, grants a merge verdict, nor performs open-PR repair.
 5. For standards, identify concrete violations with the rule and location. Use
    [references/smells.md](references/smells.md) for design heuristics only. Repository conventions
    override those heuristics; style and abstraction preferences alone do not block the change.
+   Distinguish a stylistic naming preference (which remains non-blocking) from an internal module
+   or symbol whose legacy name directly contradicts the changed business semantics: flag the
+   contradicted name as a coherence defect calling for an in-change rename when the internal
+   surface is bounded and scope is open, or an explicit follow-up rename or deprecation when scope
+   is explicitly locked or the name belongs to an external public contract.
    Flag unsolicited documentation added or expanded in the diff that paraphrases code,
    configuration or `--help`, as well as any one-off audit, diagnostic or inventory committed into
    the repository, as a finding whose expected correction is removal rather than completion,
@@ -110,6 +115,11 @@ publishes a review, grants a merge verdict, nor performs open-PR repair.
   existing request or spec and the repository's established tracker access.
 - **Treating a code smell as a certain defect** — subjective advice blocks delivery; name the
   heuristic and reserve blocking findings for demonstrated contract or standard violations.
+- **Downgrading a contradicted legacy name to a style preference** — an internal module or symbol
+  that still encodes a business concept retired by the diff misleads future readers and
+  maintainers; flag it as a coherence defect (calling for an in-change rename on open scope, or
+  explicit follow-up when scope is locked or the contract is public) while keeping pure stylistic
+  naming preferences non-blocking.
 - **Calling a local review a merge verdict** — authority and evidence are overstated; keep local
   findings separate from open-PR merge verdicts and remote review publication.
 - **Asking to align or expand mirror documentation** — updating prose that paraphrases code,
@@ -121,6 +131,9 @@ publishes a review, grants a merge verdict, nor performs open-PR repair.
 - Never omit pending changes that belong to the requested review scope.
 - Never edit, commit, publish or repair files merely because a review was requested.
 - Never treat empty diffs, green checks or stylistic preferences as a merge decision.
+- Never downgrade an internal module or symbol whose legacy name directly contradicts the changed
+  business behavior to a non-blocking style preference; reserve non-blocking labeling for genuine
+  stylistic naming preferences.
 - Never publish remote reviews or emit an open-PR merge verdict from a local review.
 - Never claim reviewer independence or execution evidence that was not actually available.
 - Never ask to complete, expand or align unsolicited documentation that paraphrases code,

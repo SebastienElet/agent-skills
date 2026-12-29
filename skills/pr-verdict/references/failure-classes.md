@@ -525,20 +525,30 @@ letting the same failed probe abort replacement. Skip installation silently for 
 version; propagate preparation failures. Exercise these failure paths, successful repair and an
 offline replay with the matching CLI through native or existing checks.
 
-## 18. A component is removed without retiring its footprint
+## 18. A component or business concept is removed without retiring its footprint
 
-**Ask:** does removing, renaming or superseding a component update its active references while
-preserving cleanup of existing installations?
+**Ask:** does removing, renaming or superseding a component or business concept update its active
+references and invalidated internal names while preserving cleanup of existing installations?
 
 **Broken when:** normative contracts (ADRs in force, external API/CLI contracts, `--help`,
 executable examples), configuration or install, upgrade and runtime commands still point to the
-retired component, or its removal also deletes recognition of legacy hooks, links or artifacts
-from cleanup. A clean checkout hides the installed hook still invoking a deleted binary.
+retired component; its removal deletes recognition of legacy hooks, links or artifacts from
+cleanup; or an internal module or symbol retains a legacy name that directly contradicts the new
+business semantics (for example, keeping an internal legacy-tier helper or module after retiring
+the tier distinction it named) without an explicit scope lock or external public contract requiring
+preservation. A clean checkout hides the installed hook still invoking a deleted binary, and a
+contradicted internal name misleads future maintenance as a coherence defect rather than a
+stylistic naming preference.
 
 **Lift:** search the former names and paths across normative contracts (ADRs in force, external
 API/CLI contracts, `--help`, executable examples), configuration, ignore rules and install,
 upgrade and runtime commands. Update active normative references, distinguish historical records
-and reconcile ignore rules with remaining artifacts. When an obsolete reference appears only in
+and reconcile ignore rules with remaining artifacts. When a business concept is retired or
+replaced, rename bounded internal modules and symbols whose names still encode the retired concept
+in the same change when scope is open; when scope is explicitly locked or the name belongs to an
+external public contract, preserve the boundary and record an explicit follow-up rename,
+deprecation or dedicated issue. Pure stylistic naming preferences (such as local variable brevity
+or verb choice) remain non-blocking outside this class. When an obsolete reference appears only in
 a document that paraphrases the implementation, remove the redundant paraphrase (or propose its
 removal) instead of rewriting it to match the new name. Retain owned legacy hooks, links and
 artifacts in the cleanup inventory after their installation entries disappear. Exercise cleanup

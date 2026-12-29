@@ -73,7 +73,11 @@ user's language and the target project's canonical vocabulary and issue conventi
    contract (ADR, external API/CLI contract, `--help`, executable example) is part of the requested
    outcome. For a one-off inventory, diagnostic or audit, state the pull request description or an
    issue comment explicitly as its deliverable, never a versioned repository file, unless a
-   normative contract or ADR is explicitly requested.
+   normative contract or ADR is explicitly requested. When the issue retires or replaces an
+   existing business concept, express acceptance criteria on observable behavior rather than
+   mechanically anchoring a legacy internal symbol or module name as an implicit invariant to
+   preserve; if a legacy internal name is cited for context, state explicitly whether it is to be
+   retired or renamed, or deliberately preserved under a scope lock or external public contract.
 
 6. **Run the coherence gate.** For an explicitly approved title-only candidate, verify that the
    title states the requested outcome and that no known contradiction changes its scope, then skip
@@ -88,7 +92,10 @@ user's language and the target project's canonical vocabulary and issue conventi
    in preparation, not as another body section. Remove limits of the current drafting session, such
    as not implementing during this session, from the implementation issue's non-goals. Reject or
    strip any unrequested generic documentation criterion and any versioned-file destination proposed
-   for a one-off audit, diagnostic or inventory. On
+   for a one-off audit, diagnostic or inventory. When the issue retires or replaces a business
+   concept, verify that acceptance criteria do not implicitly require preserving an obsolete
+   internal symbol or module name; rewrite them on observable behavior or make rename, retirement
+   or deliberate preservation explicit. On
    contradiction, stop publication and ask for the smallest decision that resolves it.
 
 7. **Apply publication authority.** A coherent explicit request to create, open, file, or publish
@@ -137,6 +144,10 @@ user's language and the target project's canonical vocabulary and issue conventi
   like "document the behavior" or an unspecified inventory target leads implementers to commit
   code paraphrases or one-off audits under `docs/`; omit unrequested documentation criteria and
   name the PR description or an issue comment as the deliverable for one-off audits.
+- **Freezing an obsolete internal symbol in acceptance criteria** — citing a legacy internal helper
+  or module in criteria for a change that retires its business concept pushes implementers to
+  preserve the contradicted name; express criteria on observable behavior, or state explicitly
+  whether the cited name must be renamed, retired or intentionally kept.
 
 ## Constraints
 
@@ -152,6 +163,9 @@ user's language and the target project's canonical vocabulary and issue conventi
 - Never add an unrequested generic documentation criterion (such as "document the behavior") or
   specify a versioned file for a one-off audit, diagnostic or inventory unless a normative
   contract or ADR is explicitly requested.
+- Never let acceptance criteria implicitly anchor a legacy internal symbol or module name as an
+  invariant to preserve when retiring or replacing its business concept; rewrite them on observable
+  behavior or state rename, retirement or deliberate preservation explicitly.
 
 ## References
 

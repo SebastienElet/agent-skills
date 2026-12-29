@@ -188,9 +188,14 @@ says to post directly.
    capability, installed tool or existing code, a violated written repository rule, or an
    unmeasured and unjustified cost on a frequent route is not a preference: it blocks. A pure
    style, naming or local code-organization preference — such as extracting a small helper
-   function, loop versus combinator style, or equivalent internal structure without a verified
-   capability duplication or violated written rule — never blocks: label it non-blocking, or drop
-   it.
+   function, loop versus combinator style, a short local variable, verb choice, or equivalent
+   internal structure without a verified capability duplication, contradicted business semantics or
+   violated written rule — never blocks: label it non-blocking, or drop it. By contrast, an
+   internal module or symbol whose legacy name directly contradicts the new business semantics
+   introduced by the diff is a class 18 coherence defect rather than a naming preference: require
+   an in-change rename when the internal surface is bounded and scope is open, or an explicit
+   follow-up rename or deprecation when scope is explicitly locked or the name belongs to an
+   external public contract.
 
    For an applicable proof-integrity audit, `PROOF_WEAK`, `PROOF_CIRCULAR`, or an absent or stale
    audit requires _changes required_; name the missing evidence or failing
@@ -265,7 +270,10 @@ it also blocks installation that violates a contract to reuse an existing tool. 
 or usability evidence remains `unproven`; apply phase 5's essential-evidence rule rather than
 inventing a bypass.
 Class 18 blocks when stale references or missing legacy cleanup break a promised workflow or cleanup
-contract.
+contract, or when an internal module or symbol retains a legacy name directly contradicted by a
+business concept retired in the diff without either renaming it on a bounded open scope or
+recording an explicit follow-up rename or deprecation for an explicitly locked scope or external
+public contract.
 Class 19 blocks a demonstrated incorrect probe conclusion; missing probe evidence follows phase 5's
 `unproven` rule.
 
@@ -290,7 +298,8 @@ Missing evidence follows phase 5; do not infer a runtime failure from an unexecu
 Classes are not exhaustive: apply phase 5 to defects, unnecessary or rule-violating additions,
 unjustified frequent-route costs and evidence gaps outside the catalogue too.
 Never downgrade a defect because no class names it; a pure style, naming or local code-organization
-preference without a verified redundant mechanism or written repository rule never blocks.
+preference (such as a short local variable or verb choice) without a verified redundant mechanism,
+contradicted business semantics or written repository rule never blocks.
 
 For a standalone public summary, keep at most three other non-blocking remarks. When composing
 with `pr-fix`, return every actionable finding and evidence limit with its proof and lift
@@ -343,7 +352,8 @@ condition in the local handoff. The public summary limit applies only to present
 - Never publish an essential-evidence blocker without the missing proof, why approval needs it,
   and a lift criterion.
 - Never block on a pure style, naming or local code-organization preference without a verified
-  redundant mechanism or written repository rule; label it non-blocking.
+  redundant mechanism, contradicted business semantics or written repository rule; label it
+  non-blocking.
 - Never open a review that is not anchored on a head SHA.
 - Never approve with a demonstrated defect or essential proof missing. Require negative witnesses
   for modified oracles and critical guarantees, with reasoned exemptions for other behavior.
