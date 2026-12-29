@@ -40,12 +40,13 @@ This directory is the canonical source for user-scoped agent skills.
 
 ## Product
 
-| Skill             | Description                                                                                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `grilling`        | Run a design interview by dependent decisions.                                                                                                                                       |
-| `issue-spec`      | Draft and simplify functional specifications, standalone or for Linear or GitHub issues.                                                                                             |
-| `qualify-project` | Qualify a project brief before building: frame the problem, inspect code, ADRs, tickets and mockups, cut scope, compare simple architecture options and surface only user decisions. |
-| `wayfinder`       | Map a large effort as dependent decisions across sessions.                                                                                                                           |
+| Skill               | Description                                                                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `grilling`          | Run a design interview by dependent decisions.                                                                                                                                       |
+| `issue-spec`        | Draft and simplify functional specifications, standalone or for Linear or GitHub issues.                                                                                             |
+| `product-discovery` | Collect product questions over time and batch the decisions that unblock them.                                                                                                       |
+| `qualify-project`   | Qualify a project brief before building: frame the problem, inspect code, ADRs, tickets and mockups, cut scope, compare simple architecture options and surface only user decisions. |
+| `wayfinder`         | Map a large effort as dependent decisions across sessions.                                                                                                                           |
 
 ## Ops
 
