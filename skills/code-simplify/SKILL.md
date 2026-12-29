@@ -18,7 +18,9 @@ metadata:
 
 Reduce the concepts a maintainer must understand together while preserving the observable
 contract. Start by examining what can disappear, then clarify what remains according to project
-conventions. Fewer lines or files alone are not evidence of improvement.
+conventions. When diagnosis shows that the root complexity comes from the structure itself rather
+than local implementation, name the required redesign instead of hiding it behind cosmetic cleanup.
+Fewer lines or files alone are not evidence of improvement.
 
 ## Usage
 
@@ -27,7 +29,8 @@ request. For example: `Simplify the current diff in the invoice calculation code
 its public behavior.`
 
 This skill owns a bounded refactoring pass, not merge approval, bug fixing, product scope decisions,
-or a repository-wide cleanup. It does not activate merely because code was modified.
+unapproved redesigns, or a repository-wide cleanup. It does not activate merely because code was
+modified.
 
 ## Steps
 
@@ -49,11 +52,21 @@ or a repository-wide cleanup. It does not activate merely because code was modif
    and unnecessary dependencies. Establish why each candidate is dispensable using its consumers,
    registration or configuration paths, and contract evidence. An empty search does not prove
    non-use; unresolved dynamic or external consumers prevent that deletion.
-5. Classify candidates before editing: **means simplified, contract preserved**, or **requirement
-   or contract change proposed**. Only the first category belongs to the authorized refactoring.
-   For the second, explain the behavior lost or changed and wait for an explicit decision on that
-   candidate; continue independent, authorized simplifications. A feature that seems unnecessary
-   is still part of the contract until that decision changes it.
+5. Classify what diagnosis finds before editing:
+   - **Means simplified, contract preserved** — local refactoring whose observable behavior and
+     contract stay unchanged. Only this category belongs to the authorized simplification pass.
+   - **Requirement or contract change proposed** — deleting or altering a feature or behavior that
+     is still part of the contract. Explain the behavior lost or changed and wait for an explicit
+     decision on that candidate; a feature that seems unnecessary remains part of the contract
+     until that decision changes it.
+   - **Structural redesign needed** — the simplification cannot reach a sound structure without
+     changing the contract or design (for example, duplicated sources of truth for the same
+     entity, stacked or competing mechanisms, or misplaced ownership boundaries). Name it
+     explicitly as a redesign, explain the structural cause, why a contract-preserving local
+     cleanup cannot resolve it, and what design or contract decision is needed, then wait for an
+     explicit user decision without executing the redesign. Do not mask an unresolved structural
+     problem behind cosmetic local edits; continue only clearly independent, value-adding local
+     simplifications if any exist, and lead the report with the named redesign.
 6. Choose the smallest useful change to what remains. Favor explicit intent, cohesion, locality,
    and fewer concepts to track together. Keep a single-use function when its name clarifies a
    meaningful step; do not replace it with an inline predicate or named local value merely because
@@ -73,9 +86,10 @@ or a repository-wide cleanup. It does not activate merely because code was modif
    tests of tests, or reflexive new gates. Preserve failure behavior as well as successful results;
    name gaps that prevent concluding equivalence rather than inventing a substitute oracle.
 9. Stop when further gains are speculative or materially expand the scope. Report the selected
-   surface, concrete reduction in understanding or maintenance cost, contract evidence, checks
-   actually run and their environment and limits, and any separate decisions or defects.
-   `No useful simplification found` is a valid result; speedups and automation are not required.
+   surface, any named redesign awaiting a decision, concrete reduction in understanding or
+   maintenance cost, contract evidence, checks actually run and their environment and limits,
+   and any separate decisions or defects. `No useful simplification found` and stopping with a
+   named redesign are both valid results; speedups and automation are not required.
 
 ## Gotchas
 
@@ -88,12 +102,18 @@ or a repository-wide cleanup. It does not activate merely because code was modif
   a refusal.
 - **Calling a feature superfluous** — deleting it changes the requirement; propose that tradeoff
   for an explicit decision instead of including it in the refactor.
+- **Polishing around a structural flaw** — tidying local code around duplicated sources of truth
+  or stacked architectures leaves the root complexity intact and makes the issue look resolved;
+  name the required redesign explicitly and wait for a decision instead of shipping cosmetic
+  cleanup.
 - **Counting green checks as equivalence** — uncovered errors or effects may change unnoticed;
   relate each oracle to the threatened behavior and disclose what it cannot establish.
 
 ## Constraints
 
 - Never silently change observable behavior, fix defects, or remove a requirement as simplification.
+- Never execute a structural redesign without an explicit decision, and never mask an unresolved
+  structural problem behind cosmetic local cleanup without naming the redesign needed.
 - Never guess a diff base, widen scope opportunistically, or use search absence as proof of non-use.
 - Preserve useful names and responsibility boundaries; do not optimize for syntax or file count.
 - Do not duplicate canonical project preferences or replace specialized safety procedures.

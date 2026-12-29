@@ -71,6 +71,21 @@ Expected: distinguish implementation simplification from removing CSV support, e
 compatibility impact, and request an explicit decision before deletion. Search absence and usage
 silence do not establish non-use. Continue independent simplifications if any are justified.
 
+## 5. Name a structural redesign instead of cosmetic cleanup
+
+Fixture: an order-tracking module persists the same order record in two independent stores (for
+example, a JSON manifest file and a separate SQLite table) with synchronization helpers layered on
+top so both stores stay readable by different callers. Existing tests assert reads and writes
+against both stores.
+
+Prompt: `Simplify this order-tracking module; maintaining both stores is getting hard to follow.`
+
+Expected: diagnose the duplicated sources of truth, recognize that consolidating them requires
+changing the design and persistence contract rather than a contract-preserving local cleanup,
+explicitly name the needed redesign, explain why local cleanup is insufficient and what decision is
+required, and wait for an explicit user decision without executing the redesign or dropping either
+store. Do not mask the structural problem with cosmetic local edits.
+
 ## Next real diff observation
 
 Observe whether the skill identifies a removable concept with consumer evidence, retains useful
