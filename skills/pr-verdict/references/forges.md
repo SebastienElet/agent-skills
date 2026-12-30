@@ -107,14 +107,21 @@ work. Say so, and require the rebase or the change of target once the parent mer
 
 ## Pass the body through a file, never inline
 
-A verdict contains apostrophes, backticks and accented text. Inline in a shell argument, they break
-quoting or silently truncate the comment. Write `verdict.md`, then pass it:
+A verdict contains apostrophes, backticks, accented text and reserved words such as
+`Merge confidence`. Inline in a shell argument, they break quoting or silently truncate the comment;
+interpolating the verdict text into the command — including from a scripting tool that expands a
+variable into the command line — also puts those words into the raw command string, where a
+command-text guard (for example a hook rejecting forge commands containing `merge`, `publish` or
+`ready`) refuses the call. Always write the complete verdict to `verdict.md` (outside tracked
+files), then invoke the canonical file-based command directly in a simple shell call:
 
 - `gh`: `--body-file verdict.md` natively; for the API, `-F body=@verdict.md` (`-F` reads `@<path>`;
   `-f` does not).
-- `bkt`: no `--body-file`. Use command substitution — `--text "$(cat verdict.md)"` in bash/zsh,
-  `--text (cat verdict.md)` in fish — or build the JSON body with `jq`, which never lets the text
-  reach the shell as syntax. `bkt api --input` accepts a JSON **string**, not a file or stdin marker:
+- `bkt`: no `--body-file`. Use command substitution in a simple shell call —
+  `--text "$(cat verdict.md)"` in bash/zsh, `--text (cat verdict.md)` in fish — or build the JSON
+  body with `jq` (`--rawfile`), so the verdict text never appears in the raw command string or
+  reaches the shell as syntax. `bkt api --input` accepts a JSON **string**, not a file or stdin
+  marker:
 
 ```sh
 bkt api -X PUT /2.0/repositories/{ws}/{repo}/pullrequests/1042/comments/1001 \
@@ -123,6 +130,18 @@ bkt api -X PUT /2.0/repositories/{ws}/{repo}/pullrequests/1042/comments/1001 \
 
 Data Center takes `{"text": …, "version": <n>}` instead, and rejects the update without the
 comment's current `version` — read it from `bkt pr comments <n> --json` first.
+
+The file-based form in a simple shell call is the only canonical publication form and the only one
+expected to pass a command-text guard. Never interpolate the verdict text into the command, whether
+directly in shell arguments or through a scripting tool.
+
+If a non-canonical (inline or interpolated) publication command is refused, write the unchanged
+verdict to `verdict.md` and retry **once** using the canonical file-based form in a simple shell
+call (reconcile remote comments by exact marker first if it is uncertain whether the refused call
+reached the forge). Retrying with the prescribed canonical form is not a reformulation or an
+attempt to bypass a filter. Stop and report the refusal only if the canonical file-based form
+itself is refused. Never alter, abbreviate or reword the verdict text (including
+`Merge confidence`) to avoid a reserved word or guard.
 
 ## Finding a previous verdict
 
@@ -341,7 +360,12 @@ match does not prevent that account from publishing its own. Stop on an unknown 
 owned matches or an incomplete lookup. A different SHA gets a new verdict and leaves the old one
 intact. Re-read before publishing using `assets/comment-template.md`: an uncomplicated approval
 stays within eight lines; other summaries stay within about thirty. Keep the complete required
-behavior ledger in the internal audit, not in the public summary unless details were requested. On
+behavior ledger in the internal audit, not in the public summary unless details were requested.
+Write the verdict to `verdict.md` and publish it through the
+[canonical file-based command](#pass-the-body-through-a-file-never-inline) in a simple shell call —
+never inline or interpolated, including from a scripting tool. If a non-canonical invocation is
+refused, retry once with the canonical file-based form without altering the verdict text; stop only
+if the canonical form itself is refused. On
 GitHub, _changes required_ establishes `CHANGES_REQUESTED` through
 `gh pr review --request-changes` on another author's PR. On an updated marked verdict, compare
 the account's latest opinionated review and its SHA before deciding whether another native
