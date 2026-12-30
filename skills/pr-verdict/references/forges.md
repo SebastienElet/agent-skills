@@ -112,8 +112,13 @@ A verdict contains apostrophes, backticks, accented text and reserved words such
 interpolating the verdict text into the command — including from a scripting tool that expands a
 variable into the command line — also puts those words into the raw command string, where a
 command-text guard (for example a hook rejecting forge commands containing `merge`, `publish` or
-`ready`) refuses the call. Always write the complete verdict to `verdict.md` (outside tracked
-files), then invoke the canonical file-based command directly in a simple shell call:
+`ready`) refuses the call.
+
+Always write the complete verdict to `verdict.md` (outside tracked files) and pass it by file on the
+first attempt — never inline or interpolated into the command, including from a scripting tool. When
+the repository provides its own publication command that accepts a file path, use it on the first
+attempt: it takes precedence over the fallback commands below. Otherwise, invoke the fallback
+file-based command directly in a simple shell call:
 
 - `gh`: `--body-file verdict.md` natively; for the API, `-F body=@verdict.md` (`-F` reads `@<path>`;
   `-f` does not).
@@ -131,17 +136,9 @@ bkt api -X PUT /2.0/repositories/{ws}/{repo}/pullrequests/1042/comments/1001 \
 Data Center takes `{"text": …, "version": <n>}` instead, and rejects the update without the
 comment's current `version` — read it from `bkt pr comments <n> --json` first.
 
-The file-based form in a simple shell call is the only canonical publication form and the only one
-expected to pass a command-text guard. Never interpolate the verdict text into the command, whether
-directly in shell arguments or through a scripting tool.
-
-If a non-canonical (inline or interpolated) publication command is refused, write the unchanged
-verdict to `verdict.md` and retry **once** using the canonical file-based form in a simple shell
-call (reconcile remote comments by exact marker first if it is uncertain whether the refused call
-reached the forge). Retrying with the prescribed canonical form is not a reformulation or an
-attempt to bypass a filter. Stop and report the refusal only if the canonical file-based form
-itself is refused. Never alter, abbreviate or reword the verdict text (including
-`Merge confidence`) to avoid a reserved word or guard.
+If a publication command is refused, stop publication and report the refused command and the
+refusal reason — never retry under another form. Never alter, abbreviate or reword the verdict text
+(including `Merge confidence`) to avoid a reserved word or guard.
 
 ## Finding a previous verdict
 
@@ -353,19 +350,15 @@ case, separate the recorded review state from demonstrated merge enforcement.
 ## Publication policy
 
 Apply the
-[identity, exact-marker and ambiguity procedure](#finding-a-previous-verdict) before any update or
+[identity, exact-marker and ambiguity procedure](#finding-a-previous-verdict) and the
+[file-based publication procedure](#pass-the-body-through-a-file-never-inline) before any update or
 new publication. GitHub issue comments and review summaries are separate lookup and update
 surfaces. Update only the single matching verdict owned by the publishing account; a foreign
 match does not prevent that account from publishing its own. Stop on an unknown author, multiple
 owned matches or an incomplete lookup. A different SHA gets a new verdict and leaves the old one
 intact. Re-read before publishing using `assets/comment-template.md`: an uncomplicated approval
 stays within eight lines; other summaries stay within about thirty. Keep the complete required
-behavior ledger in the internal audit, not in the public summary unless details were requested.
-Write the verdict to `verdict.md` and publish it through the
-[canonical file-based command](#pass-the-body-through-a-file-never-inline) in a simple shell call —
-never inline or interpolated, including from a scripting tool. If a non-canonical invocation is
-refused, retry once with the canonical file-based form without altering the verdict text; stop only
-if the canonical form itself is refused. On
+behavior ledger in the internal audit, not in the public summary unless details were requested. On
 GitHub, _changes required_ establishes `CHANGES_REQUESTED` through
 `gh pr review --request-changes` on another author's PR. On an updated marked verdict, compare
 the account's latest opinionated review and its SHA before deciding whether another native

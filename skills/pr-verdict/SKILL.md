@@ -230,14 +230,10 @@ says to post directly.
    head-specific verdict comment is that record. Write one general comment from
    `assets/comment-template.md` into `verdict.md`, prefixed with the idempotency marker
    `<!-- pr-verdict:<pr>:<head-sha-12> -->` — not a rain of inline comments.
-   Before any update or new publication in phase 6, read the
-   [publication policy](references/forges.md#publication-policy) for identity, marker, native-state
-   and reassessment procedures, and publish with the
-   [canonical file-based command](references/forges.md#pass-the-body-through-a-file-never-inline)
-   in a simple shell call — never inline or interpolated into the command, including from a
-   scripting tool. If a non-canonical invocation is refused, retry once with that canonical
-   file-based form (this is not a reformulation to bypass a filter) and stop only if the canonical
-   form itself is refused. Never alter the verdict text to avoid a reserved word.
+   Before any update or new publication in phase 6, read
+   [file-based publication](references/forges.md#pass-the-body-through-a-file-never-inline) and the
+   [publication policy](references/forges.md#publication-policy) for wrapper precedence, refusal
+   handling, identity, marker, native-state and reassessment procedures.
 
 ## Verdict policy
 
@@ -329,13 +325,9 @@ condition in the local handoff. The public summary limit applies only to present
   that targets its parent branch hides what the parent still owes; a PR that targets the integration
   branch while sitting on an unmerged parent includes the parent's work. Recompute the base from the parent's head
   and put retargeting in the lift criterion.
-- **The comment body passed inline or interpolated** — apostrophes and backticks break shell
-  quoting and silently truncate the comment, and interpolating the body into the command (including
-  from a scripting tool) puts verdict words such as `Merge confidence` into the raw command text
-  where command-text guards refuse it. Always write `verdict.md` and run the canonical file-based
-  command in a simple shell call; if a non-canonical form is refused, retry once with the canonical
-  form without altering the verdict text, and stop only if the canonical form itself is refused
-  (see `references/forges.md`).
+- **The comment body passed inline or interpolated** — apostrophes, backticks and verdict words
+  such as `Merge confidence` break quoting, truncate the comment or trigger command-text guards.
+  Follow the [file-based publication rule](references/forges.md#pass-the-body-through-a-file-never-inline).
 - **Renaming the visible command marker** — existing comments become invisible to the duplicate
   guard. Keep `pr-verdict` as the stable external protocol key.
 - **A stale marker updated instead of superseded** — the SHA in the marker going stale on the next
@@ -401,12 +393,6 @@ condition in the local handoff. The public summary limit applies only to present
 - Never create a ticket solely to request, schedule or record a re-review.
 - Never create a ticket or publish a verdict when `pr-fix` composes phases 1 through 5.
 - Never publish without confirmation, unless the request explicitly says to post directly.
-- Never pass or interpolate the verdict body into a forge command, including from a scripting tool;
-  always write it to a file and publish with the canonical simple shell call in
-  `references/forges.md`. If a non-canonical form is refused, retry once with that canonical form
-  and stop only if the canonical form itself is refused.
-- Never alter or reword the verdict text (including `Merge confidence`) to avoid a reserved word or
-  command-text guard.
 - Never claim GitHub mechanically blocks merging solely because a request-changes review was recorded.
 
 ## References
