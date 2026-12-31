@@ -23,14 +23,23 @@ when available. Treat non-zero exits, transport failures, GraphQL `errors`, miss
 unknown shapes, null required fields, empty bodies, and mismatched targets as failures rather than
 coercing them into success.
 
+Before creating a tracking-only or backlog issue without starting development, inspect accessible
+repository, project, or automation pickup rules and existing labels or states so any required
+exclusion is applied atomically in the create call rather than after creation. Omit assignees
+unless explicitly authorized, never invent a new label convention or alter automation policies, and
+abstain with a minimal finding when creation-time isolation cannot be verified.
+
 ## GitHub
 
 Probe `gh version`, `gh auth status`, and command help. With a repository target:
 
 - search with `gh search issues <terms> --repo OWNER/REPO --state open --json ...` and repeat for
   closed issues, or use an equivalent connector search that covers both states;
+- inspect existing labels (`gh label list --repo OWNER/REPO --json name`) and accessible repository
+  automation configuration when isolation from automatic pickup is required;
 - create with `gh issue create --repo OWNER/REPO --title <title> --body-file <file>` and only the
-  validated optional metadata;
+  validated optional metadata, passing any required existing exclusion label in the create call and
+  omitting `--assignee` unless explicitly authorized;
 - retrieve with `gh issue view <number-or-url> --repo OWNER/REPO --json ...`.
 
 Request and compare the fields relevant to the candidate, including `title`, `body`, `state`,
@@ -50,7 +59,8 @@ Probe `glab version`, `glab auth status`, and command help. With a project targe
 - search with `glab issue list -R GROUP/PROJECT --all --search <terms> --in title,description
 --output json`, or an equivalent connector search;
 - create with `glab issue create -R GROUP/PROJECT --title <title> --description-file <file> --yes`
-  and only verified optional flags;
+  and only verified optional flags, passing any required existing exclusion label atomically and
+  omitting assignee flags unless explicitly authorized;
 - retrieve with `glab issue view <iid-or-url> --repo GROUP/PROJECT --output json`.
 
 The documented JSON surface may not promise a stable field list. Compare fields actually returned;
@@ -69,8 +79,9 @@ Official documentation:
 Prefer Linear's official connector when it is available and authenticated. Verify that its current
 tools cover issue search, creation, and retrieval; the read-only endpoint cannot publish. When using
 the GraphQL API, query the exact fields needed for duplicate search and verification, call
-`issueCreate` for publication, and inspect both the mutation's success value and top-level GraphQL
-`errors`, including on HTTP 200 responses.
+`issueCreate` for publication (including any required existing exclusion label or backlog state and
+omitting assignee unless explicitly authorized), and inspect both the mutation's success value and
+top-level GraphQL `errors`, including on HTTP 200 responses.
 
 Retrieve the created issue with a separate query and compare its identifier, title, description,
 URL, state, labels, relations, team, and project to the extent the current schema exposes them. A

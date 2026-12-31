@@ -32,8 +32,11 @@ user's language and the target project's canonical vocabulary and issue conventi
 
 1. **Select the mode and target.** Classify the request as draft, review, or publish. Identify the
    forge and repository, project, team, or workspace from explicit context or verified local
-   configuration. Do not guess a target that could receive the external write. For review, record
-   whether the input is a local draft or an existing remote issue.
+   configuration. Do not guess a target that could receive the external write. When the mandate is
+   tracking or backlog creation without starting development (including an authorized incidental
+   defect follow-up), also inspect accessible repository, tracker, or automation pickup rules
+   before asking questions or publishing so you know whether creation or assignment can trigger
+   execution. For review, record whether the input is a local draft or an existing remote issue.
 
 2. **Verify the available forge path.** Read
    [references/forge-capabilities.md](references/forge-capabilities.md). Probe the current
@@ -53,9 +56,14 @@ user's language and the target project's canonical vocabulary and issue conventi
 4. **Search duplicates and adjacent work.** Search open and closed issues in the resolved target
    before every new publication. Use the outcome, primary deliverables, canonical domain terms,
    and neighboring vocabulary rather than only the proposed title. Inspect likely matches and
-   record duplicates, overlaps, dependencies, and conflicting work. A probable duplicate blocks
-   creation until the user chooses the existing issue or explicitly distinguishes the new outcome;
-   continue any independent drafting while that decision is open. This search is a best-effort
+   record duplicates, overlaps, dependencies, and conflicting work. For a simple tracking or
+   backlog need, a verified covering open issue—or a closed issue with no new evidence—satisfies
+   the need: return its link without creating a duplicate, requesting formal arbitration, or
+   posting an unauthorized comment. A verified post-deployment recurrence of a closed issue
+   warrants a new tracking issue referencing the prior issue rather than reusing or commenting on
+   it. When two candidate works remain genuinely ambiguous or overlap without being clear
+   duplicates, block creation until the user chooses the existing issue or explicitly distinguishes
+   the new outcome, while continuing any independent drafting or work. This search is a best-effort
    snapshot, not a uniqueness guarantee: it cannot serialize concurrent creators. Use a verified
    provider idempotency or uniqueness mechanism when one exists; otherwise report that concurrent
    duplicate creation remains possible.
@@ -99,26 +107,43 @@ user's language and the target project's canonical vocabulary and issue conventi
    or deliberate preservation explicit. On
    contradiction, stop publication and ask for the smallest decision that resolves it.
 
-7. **Apply publication authority.** A coherent explicit request to create, open, file, or publish
-   the issue authorizes one external creation without a redundant confirmation. A draft-only or
-   review-only request authorizes no write. If material scope remains uncertain, return the draft
-   and blocking decision even when creation was requested. Reviewing an existing issue does not
-   authorize editing it.
+7. **Apply publication authority and execution isolation.** A coherent explicit request to create,
+   open, file, or publish—or an active mandate to track a reproducible, non-sensitive defect within
+   an authorized scope—authorizes one external creation without a redundant confirmation. A
+   draft-only request, review opinion alone, fictional example, or unqualified hypothesis
+   authorizes no write; inspecting an existing issue never authorizes editing or commenting on it.
+   Publication authority is distinct from assignment or development-launch authority:
+   - When the mandate excludes starting development (backlog preparation or incidental tracking),
+     do not apply or copy triggering assignees, labels, or states from session defaults. Under
+     assignment-triggered pickup, leave triggering assignees unset. Under author-triggered pickup,
+     apply an existing authorized creation-time exclusion (such as an existing non-execution label
+     or backlog state) in the create call itself—never remove a trigger post-creation, alter
+     automation policies, or invent a new label convention. If the destination, automation pickup
+     behavior, or creation-time isolation remains uncertain or unavailable, make no external write,
+     disclose no private details, return a minimal actionable finding, and continue independent
+     work.
+   - When assignment or launch-enabling metadata is explicitly requested within the mandate, apply
+     it as requested; never impose a blanket veto on authorized assignments.
+   - If material scope remains uncertain, return the draft and blocking decision even when creation
+     was requested.
 
-8. **Publish once.** Submit the validated title and complete body through the verified provider
-   path, using a body file or structured connector fields when supported. Preserve intended labels,
-   state, relationships, and target metadata. If the result is ambiguous because the response is
-   lost or times out, search the target for the exact candidate and recent creations to recover a
-   successful write. A search miss is not proof that the write failed. When no match is visible,
-   report the result as indeterminate and stop; retry only through a verified provider idempotency
-   or uniqueness mechanism that makes repeating the operation safe.
+8. **Publish once.** Submit the validated title, complete body, and any required creation-time
+   exclusion atomically in the single create call through the verified provider path, using a body
+   file or structured connector fields when supported. Preserve only validated, authorized labels,
+   assignees, state, relationships, and target metadata. If the result is ambiguous because the
+   response is lost or times out, search the target for the exact candidate and recent creations to
+   recover a successful write without creating a duplicate or posting an unauthorized comment. A
+   search miss is not proof that the write failed. When no match is visible, report the result as
+   indeterminate and stop; retry only through a verified provider idempotency or uniqueness
+   mechanism that makes repeating the operation safe.
 
 9. **Retrieve and verify.** Use a fresh read by returned identifier or URL, not the create response.
    Compare the stored title and body with the validated candidate and detect an empty, placeholder,
-   or materially truncated body. Verify state, labels, relationships, target, and URL when the
-   provider exposes them. Treat a missing issue or material mismatch as publication failure. Name
-   every requested field the provider cannot return as `not verified`; never turn absence into a
-   successful comparison.
+   or materially truncated body. Verify state, assignees, labels, creation-time exclusions,
+   relationships, target, and URL when the provider exposes them, and confirm that no unintended
+   execution trigger was set on a tracking-only issue. Treat a missing issue or material mismatch
+   as publication failure. Name every requested field the provider cannot return as `not verified`;
+   never turn absence into a successful comparison.
 
 10. **Report and stop.** Return the issue identifier and URL, duplicate-search result, fields
     verified, fields not verified, and any mismatch or provider limitation. In draft or review mode,
@@ -134,6 +159,11 @@ user's language and the target project's canonical vocabulary and issue conventi
   idempotent.
 - **Treating duplicate search as uniqueness** — concurrent creators can both observe no match and
   publish; use a verified provider-side guard when available and report the residual race otherwise.
+- **Letting backlog creation trigger automatic development** — copying session assignees or
+  publishing under author-triggered pickup without a creation-time exclusion starts unintended
+  work, and editing after creation leaves an execution window; check accessible pickup rules first,
+  omit unauthorized assignees, apply an existing authorized exclusion atomically at creation, or
+  abstain with a minimal finding when isolation cannot be verified.
 - **Making session limits into issue scope** — the future implementer receives a false non-goal;
   keep draft-session boundaries in the response and out of the issue body.
 - **Letting a specialist publish** — lifecycle ownership becomes duplicated and confirmation rules
@@ -156,7 +186,13 @@ user's language and the target project's canonical vocabulary and issue conventi
 - Never publish a materially contradictory, empty, placeholder, or unproven issue body unless an
   explicit title-only request makes the empty body intentional.
 - Never require a second confirmation after a coherent explicit create or publish request.
-- Never infer publication authority from drafting, refinement, or review alone.
+- Never infer publication authority from drafting, refinement, a review opinion alone, a fictional
+  example, or an unqualified hypothesis, and never post unauthorized comments when reusing a
+  verified duplicate or recovering an ambiguous creation.
+- Never allow a tracking-only or backlog-only creation to carry an unauthorized triggering assignee
+  or launch under unverified author-triggered pickup: apply an existing authorized creation-time
+  exclusion atomically, or abstain without writing, altering automation policies, or inventing a
+  new label convention.
 - Never retry an ambiguous creation without a verified provider-side mechanism that prevents a
   second issue.
 - Never claim verification for a field that was not returned by a fresh provider read.
