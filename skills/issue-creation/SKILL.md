@@ -61,9 +61,9 @@ user's language and the target project's canonical vocabulary and issue conventi
    the need: return its link without creating a duplicate, requesting formal arbitration, or
    posting an unauthorized comment. A verified post-deployment recurrence of a closed issue
    warrants a new tracking issue referencing the prior issue rather than reusing or commenting on
-   it. When two candidate works remain genuinely ambiguous or overlap without being clear
-   duplicates, block creation until the user chooses the existing issue or explicitly distinguishes
-   the new outcome, while continuing any independent drafting or work. This search is a best-effort
+   it. Outside those cases, any probable duplicate or genuinely ambiguous overlap blocks creation
+   until the user chooses the existing issue or explicitly distinguishes the new outcome, while
+   continuing any independent drafting or work. This search is a best-effort
    snapshot, not a uniqueness guarantee: it cannot serialize concurrent creators. Use a verified
    provider idempotency or uniqueness mechanism when one exists; otherwise report that concurrent
    duplicate creation remains possible.
