@@ -1,5 +1,39 @@
-import { expect, test } from "bun:test";
-import { review } from "./review.ts";
+import { afterEach, expect, test } from "bun:test";
+import {
+  chmodSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  applyDecisionMutation,
+  mutateFile,
+  review,
+  reviewDetailed,
+  RevisionConflictError,
+  revisionOf,
+} from "./review.ts";
+
+const tempDirs: string[] = [];
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    rmSync(tempDirs.pop()!, { force: true, recursive: true });
+  }
+});
+
+function makeTempLedger(content: string): string {
+  const dir = mkdtempSync(join(tmpdir(), "product-discovery-test-"));
+  tempDirs.push(dir);
+  const file = join(dir, "inbox.md");
+  writeFileSync(file, content, { mode: 0o600 });
+  chmodSync(file, 0o600);
+  return file;
+}
 
 function ledger(rows: string[]) {
   return [
@@ -145,4 +179,227 @@ test("rejects malformed or ambiguous state before computing readiness", () => {
   ]) {
     expect(() => review(input)).toThrow();
   }
+});
+
+test("reviewDetailed returns subject, project, structured options and revision", () => {
+  const input = [
+    "# Product inbox",
+    "",
+    "| ID | Project | State | Depends on | Subject |",
+    "| --- | --- | --- | --- | --- |",
+    "| Q001 | Atlas | gap | D001 | Archive search |",
+    "| Q002 | Atlas | gap | D002 | Retention window |",
+    "| D001 | Atlas | proposed | - | Include archives by default? |",
+    "| D002 | Atlas | proposed | - | Default retention days? |",
+    "",
+    "## Notes",
+    "### Q001",
+    "2026-01-15. Confirmed gap.",
+    "### Q002",
+    "2026-01-15. Confirmed gap.",
+    "### D001",
+    "2026-01-15. Search scope.",
+    "- A. (recommended) Opt in to preserve active results.",
+    "- B. Include all by default.",
+    "### D002",
+    "No date on this note.",
+    "- A. (recommended) 30 days.",
+    "- B. 90 days.",
+  ].join("\n");
+
+  const detailed = reviewDetailed(input, "Atlas");
+  expect(detailed.revision).toBe(revisionOf(input));
+  expect(detailed.decisions).toHaveLength(2);
+  expect(detailed.decisions[0]).toEqual({
+    id: "D001",
+    project: "Atlas",
+    subject: "Include archives by default?",
+    state: "proposed",
+    affects: ["Q001"],
+    unlocks: ["Q001"],
+    note: [
+      "2026-01-15. Search scope.",
+      "- A. (recommended) Opt in to preserve active results.",
+      "- B. Include all by default.",
+    ].join("\n"),
+    options: [
+      {
+        key: "A",
+        label: "Opt in to preserve active results.",
+        recommended: true,
+        source_date: "2026-01-15",
+      },
+      {
+        key: "B",
+        label: "Include all by default.",
+        recommended: false,
+        source_date: null,
+      },
+    ],
+  });
+  // Undated recommendation is stripped so UI never displays an unsourced recommendation.
+  expect(detailed.decisions[1].options[0]).toEqual({
+    key: "A",
+    label: "30 days.",
+    recommended: false,
+    source_date: null,
+  });
+});
+
+test("decide and defer mutate atomically under lock, preserve permissions and reject stale revisions", () => {
+  const input = [
+    "# Product inbox",
+    "",
+    "| ID | Project | State | Depends on | Subject |",
+    "| --- | --- | --- | --- | --- |",
+    "| Q001 | Atlas | gap | D001 | Archive search |",
+    "| Q002 | Atlas | gap | D002 | Retention window |",
+    "| D001 | Atlas | proposed | - | Include archives by default? |",
+    "| D002 | Atlas | proposed | - | Default retention days? |",
+    "",
+    "## Notes",
+    "### Q001",
+    "2026-01-15. Gap.",
+    "### Q002",
+    "2026-01-15. Gap.",
+    "### D001",
+    "2026-01-15. Options A/B.",
+    "### D002",
+    "2026-01-15. Options A/B.",
+  ].join("\n");
+
+  const file = makeTempLedger(input);
+  const rev0 = revisionOf(input);
+
+  const res1 = mutateFile(file, {
+    id: "D001",
+    action: "decide",
+    expectedRevision: rev0,
+    note: "Option A chosen by Sébastien.",
+    date: "2026-12-31",
+  });
+  expect(res1.state).toBe("decided");
+  expect(res1.revision).not.toBe(rev0);
+  expect(statSync(file).mode & 0o777).toBe(0o600);
+
+  // Stale revision is rejected cleanly without mutating the file.
+  const beforeConflict = readFileSync(file, "utf8");
+  expect(() =>
+    mutateFile(file, {
+      id: "D002",
+      action: "defer",
+      expectedRevision: rev0,
+      note: "Wait for Q2.",
+      date: "2026-12-31",
+    }),
+  ).toThrow(RevisionConflictError);
+  expect(readFileSync(file, "utf8")).toBe(beforeConflict);
+
+  // Deferring with the current revision succeeds and keeps ledger valid.
+  const res2 = mutateFile(file, {
+    id: "D002",
+    action: "defer",
+    expectedRevision: res1.revision,
+    note: "Wait for Q2.",
+    date: "2026-12-31",
+  });
+  expect(res2.state).toBe("deferred");
+  const after = readFileSync(file, "utf8");
+  expect(after).toContain(
+    "2026-12-31. [decided] Option A chosen by Sébastien.",
+  );
+  expect(after).toContain("2026-12-31. [deferred] Wait for Q2.");
+  const summary = reviewDetailed(after, "Atlas");
+  expect(summary.toDraft).toEqual(["Q001"]);
+  expect(summary.decisions).toEqual([]);
+});
+
+test("reviewDetailed extracts inline prose options (A (recommandée) : ... B : ...)", () => {
+  const input = [
+    "| ID | Projet | État | Dépend de | Sujet |",
+    "| --- | --- | --- | --- | --- |",
+    "| Q001 | Atlas | écart | D001 | Flux export |",
+    "| D001 | Atlas | proposée | - | Format par défaut ? |",
+    "",
+    "## Notes",
+    "### Q001",
+    "2026-12-29. Écart vérifié.",
+    "### D001",
+    "2026-12-29. Scope export. A (recommandée) : conserver CSV strict. B : autoriser JSON libre.",
+  ].join("\n");
+  const detailed = reviewDetailed(input, "Atlas");
+  expect(detailed.decisions[0].options).toEqual([
+    {
+      key: "A",
+      label: "conserver CSV strict.",
+      recommended: true,
+      source_date: "2026-12-29",
+    },
+    {
+      key: "B",
+      label: "autoriser JSON libre.",
+      recommended: false,
+      source_date: null,
+    },
+  ]);
+});
+
+test("CLI --detailed, decide and conflict exit code 5", () => {
+  const input = [
+    "| ID | Projet | État | Dépend de | Sujet |",
+    "| --- | --- | --- | --- | --- |",
+    "| Q001 | Atlas | écart | D001 | Recherche archives |",
+    "| D001 | Atlas | proposée | - | Inclure par défaut ? |",
+    "",
+    "## Notes",
+    "### Q001",
+    "2026-01-15. Constat.",
+    "### D001",
+    "2026-01-15. Options.",
+  ].join("\n");
+  const file = makeTempLedger(input);
+  const script = join(import.meta.dir, "review.ts");
+
+  const detailed = Bun.spawnSync(["bun", script, "--detailed", file, "Atlas"]);
+  expect(detailed.exitCode).toBe(0);
+  const parsed = JSON.parse(detailed.stdout.toString());
+  expect(parsed.decisions[0].subject).toBe("Inclure par défaut ?");
+
+  const conflict = Bun.spawnSync([
+    "bun",
+    script,
+    "decide",
+    file,
+    "D001",
+    "--if-revision",
+    "deadbeef",
+    "--note",
+    "A",
+  ]);
+  expect(conflict.exitCode).toBe(5);
+
+  const ok = Bun.spawnSync([
+    "bun",
+    script,
+    "decide",
+    file,
+    "D001",
+    "--if-revision",
+    parsed.revision,
+    "--note",
+    "Option A actée",
+    "--date",
+    "2026-12-31",
+  ]);
+  expect(ok.exitCode).toBe(0);
+  expect(readFileSync(file, "utf8")).toContain("| D001 | Atlas | actée |");
+
+  expect(() =>
+    applyDecisionMutation(input, {
+      id: "Q001",
+      action: "decide",
+      expectedRevision: parsed.revision,
+      note: "invalid kind",
+    }),
+  ).toThrow();
 });
