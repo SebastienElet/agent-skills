@@ -37,5 +37,6 @@ effects and retained evidence or budget. A specialist's report is an input to in
 
 The ownership and invalid-return cases exercise the adapted poteto-mode interaction. Plan boundaries
 and recovery reflect the architect and plan comparisons. Full-result and dependency-ready partial
-progress cases exercise the implement and implement-spec adaptations. The reference table in the
-skill records the excluded effects and cost; these expected results do not demonstrate host behavior.
+progress cases exercise the implement and implement-spec adaptations. The provenance reference
+(`references/provenance.md`) records the excluded effects and cost; these expected results do not
+demonstrate host behavior.
