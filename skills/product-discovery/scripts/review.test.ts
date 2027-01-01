@@ -339,6 +339,12 @@ test.each([
     "include all.",
   ],
   [
+    "inline options with a wrapped label",
+    "2026-01-15. A (recommended): opt in. B: include all,\nbut only for active users.",
+    "opt in.",
+    "include all, but only for active users.",
+  ],
+  [
     "unpunctuated options on separate lines",
     "2026-01-15. Search and home.\nA (recommended) opt in\nB include all",
     "opt in",

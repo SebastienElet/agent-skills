@@ -229,21 +229,15 @@ function parseInlineOptions(
 
 function parseOptions(note: string): ParsedOption[] {
   const dated = DATE_PREFIX.exec(note)?.[1] ?? null;
-  const options: ParsedOption[] = [];
-  for (const raw of note.split("\n")) {
-    const trimmed = raw.replace(/^[-*]\s+/, "").trim();
-    const inline = parseInlineOptions(trimmed, dated);
-    if (inline.length) {
-      options.push(...inline);
-      continue;
-    }
-    const match = OPTION_LINE.exec(trimmed);
+  const text = note.replace(/^[-*]\s+/gm, "");
+  const inline = parseInlineOptions(text, dated);
+  const lineOptions: ParsedOption[] = [];
+  for (const line of text.split("\n")) {
+    const match = OPTION_LINE.exec(line);
     if (!match) continue;
-    options.push(buildOption(match[1], match[2].trim(), dated));
+    lineOptions.push(buildOption(match[1], match[2].trim(), dated));
   }
-  if (options.length > 1) return options;
-  const inline = parseInlineOptions(note, dated);
-  return inline.length ? inline : options;
+  return inline.length > lineOptions.length ? inline : lineOptions;
 }
 
 export function review(text: string, project?: string) {
