@@ -172,6 +172,7 @@ test("rejects malformed or ambiguous state before computing readiness", () => {
   for (const input of [
     "",
     valid.replace("Evidence", ""),
+    valid.replace("Evidence", "#### Acceptance criteria"),
     valid + "\n### Q999\nX",
     valid + "\n### Q001\nX",
     valid.replace("Project", "Unknown"),
@@ -179,6 +180,16 @@ test("rejects malformed or ambiguous state before computing readiness", () => {
   ]) {
     expect(() => review(input)).toThrow();
   }
+});
+
+test("reviewDetailed keeps nested headings and their text in the current note", () => {
+  const note =
+    "2026-01-15. Search.\n#### Acceptance criteria\nFind archived records.";
+  const input = ledger(["D001|A|proposed|-", "Q001|A|gap|D001"]).replace(
+    "Evidence",
+    note,
+  );
+  expect(reviewDetailed(input).decisions[0].note).toBe(note);
 });
 
 test("reviewDetailed returns subject, project, structured options and revision", () => {
@@ -312,6 +323,56 @@ test("decide and defer mutate atomically under lock, preserve permissions and re
   const summary = reviewDetailed(after, "Atlas");
   expect(summary.toDraft).toEqual(["Q001"]);
   expect(summary.decisions).toEqual([]);
+});
+
+test.each([
+  [
+    "the documented prose options",
+    "2026-01-15. Search and home. A (recommended) opt in to preserve active results.\nB include all for users who do not know the record status. Revisit if lookup failures rise.",
+    "opt in to preserve active results.",
+    "include all for users who do not know the record status. Revisit if lookup failures rise.",
+  ],
+  [
+    "inline options at the start of a line",
+    "2026-01-15. Search and home.\nA (recommended) : opt in. B : include all.",
+    "opt in.",
+    "include all.",
+  ],
+  [
+    "inline options with a wrapped label",
+    "2026-01-15. A (recommended): opt in. B: include all,\nbut only for active users.",
+    "opt in.",
+    "include all, but only for active users.",
+  ],
+  [
+    "unpunctuated options on separate lines",
+    "2026-01-15. Search and home.\nA (recommended) opt in\nB include all",
+    "opt in",
+    "include all",
+  ],
+  [
+    "options after an introductory article",
+    "2026-01-15. A user asked about search. A (recommended) opt in. B include all.",
+    "opt in.",
+    "include all.",
+  ],
+])("reviewDetailed extracts %s", (_, note, first, second) => {
+  const input = ledger(["D001|A|proposed|-", "Q001|A|gap|D001"]).replace(
+    "Evidence",
+    note,
+  );
+  expect(reviewDetailed(input).decisions[0].options).toEqual([
+    { key: "A", label: first, recommended: true, source_date: "2026-01-15" },
+    { key: "B", label: second, recommended: false, source_date: null },
+  ]);
+});
+
+test("reviewDetailed ignores letters inside ordinary prose", () => {
+  const input = ledger(["D001|A|proposed|-", "Q001|A|gap|D001"]).replace(
+    "Evidence",
+    "2026-01-15. A backup for group B is available.",
+  );
+  expect(reviewDetailed(input).decisions[0].options).toEqual([]);
 });
 
 test("reviewDetailed extracts inline prose options (A (recommandée) : ... B : ...)", () => {
