@@ -72,7 +72,7 @@ const frenchStates = new Map([
 
 const OPTION_LINE = /^([A-Z])(?:[.):]|\s+(?=\())\s*(.+)$/;
 const INLINE_OPTION =
-  /(?:^|\s)([A-Z])(?:\s*\((?:[Rr]ecommended|[Rr]ecommand[ée]e?)\))?\s*[.):]\s+/g;
+  /(^|\s+)([A-Z])(?:\s*\((?:[Rr]ecommended|[Rr]ecommand[ée]e?)\))?(?:\s*[.):])?\s+/g;
 const RECOMMENDED_TAG = /\((?:recommended|recommand[ée]e?)\)/i;
 const DATE_PREFIX = /\b(\d{4}-\d{2}-\d{2})\b/;
 const LOCK_STALE_MS = 30_000;
@@ -96,6 +96,10 @@ function parse(text: string) {
     const line = raw.trim();
     if (!line) continue;
     if (line.startsWith("#")) {
+      if (note && line.startsWith("####")) {
+        noteLines.get(note)!.push(line);
+        continue;
+      }
       note = line.match(/^### ([QFDI]\d{3,})$/)?.[1];
       if (note) {
         check(
@@ -188,7 +192,7 @@ function buildOption(
   const label = rawBody
     .replace(RECOMMENDED_TAG, "")
     .replace(/^[:.)\-\s]+/, "")
-    .replace(/\s{2,}/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   return {
     key,
@@ -202,37 +206,25 @@ function parseInlineOptions(
   note: string,
   dated: string | null,
 ): ParsedOption[] {
-  const flat = note.replace(/\s+/g, " ");
-  const markers: {
-    key: string;
-    start: number;
-    bodyStart: number;
-    full: string;
-  }[] = [];
-  for (const match of flat.matchAll(INLINE_OPTION)) {
-    const key = match[1];
-    const expected = String.fromCharCode(65 + markers.length);
-    if (key !== expected) {
-      if (key === "A" && markers.length === 0) {
-        // first option
-      } else {
-        continue;
-      }
-    }
-    const start = match.index ?? 0;
-    markers.push({
-      key,
-      start,
-      bodyStart: start + match[0].length,
-      full: match[0],
-    });
+  const markers: { key: string; start: number; bare: boolean }[] = [];
+  for (const match of note.matchAll(INLINE_OPTION)) {
+    const [marker, prefix, key] = match;
+    const bare = marker.trim() === key;
+    if (
+      bare &&
+      prefix &&
+      !prefix.includes("\n") &&
+      !/[.!?:]/.test(note[match.index - 1])
+    )
+      continue;
+    if (key === "A" && markers.length === 1 && markers[0].bare) markers.pop();
+    if (key !== String.fromCharCode(65 + markers.length)) continue;
+    markers.push({ key, start: match.index + prefix.length, bare });
   }
   if (markers.length < 2) return [];
-  return markers.map((marker, idx) => {
-    const end = idx + 1 < markers.length ? markers[idx + 1].start : flat.length;
-    const rawBody = `${marker.full.includes("(") ? marker.full.slice(marker.full.indexOf("(")) : ""}${flat.slice(marker.bodyStart, end)}`;
-    return buildOption(marker.key, rawBody, dated);
-  });
+  return markers.map(({ key, start }, index) =>
+    buildOption(key, note.slice(start + 1, markers[index + 1]?.start), dated),
+  );
 }
 
 function parseOptions(note: string): ParsedOption[] {
@@ -240,12 +232,18 @@ function parseOptions(note: string): ParsedOption[] {
   const options: ParsedOption[] = [];
   for (const raw of note.split("\n")) {
     const trimmed = raw.replace(/^[-*]\s+/, "").trim();
+    const inline = parseInlineOptions(trimmed, dated);
+    if (inline.length) {
+      options.push(...inline);
+      continue;
+    }
     const match = OPTION_LINE.exec(trimmed);
     if (!match) continue;
     options.push(buildOption(match[1], match[2].trim(), dated));
   }
-  if (options.length > 0) return options;
-  return parseInlineOptions(note, dated);
+  if (options.length > 1) return options;
+  const inline = parseInlineOptions(note, dated);
+  return inline.length ? inline : options;
 }
 
 export function review(text: string, project?: string) {
