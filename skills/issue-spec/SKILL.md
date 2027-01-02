@@ -110,8 +110,10 @@ requested; it uses only draft/review responsibilities. Existing-issue editing is
    Dependencies: verified prerequisites and useful canonical sources
    ```
 
-   Include useful data, interactions, states, designs, permissions, compatibility, exclusions and
-   open decisions where they change the action or its criteria. Preserve Requested, Established
+   Include useful data, interactions, states, designs, permissions, compatibility, exclusions and,
+   in drafts, open decisions where they change the action or its criteria; for a requested
+   implementation issue, those structuring decisions block publication in `issue-creation` until
+   settled. Preserve Requested, Established
    and Proposed status without repeating it in separate sections. Omit empty fields, repeated
    context and preparation reports; no fixed section or length budget applies. Explain scope
    rationale only when it affects a decision. Do not add a reflexive generic documentation

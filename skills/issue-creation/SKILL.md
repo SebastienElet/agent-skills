@@ -63,9 +63,13 @@ user's language and the target project's canonical vocabulary and issue conventi
 5. **Prepare the candidate.** Use the specialist's or established project format. Otherwise, lead
    with a domain-language title and objective, then the expected action or decision, observable
    acceptance or resolution criteria, and verified prerequisites with useful canonical links.
-   Include requirements, constraints, open questions and non-goals where they affect that action;
-   mark proposals as proposals. For a map, retain the destination, linked questions and remaining
-   uncertainty without copying child specs or a native inventory. Omit empty fields, repetition and
+   Include requirements, constraints, and non-goals where they affect that action; mark proposals
+   as proposals. Include open questions in the issue body only for a decision or map issue, whose
+   purpose is to hold unresolved choices with resolution criteria (or, for a map, the destination,
+   linked questions, and remaining uncertainty without copying child specs or a native inventory).
+   For an implementation issue, keep unresolved structuring decisions out of the published body:
+   surface them as blockers to settle before publication rather than as an "Open decisions"
+   section or criteria referencing unsettled choices. Omit empty fields, repetition and
    preparation reports; keep material uncertainty and authority limits visible. No fixed section
    or length budget applies. Reject an empty or placeholder body unless the user explicitly requests
    a title-only issue; record that exception as part of the approved candidate. Do not add a
@@ -83,9 +87,17 @@ user's language and the target project's canonical vocabulary and issue conventi
    title states the requested outcome and that no known contradiction changes its scope, then skip
    checks that require a body. Otherwise, trace each title promise and expected action to an
    observable criterion: acceptance for delivery, resolution for a decision, and identified questions
-   and remaining uncertainty for a map. A precise open question needs a resolution criterion, not
-   its answer before publication; unresolved choices are its purpose. Verify that the question's
-   scope, options, answer authority and prerequisites are coherent. Compare title, outcome, actions,
+   and remaining uncertainty for a map. Distinguish the two regimes for open questions:
+   - **Decision or map issue:** a precise open question needs a resolution criterion, not its
+     answer before publication; carrying unresolved choices is its purpose. Verify that the
+     question's scope, options, answer authority, and prerequisites are coherent.
+   - **Implementation issue:** open structuring decisions block publication. Reject any candidate
+     where an unresolved choice materially changes scope, contract, deployment, or acceptance
+     criteria — including an "Open decisions" section or a criterion pointing to unsettled
+     choices. Present the concrete options to the user first and publish only once settled
+     (unless the user explicitly re-scopes the request into a decision or map issue).
+
+   Compare title, outcome, actions,
    requirements, open questions, and non-goals in both directions. Reject the candidate when a
    deliverable lacks proof, a non-goal negates the title, outcome, or deliverable, or an unresolved
    question materially changes the promised delivery or the question to resolve. Keep this trace
@@ -96,13 +108,18 @@ user's language and the target project's canonical vocabulary and issue conventi
    requested. When the issue retires or replaces a business
    concept, verify that acceptance criteria do not implicitly require preserving an obsolete
    internal symbol or module name; rewrite them on observable behavior or make rename, retirement
-   or deliberate preservation explicit. On
-   contradiction, stop publication and ask for the smallest decision that resolves it.
+   or deliberate preservation explicit. On contradiction or a blocking open decision in an
+   implementation issue, stop publication and ask for the smallest concrete decision that resolves
+   it.
 
 7. **Apply publication authority.** A coherent explicit request to create, open, file, or publish
-   the issue authorizes one external creation without a redundant confirmation. A draft-only or
-   review-only request authorizes no write. If material scope remains uncertain, return the draft
-   and blocking decision even when creation was requested. Reviewing an existing issue does not
+   the issue authorizes one external creation without a redundant confirmation — both for a
+   coherent decision or map issue (whose questions are intentionally open) and for a settled
+   implementation issue. A draft-only or review-only request authorizes no write. For an
+   implementation issue, an explicit request to create or publish — even with a user-supplied
+   draft — never overrides blocking open decisions: if material scope, contract, deployment, or
+   acceptance criteria remain unsettled, stop before creation, present the concrete choices (and
+   draft when helpful), and publish once the user settles them. Reviewing an existing issue does not
    authorize editing it.
 
 8. **Publish once.** Submit the validated title and complete body through the verified provider
@@ -149,6 +166,10 @@ user's language and the target project's canonical vocabulary and issue conventi
   or module in criteria for a change that retires its business concept pushes implementers to
   preserve the contradicted name; express criteria on observable behavior, or state explicitly
   whether the cited name must be renamed, retired or intentionally kept.
+- **Publishing an implementation issue with open decisions** — freezing unsettled scope, contract,
+  or deployment choices into an "Open decisions" section (or criteria referencing them) ships an
+  unready brief; reserve open questions for decision or map issues, and ask the user to settle
+  structuring choices before creating an implementation issue.
 
 ## Constraints
 
@@ -167,6 +188,10 @@ user's language and the target project's canonical vocabulary and issue conventi
 - Never let acceptance criteria implicitly anchor a legacy internal symbol or module name as an
   invariant to preserve when retiring or replacing its business concept; rewrite them on observable
   behavior or state rename, retirement or deliberate preservation explicitly.
+- Never publish an implementation issue while a structuring decision that materially changes
+  scope, contract, deployment, or acceptance criteria remains open; ask the user to settle those
+  concrete choices first, while preserving direct publication for coherent decision or map issues
+  and settled implementation issues.
 
 ## References
 
