@@ -1,11 +1,11 @@
 ---
 name: assertledger
 description: >
-  Qualify committed Git/JS `node:test` regressions; replay AssertLedger evidence.
-  Excludes Rust, ordinary Bun/TS and declarative changes. Use when `bug-fix` reaches stable
-  RED/GREEN revisions or qualification or replay is requested. Make sure to use this skill
-  for those cases even if unnamed. Excludes routine TDD, coverage and general review.
-compatibility: Requires the native assertledger CLI version pinned in this skill's version.env, Git, and a compatible Node.js runtime; container execution also requires a Linux Docker-compatible daemon and a locally available digest-pinned image.
+  Qualify committed regressions with the installed AssertLedger CLI; replay AssertLedger evidence.
+  Use when `bug-fix` reaches stable RED/GREEN revisions or qualification or replay is requested.
+  Make sure to use this skill for those cases even if unnamed. Excludes routine TDD, coverage,
+  general review and purely declarative changes.
+compatibility: Requires the installed native assertledger CLI on PATH and Git; container execution also requires a compatible container daemon and a locally available digest-pinned image.
 metadata:
   category: dev
 ---
@@ -14,104 +14,69 @@ metadata:
 
 ## Overview
 
-Evaluate the same regression candidate against corrected code, a declared fault, and a neutral
-control. Preserve the observations and replay the resulting manifest before reporting the bounded
-verdict. The operator supplies the fault and the control's meaning; the tool does not establish
-overall program correctness, producer authenticity, or permanent freedom from flaky tests.
-
-For campaigns, this locally maintained workflow follows the published documentation for the
-version pinned in the installed skill.
+Qualify a committed regression against corrected code, a declared fault, and a neutral control, or
+replay an existing `manifest.json`. The installed `assertledger` binary is the sole source of truth
+for commands, supported languages, adapters, and eligibility; this skill covers only triggering,
+capability discovery, and operator guardrails. The operator supplies the fault and neutral control
+rationale; AssertLedger does not prove overall program correctness, producer authenticity, or
+freedom from flaky tests.
 
 ## Usage
 
-Use `$assertledger <repository and regression>` or `/assertledger <manifest to replay>`.
-For example: `Check whether the committed parity regression detects the supplied buggy revision.`
-Use `tdd` for ordinary implementation and `proof-integrity-review` when the verification mechanism
-itself changes. AssertLedger runs once from `bug-fix` after RED/GREEN and stable committed
-revisions, or on a direct qualification or replay request. Routine `tdd` and `implement` do not
-start another campaign.
-
-The distribution is the native `assertledger` binary from GitHub Releases at the version in this
-skill's `version.env`. Obtain it through the host's declared tool installation; the skill itself
-needs no dotfiles checkout at runtime. Do not use `bun`, `npm`, or `npx` to install it.
+Use `$assertledger <repository and regression>` or `/assertledger <manifest to replay>` (for
+example: `Check whether the committed regression detects the supplied buggy revision.`). Run once
+from `bug-fix` after RED/GREEN and stable committed revisions, or on a direct qualification or
+replay request. Skip for routine `tdd`, ordinary `implement`, coverage, general review, or purely
+declarative changes; use `proof-integrity-review` when the verification mechanism itself changes.
+Obtain `assertledger` via the host's declared tool installation, never via `bun`, `npm`, or `npx`.
 
 ## Steps
 
-1. Before any campaign or replay, read `version.env` beside the `SKILL.md` loaded for this invocation,
-   not a file from another checkout or installation. Treat its contents as data, never source or
-   execute them. Require the entire file to match `ASSERTLEDGER_VERSION=` followed by three
-   dot-separated decimal integers and optional trailing whitespace, with no other content. Extract
-   that version as the expected version. If the file is missing, unreadable, or malformed, report
-   the limitation and stop. Run `assertledger version` using the same executable intended for the
-   operation. Require a successful exit and exactly `assertledger <expected version>` on stdout
-   (apart from its terminating newline). If the command is missing, fails, or reports another version,
-   report the limitation and stop without presenting execution as valid evidence. This check does
-   not claim other versions are incompatible upstream. Do not install or modify configuration implicitly.
-   For an existing manifest, proceed directly to replay and reporting in steps 5–6 without
-   requiring documentation, starting a campaign, or requiring new campaign inputs.
-   Otherwise, use the published documentation at `https://github.com/hoklims/assertledger/tree/v<expected version>/docs`
-   or the documentation shipped with that release. Verify that its
-   commands, eligibility, runtime requirements, and result semantics support the intended operation.
-   If they do not, or the matching documentation is unavailable, report the limitation and stop
-   rather than assuming this workflow applies to that version.
-   Then run
-   `assertledger doctor /path/to/repository --json`. This diagnostic is static and read-only.
-   Inspect conflicts and framework support before planning execution; detection of a test command
-   does not demonstrate that an adapter can run it.
-2. For Git qualification, establish the buggy, corrected, and neutral committed revisions, the
-   neutral reason, candidate path, unchanged base-test paths, and a new output directory relative
-   to the repository. Retrieve supplied facts where possible; never invent missing control semantics.
-   Consult `git-regression.md` in the matching version's documentation
-   for eligibility: dependency-free `.js`, `.mjs`, or `.cjs` using `node:test`, unchanged base tests,
-   and identical file-path sets apart from the candidate. Local uncommitted changes are ignored.
-3. Establish the execution backend from the operator's authorization. A container run requires
-   an operator-selected image pinned by digest, already present on a Linux daemon and containing
-   Node. Trusted local execution is `UNSANDBOXED` and requires authorization for that scope.
-   Never combine both modes or infer execution permission from installation or a project config.
-4. Run the chosen command with the actual established inputs. For an authorized container run:
-
-   ```sh
-   assertledger check /path/to/repository --before BEFORE --after AFTER --neutral NEUTRAL --neutral-reason "Established control rationale" --test tests/regression.test.js --base-test tests/base.test.js --out .assertledger/evidence-001 --container-image node@sha256:DIGEST --json
-   ```
-
-   For authorized trusted local execution, replace `--container-image node@sha256:DIGEST` with
-   `--allow-unsafe-execution`. Do not pass either flag before that backend is established.
-
-5. Preserve the command's exit status, summary, executed request, and manifest. A complete output
-   directory contains `manifest.json`, published last. Run
-   `assertledger replay /path/to/repository/.assertledger/evidence-001/manifest.json --json`.
-   Positive evidence requires `decision.status: VERIFIED` and replay `valid: true`; retain all
-   failed attempts, controls, reason codes, execution limits, and isolation facts. Rejection,
-   inconclusive observations, operational errors, or invalid replay cannot support acceptance.
-6. Report the exact fault, revisions, selected candidate, environment, artifact locations, and
-   limitations. Use `assertledger explain CODE --json` for refusals. Replay checks integrity and
-   decision consistency without rerunning tests or authenticating their producer. Preserve source
-   revisions, requests, and raw logs separately when reproduction or independent audit matters.
-7. For an already supplied versioned request or a supported Bun campaign, read `reference.md` in
-   the matching version's documentation before using `verify`. Verify its adapter and
-   assertion requirements; do not assume native Bun `expect` failures count as target detection.
-   This lower-level path does not extend the Git `check` command's eligibility.
+1. Verify `assertledger` is on `PATH` and runnable (for example, `assertledger version`). If absent
+   or failing, report the explicit limitation and stop without presenting execution as valid proof.
+2. For an existing manifest, run `assertledger replay <manifest.json> --json` directly without
+   `doctor`, new campaign inputs, or rerunning tests, then jump to step 5.
+3. For a campaign, read real capabilities from the installed CLI instead of assuming static language
+   exclusions: run `assertledger --skill` if exposed; otherwise read `assertledger check --help`
+   (and `assertledger verify --help` as needed) plus static `assertledger doctor <repo> --json`
+   (omit `--runtime` and `--allow-unsafe-execution` unless authorized). If `doctor` or `check`
+   refuses the repository or runner, report the refusal (`assertledger explain CODE --json`), retain
+   native tests, and stop.
+4. Confirm operator-supplied inputs (committed `--before`, `--after`, `--neutral`,
+   `--neutral-reason`, test paths or versioned request, fresh relative `--out`) and explicit
+   execution authorization: `--container-image <image@sha256:digest>` or `--allow-unsafe-execution`
+   (`--dry-run` previews without proof). Never mix modes or infer permission from installation or
+   project config.
+5. Run `assertledger check` (or `verify`) with `--json` using the CLI's documented flags, preserve
+   exit status and artifacts, and always run `assertledger replay <manifest.json> --json`. Accept
+   positive evidence only when verdict is `VERIFIED` and replay returns `valid: true`. Report the
+   fault, revisions, candidate, environment, isolation mode, artifacts, and every failure,
+   `REJECTED`/`INCONCLUSIVE` verdict, error, invalid replay, or limitation (`explain CODE --json`).
 
 ## Gotchas
 
-- **Applying Git qualification to TypeScript/Bun or Rust** — static detection can look promising
-  while `check` cannot execute the candidate; retain the existing native tests and report the limit.
-- **Ignoring a repository symlink refusal** — removing links or inventing exclusions changes the
-  declared evidence; preserve the checkout and report `UNSUPPORTED_REPOSITORY_SYMLINK`. Only the
-  operator may declare a local-only exclusion after examining the documented rules.
-- **Reusing an evidence directory** — output reservation fails rather than overwriting a previous
-  campaign; select a new relative path and retain the prior evidence.
-- **Counting a crash as detection** — timeouts, compilation, discovery, and process failures do
-  not establish the claimed regression; inspect the reason codes and correct the execution problem.
-- **Running client setup automatically** — `connect --write` installs a project skill and MCP config,
-  creating another discovered copy of this user skill; preview only on a requested client setup and
-  resolve that duplication before any write.
+- **Assuming static language limits** — guessing eligibility blocks supported stacks or forces
+  invalid adapters; inspect `--help`, `doctor <repo> --json`, or `--skill` on the installed binary
+  and report any refusal as a limitation.
+- **Implicit install or client setup** — `install`, `plug --write`, `connect --write`,
+  `setup --write`, `init`, or `bun`/`npm`/`npx` mutates the checkout or duplicates the skill/MCP
+  config; preview only when setup is explicitly requested.
+- **Misreading verdicts or operational errors** — `VERIFIED` with `valid: false`, `REJECTED` or
+  `INCONCLUSIVE` with `valid: true`, crashes, timeouts, missing `manifest.json`, or `--dry-run` are
+  never positive proof; require `VERIFIED` plus `valid: true` and retain all failures.
+- **Altering symlinks or overwriting evidence** — removing symlinks, inventing exclusions, or
+  reusing an output directory corrupts declared evidence; keep the checkout intact, report refusals
+  verbatim, and choose a new relative `--out` path.
 
 ## Constraints
 
-- Never manufacture fault semantics, neutral rationale, observed results, or execution authorization.
-- Never initialize projects, register MCP servers, pull images, or change exclusions implicitly.
-- Never execute an unsupported runner through a guessed adapter or weaken policy to obtain acceptance.
-- Never treat replay validity as proof of actual execution, authenticity, or general correctness.
-- Never discard failed observations, hide incomplete output, or treat a demo as repository evidence.
-- Preserve native test and CI requirements; this skill neither replaces them nor authorizes a merge.
+- Never invent fault semantics, neutral controls or rationale, observed results, or execution
+  authorization (`--container-image` vs `--allow-unsafe-execution`).
+- Never run implicit installation or configuration (`install`, `plug --write`, `connect --write`,
+  `setup --write`, `init`, `bun`, `npm`, `npx`), pull images, or alter exclusions implicitly.
+- Never pin an exact AssertLedger version or hardcode excluded languages/frameworks; read
+  capabilities and options from the installed binary.
+- Never accept positive evidence without both verdict `VERIFIED` and replay `valid: true`, or treat
+  replay validity as proof of execution, authenticity, or overall correctness.
+- Never present an absent binary, CLI refusal, operational failure, incomplete output, or demo as
+  valid evidence; preserve native test and CI requirements.
