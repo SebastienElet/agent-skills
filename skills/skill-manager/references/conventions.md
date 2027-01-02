@@ -23,8 +23,8 @@ The agentskills.io standard allows exactly six top-level fields:
 ---
 name: example-skill
 description: >
-  Handle a specific reusable workflow. Use when its concrete trigger occurs. Make sure to use this
-  skill whenever the implicit case appears, even if the user does not name the workflow.
+  Handle a specific reusable workflow. Use when its concrete trigger or implicit case occurs,
+  even if unnamed. Excludes unrelated adjacent work.
 license: MIT
 compatibility: Requires a POSIX shell.
 allowed-tools: Read Grep
@@ -42,9 +42,9 @@ Only `name` and `description` are required by the standard. This repository addi
 | Field           | Type   | Constraint                                                                                                                  |
 | --------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `name`          | string | 1–64 lowercase ASCII letters, digits, and hyphens; no leading, trailing, or consecutive hyphen; equals the parent directory |
-| `description`   | string | non-empty, at most 1024 characters; local target below 400 characters                                                       |
+| `description`   | string | non-empty, at most 1024 characters (standard); local target at most 250 characters                                          |
 | `license`       | string | optional license name or reference                                                                                          |
-| `compatibility` | string | optional, non-empty when present, at most 500 characters                                                                    |
+| `compatibility` | string | optional, non-empty when present, at most 500 characters; also declares external skill prerequisites                        |
 | `allowed-tools` | string | optional space-separated pre-approved tools; experimental support varies by host                                            |
 | `metadata`      | map    | optional string keys to string values; quote version-like values                                                            |
 
@@ -60,11 +60,15 @@ is scalar metadata, its value is a string, and the user approves the semantic ch
 
 `disable-model-invocation: true` is the sole approved top-level host extension. Use it only after
 the user explicitly chooses manual activation for a skill, and pair it with an
-`agents/openai.yaml` file setting `policy.allow_implicit_invocation: false`. Claude Code and Cursor
-consume the frontmatter field; Codex consumes the paired product metadata. The skill description
-must permit only explicit `$<slug>` or `/<slug>` invocation, and every true activation eval must
-use one of those two forms. This exception intentionally targets the three supported hosts rather
-than arbitrary Agent Skills implementations; no other non-standard top-level field is allowed.
+`agents/openai.yaml` file setting `policy.allow_implicit_invocation: false`. Claude Code, Cursor,
+and Antigravity consume the frontmatter field (Antigravity omits the skill from automatic model
+discovery while keeping explicit invocation); Codex consumes the paired product metadata. Gemini CLI
+gates skill activation through interactive confirmation and `/skills disable` rather than relying on
+frontmatter suppression alone, so the explicit-invocation prose contract in `description` remains
+mandatory. The skill description must permit only explicit `$<slug>` or `/<slug>` invocation, and
+every true activation eval must use one of those two forms. This exception intentionally targets the
+supported hosts (Claude Code, Codex, Cursor, and Antigravity / Gemini CLI) rather than arbitrary
+Agent Skills implementations; no other non-standard top-level field is allowed.
 
 ### Explicit invocation with composition
 
@@ -79,26 +83,30 @@ compose it; that permission does not authorize publication or ticket creation.
 
 ### Description format
 
-Descriptions determine discovery. Put the distinguishing case first and use this local pattern:
+Descriptions determine discovery. Put the distinguishing case in the first sentence and use this
+concise local pattern:
 
 ```text
-<What it handles>. Use when <specific conditions>. Make sure to use this skill whenever <implicit
-cases>, even if <the user does not name the domain>.
+<What it handles>. Use when <explicit or implicit triggers>. Excludes <adjacent non-triggers>.
 ```
 
-Aim below 400 characters because host skill lists truncate descriptions or omit entries before the
-standard's 1024-character ceiling. Avoid generic descriptions, passive labels, and appended trigger
-keyword dumps.
+Keep `description` at or below **250 characters** (local target; the standard ceiling remains 1024
+characters). Host skill listings truncate longer entries — for example, Claude Code `/skills`
+(v2.1.86+) truncates descriptions at 250 characters — and verbose descriptions pressure the global
+listing budget (~1% of context). Exceeding 250 characters up to 1024 is a local WARN, not a
+standard FAIL; exceeding 1024 characters is a standard FAIL. Fold implicit triggers concisely into
+`Use when` (for example `, even if unnamed`) instead of verbose filler such as `Make sure to use
+this skill whenever ...`. Avoid generic descriptions, passive labels, and appended trigger keyword
+dumps; move process detail to the body.
 
-For a manual-only skill, replace the implicit-trigger pattern with:
+For a manual-only skill, keep the same 250-character target with:
 
 ```text
-<What it handles>. Use only when the user explicitly invokes `$<slug>` or `/<slug>`; never select
-it implicitly from <natural-language cases>.
+<What it handles>. Use only on explicit `$<slug>` or `/<slug>`; never select implicitly for <cases>.
 ```
 
-For explicit invocation with composition, also name the authorized caller in `Use only when` and
-retain the exclusion of standalone natural-language requests.
+For explicit invocation with composition, name the authorized caller in `Use only` and retain the
+exclusion of standalone natural-language requests, staying within 250 characters.
 
 ## 3. Canonical collections and adapters
 
@@ -137,19 +145,47 @@ verify its evaluation and distribution paths in its documentation.
 Do not create a local `rules/` directory. Add only tracked resource directories the skill actually
 needs; ignore untracked or gitignored runtime artifacts during repository audits.
 
-Project skills are exposed through relative repository adapters:
+Project skills are exposed through `.agents/skills/` and relative repository adapters:
 
-| Consumer                    | Project path      | Repository state               |
-| --------------------------- | ----------------- | ------------------------------ |
-| Codex and compatible agents | `.agents/skills/` | project canonical directory    |
-| Claude Code                 | `.claude/skills`  | symlink to `../.agents/skills` |
-| Cursor                      | `.cursor/skills`  | symlink to `../.agents/skills` |
-| Codex compatibility adapter | `.codex/skills`   | symlink to `../.agents/skills` |
+| Consumer                             | Project path      | Repository state               |
+| ------------------------------------ | ----------------- | ------------------------------ |
+| Codex, Antigravity, Gemini CLI, etc. | `.agents/skills/` | project canonical directory    |
+| Claude Code                          | `.claude/skills`  | symlink to `../.agents/skills` |
+| Cursor                               | `.cursor/skills`  | symlink to `../.agents/skills` |
+| Codex compatibility adapter          | `.codex/skills`   | symlink to `../.agents/skills` |
 
-User skills are selected from an exact installed package version and projected individually
-into the chosen agent’s user skill directory by the consumer. Never point a project adapter at `skills/`, place one slug in both
-collections, or edit through a deployed destination. A required external companion is acquired through its declared, exactly versioned distribution;
-never copy it into a second canonical collection or depend on a neighboring checkout.
+Antigravity and Gemini CLI discover project skills directly from `.agents/skills/`, so no
+`.gemini/skills` project symlink is needed (keeping `.agents/skills/` canonical avoids duplicate
+discovery).
+
+User skills are selected from an exact installed package version and projected individually into the
+chosen agent’s user skill directory by the consumer:
+
+| Host                     | User discovery directory                  |
+| ------------------------ | ----------------------------------------- |
+| Claude Code              | `~/.claude/skills/`                       |
+| Codex                    | `~/.agents/skills/` or `~/.codex/skills/` |
+| Cursor                   | `~/.cursor/skills/`                       |
+| Antigravity / Gemini CLI | `~/.gemini/skills/`                       |
+
+Never point a project adapter at `skills/`, place one slug in both collections, or edit through a
+deployed destination.
+
+### External skill dependencies
+
+When a skill invokes, delegates to, or requires a skill distributed in another package outside both
+canonical collections (`skills/` and `.agents/skills/`):
+
+- **Declare it in `compatibility`** (within the 500-character standard limit), naming the external
+  skill slug, its external package or distribution when known, and whether the requirement is
+  unconditional or conditional (for example: `Requires external skill <slug> when <condition>.`).
+- **Define unavailability behavior in `SKILL.md`**: if the external skill is a mandatory gate or
+  verification check, stop or refuse to declare that gate passed and report the unmet prerequisite
+  rather than silently skipping it; if optional or conditional, state the explicit fallback or
+  scope limit.
+- **Never duplicate it locally**: consumers acquire an external companion from its own declared,
+  versioned distribution. Never copy it into `skills/` or `.agents/skills/` or depend on a
+  neighboring checkout.
 
 ## 4. Reference segmentation
 
@@ -271,20 +307,34 @@ Categories are local indexing metadata:
 
 ## 12. Validation checklist
 
-When `skills-ref` exists, run:
+When `skills-ref` (or another installed `agentskills.io`-conformant validator) exists, run:
 
 ```bash
 skills-ref validate ./<skills-root>/<slug>
 ```
 
 When absent, report `Standard validation: unavailable (skills-ref not installed)`, continue local
-checks, and never claim standard validation succeeded. Do not install it implicitly.
+checks, and never claim standard validation succeeded. Do not install validation tooling implicitly.
+
+Keep the three diagnostic layers distinct:
+
+- **Standard FAIL**: violates the `agentskills.io` specification (`name`, `description` missing/empty
+  or `> 1024` chars, invalid field types, `compatibility > 500` chars, or unapproved top-level
+  frontmatter fields).
+- **Approved extension**: `disable-model-invocation: true` when it is the only extra top-level
+  field and all paired local checks pass (preserve any validator diagnostic beside the
+  approved-extension status).
+- **Local rules**: mandatory repository conventions (category, section order, gotchas/constraints
+  counts, templated shell safety, duplicate scope, index integrity) are local FAIL; host-budget and
+  qualitative targets (such as `description` between 251 and 1024 chars, weak description wording,
+  or undeclared external skill prerequisites) are local WARN.
 
 Before declaring a skill clean, verify:
 
-- standard field names, types, and limits;
+- standard field names, types, and limits (`description <= 1024`, `compatibility <= 500`);
 - local category and directory-name match;
-- description pattern and local length target;
+- description pattern and local length target (`<= 250` characters);
+- external skill dependencies declared in `compatibility` with explicit unavailability handling;
 - required sections in order;
 - at least three gotchas and constraints;
 - fewer than 500 `SKILL.md` lines or appropriate progressive disclosure;
@@ -293,5 +343,6 @@ Before declaring a skill clean, verify:
 - README membership and deterministic regeneration;
 - a slug does not exist in both canonical collections;
 - project adapter symlinks still point to `../.agents/skills`;
-- user installations resolve to the selected canonical source for every declared target agent;
+- user installations resolve to the selected canonical source for every declared target host
+  (Claude Code, Codex, Cursor, Antigravity / Gemini CLI);
 - no unapproved activation router rule.

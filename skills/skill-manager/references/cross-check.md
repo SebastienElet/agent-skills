@@ -29,8 +29,10 @@ to the user, and stops. No fix is applied without explicit user instruction.
 
    - `name` (from frontmatter)
    - `description` (from frontmatter)
-   - Trigger keywords (extracted from description: phrases after "Use when", "Make sure to use this
-     skill whenever", "Make sure to use whenever", "even if")
+   - `compatibility` (from frontmatter, when present — used by D3 to recognize declared external
+     skill prerequisites)
+   - Trigger keywords (extracted from description: phrases after "Use when", "Use only", "Excludes",
+     and legacy "Make sure to use this skill whenever", "Make sure to use whenever", "even if")
    - `## Constraints` section (list of rules)
    - Cross-reference candidates (D3's short slug-style candidates throughout the already-read
      `SKILL.md`, including `Usage`, `Steps` or `Workflow`, `Constraints`, and `Gotchas`; retain each
@@ -115,9 +117,10 @@ causes divergence over time.
 
 ### D3 — Reference Resolution
 
-**Goal**: Distinguish a missing skill from a reference to the other canonical collection and from
-a skill available only in the owning checkout. Source existence does not prove availability in
-the project where a user skill is being used.
+**Goal**: Distinguish a missing skill from a reference to the other canonical collection, a skill
+available only in the owning checkout, and a declared external skill distributed in another package
+outside both collections. Source existence does not prove availability in the project where a user
+skill is being used.
 
 **Method**:
 
@@ -146,10 +149,19 @@ the project where a user skill is being used.
   proceed to source resolution and availability checks below.
 - Resolve each extracted slug against the selected inventory, then the other collection's slugs.
   A slug present in both collections belongs to D5; never choose or merge duplicate copies.
-- Report **Dead Reference** (CRITICAL) only when the slug is absent from both verified inventories.
-  If no match is found and an inventory cannot be checked, report **Unverified Reference** (INFO)
-  and name the missing lookup; do not recommend creating a skill on that evidence. A known match
-  remains resolved even when the other inventory is unavailable.
+- When a confirmed skill reference is absent from both canonical inventories, inspect the referring
+  skill's `compatibility` frontmatter before declaring it dead:
+  - If `compatibility` explicitly declares that slug as an external skill distributed outside the
+    collection, report **External Skill Reference** (INFO), not Dead Reference. Never recommend
+    creating or copying it into `skills/` or `.agents/skills/`.
+  - If absent from both verified inventories and **not** declared as an external skill in
+    `compatibility`, report **Dead Reference** (CRITICAL). Recommend fixing the slug, declaring it
+    as an external skill prerequisite in `compatibility` with explicit unavailability handling if it
+    comes from another package, or creating it in its appropriate scope if it is meant to be local.
+  - If no match is found, no external declaration exists in `compatibility`, and an inventory cannot
+    be checked, report **Unverified Reference** (INFO) and name the missing lookup; do not recommend
+    creating a skill on that evidence. A known match or declared external skill remains classified
+    even when the other inventory is unavailable.
 - A slug found only in the other collection is **Cross-Scope Reference** (INFO), not dead. Name
   its canonical scope and source. Never recommend copying it into the selected collection.
 - Assess availability separately using the current project's discovered skill inventory or an
@@ -161,14 +173,22 @@ the project where a user skill is being used.
   illustrative mention still resolves by slug, but is not a dependency and needs no availability
   guard or dependency warning. If actual use is unclear, report that uncertainty rather than
   infer a dependency from the extracted name alone.
+- For an actual dependency on a declared external skill, verify that `SKILL.md` explicitly states
+  how to handle unavailability (stopping or refusing to pass a mandatory gate when absent, or an
+  explicit fallback when optional). If unavailability handling is missing, report **Unhandled
+  External Skill Dependency** (WARN); if the external skill is known unavailable to the current
+  agent or project without explicit handling, report **Unavailable Skill Dependency** (WARN).
+  Recommend acquiring the external skill from its declared distribution and preserving mandatory
+  gates by stopping when unavailable; never recommend copying it into a canonical collection.
 - For an actual dependency known to be unavailable to the current agent or project, report
   **Unavailable Skill Dependency** (WARN) unless the instruction explicitly handles that
-  unavailability. This applies to matches in the selected collection as well as either cross-scope
-  direction, including project-to-user references.
+  unavailability. This applies to matches in the selected collection, declared external skills, and
+  either cross-scope direction, including project-to-user references.
   Recommend satisfying the declared prerequisite in its proper scope, or an authorized condition
   and fallback. Never copy the skill into another collection or make mandatory validation optional;
   a workflow with an unmet mandatory prerequisite must stop. Unknown availability alone is INFO,
-  not evidence of unavailability; the user-to-project conditionality check below still applies.
+  not evidence of unavailability; the user-to-project conditionality check and external-skill
+  unavailability-handling check still apply.
   Combine this with an unconditional-project-dependency warning in one finding when both apply.
 - For a user skill that depends on a project skill, verify an explicit condition covering both the
   referenced skill's availability and its applicability under the current project's conventions.
@@ -180,9 +200,14 @@ the project where a user skill is being used.
 **Output format**:
 
 ```text
-[D3] Dead Reference: <skill-A> mentions "<slug>" — absent from both canonical collections
+[D3] Dead Reference: <skill-A> mentions "<slug>" — absent from both canonical collections and undeclared in compatibility
   Line: <number or excerpt>
-  Recommendation: fix the name or, if required, create the skill in its appropriate scope
+  Recommendation: fix the name, declare it in compatibility with unavailability handling if external, or create it in its appropriate scope
+
+[D3] External Skill Reference: <skill-A> mentions "<slug>" — declared external prerequisite in compatibility
+  Availability: available | unavailable | unknown
+  Dependency: none | handled when unavailable | unhandled external skill dependency (WARN)
+  Recommendation: <document unavailability handling (stop on mandatory gate; fallback if optional) and acquire from its declared distribution, if needed; otherwise none>
 
 [D3] Cross-Scope Reference: <skill-A> mentions "<slug>" — found in <scope>: <source>
   Availability: available in the current project | checkout-only | unknown
@@ -355,6 +380,9 @@ Date: <date>
 ### [D3] Unconditional Project Dependency — <skill-A> → <project-skill>
 ...
 
+### [D3] Unhandled External Skill Dependency — <skill-A> → <external-slug>
+...
+
 ### [D3] Unavailable Skill Dependency — <skill-A> → <slug>
 ...
 
@@ -368,7 +396,7 @@ Date: <date>
 
 ## 🔵 Info (non-blocking)
 
-### [D3] Cross-Scope / Checkout-Only / Unverified Reference — <skill-A> → <slug>
+### [D3] Cross-Scope / Checkout-Only / External / Unverified Reference — <skill-A> → <slug>
 ...
 
 ### [D5] Slug Ambiguity — <slug-A> ↔ <slug-B>
@@ -389,9 +417,9 @@ Date: <date>
 | 7 | D6 Scoped Duplication | 🟡 | skill-A, skill-B | Extract to shared reference |
 | 8 | D5 Slug Ambiguity | 🔵 | slug-A, slug-B | Rename slug-B |
 | 9 | D3 Unconditional Project Dependency | 🟡 | user-skill, project-skill | Make availability and project applicability conditional |
-| 10 | D3 Cross-Scope / Checkout-Only Reference | 🔵 | skill-A, slug | Record scope and current availability; never duplicate |
+| 10 | D3 Cross-Scope / Checkout-Only / External Reference | 🔵 | skill-A, slug | Record scope/distribution and current availability; never duplicate |
 | 11 | D3 Unverified Reference | 🔵 | skill-A, slug | Verify reference context and source inventory before declaring absence |
-| 12 | D3 Unavailable Skill Dependency | 🟡 | skill-A, slug | Satisfy the prerequisite in its proper scope; never bypass mandatory validation |
+| 12 | D3 Unavailable / Unhandled External Skill Dependency | 🟡 | skill-A, slug | Satisfy the prerequisite in its proper scope and document unavailability handling; never copy locally or bypass mandatory validation |
 
 **No files were modified.**
 Please indicate which inconsistencies you want to fix and how to proceed.
@@ -449,7 +477,7 @@ Please indicate which inconsistencies you want to fix and how to proceed.
 - **Cross-check does not replace doctor** — it complements per-skill doctor checks. Run `doctor` first, then
   `cross-check`.
 - **Non-conforming skills amplify D1 and D4 noise** — if a skill has a malformed description
-  (missing "Use when" / "Make sure to use whenever" pattern), D1 token extraction produces garbage
+  (missing a concrete `Use when` / `Use only` trigger pattern), D1 token extraction produces garbage
   tokens, which inflates overlap scores artificially. Similarly, if `## Constraints` is absent from
   a skill, D4 cannot detect real contradictions for that skill. Fix individual skills with `doctor` +
   `fix` before running `cross-check` to reduce false positives.

@@ -1,10 +1,9 @@
 ---
 name: skill-manager
 description: >
-  Manage and simplify skills and their indexes. Use when creating, changing, auditing or simplifying
-  a skill, including diagnosis without edits. Make sure to use this skill whenever editing SKILL.md,
-  reducing its reading burden, validating portability, resolving inter-skill conflicts or rebuilding
-  an index; read references/conventions.md first.
+  Manage and simplify skills and their indexes. Use when creating, editing SKILL.md, auditing,
+  simplifying (or diagnosing), cross-checking conflicts, checking portability, or syncing a skills
+  README. Excludes code, issue, or generic README edits.
 metadata:
   category: ops
 ---
@@ -91,7 +90,8 @@ Examples:
 - Never place a user-installed skill in `.agents/skills/` or a repository-only skill in
   `skills/`.
 - Never overwrite an existing `SKILL.md` without an explicit create, fix, rename, or delete request.
-- Use only standard frontmatter fields and keep local indexing data under `metadata`.
+- Use only standard frontmatter fields (plus any approved extension in `references/conventions.md`)
+  and keep local indexing data under `metadata`.
 - Never install validation tooling implicitly.
 - Never add an activation router without repeated behavioral evidence.
 - Keep `cross-check` read-only; route every correction through `fix`.

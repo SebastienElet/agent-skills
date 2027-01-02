@@ -40,8 +40,7 @@ Ask one question at a time when an unknown answer changes behavior. Do not inven
 ---
 name: <slug>
 description: >
-  <specific case first>. Use when <concrete conditions>. Make sure to use this skill whenever
-  <implicit cases>, even if <the user does not name the domain>.
+  <What it handles>. Use when <explicit or implicit triggers>. Excludes <adjacent non-triggers>.
 metadata:
   category: dev | support | product | ops
 ---
@@ -75,12 +74,15 @@ metadata:
 - <Hard must or must-not rule.>
 ```
 
-Optional `license`, `compatibility`, and `allowed-tools` fields go before `metadata` and are omitted
-unless established. `allowed-tools` is experimental and must be a space-separated string.
+Keep `description` at or below 250 characters (standard limit 1024). Optional `license`,
+`compatibility`, and `allowed-tools` fields go before `metadata` and are omitted unless established.
+When the skill depends on an external skill distributed outside the collection, declare it in
+`compatibility` (`<= 500` chars) and document unavailability handling in the body rather than
+copying it locally. `allowed-tools` is experimental and must be a space-separated string.
 
 ## Validation
 
-If `skills-ref` is available:
+If `skills-ref` (or another installed `agentskills.io`-conformant validator) is available:
 
 ```bash
 skills-ref validate ./<skills-root>/<slug>
