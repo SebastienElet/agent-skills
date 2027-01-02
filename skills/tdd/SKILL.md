@@ -53,7 +53,14 @@ tests are part of that authorization; do not ask again when the behavior and tes
    dependencies over mocks of internal calls. Search added or changed tests for date literals;
    distinguish fixed calendar cases from assumptions about today and use the controlled-clock
    procedure in `references/tests.md` for the latter.
-   Before RED, choose discriminating failure cases for the risks the behavior touches:
+   Before RED, filter failure cases by production realism and irreversibility cost: write guards
+   and failure-path tests for defects realistic in normal production use, and decline speculative
+   code or tests for theoretical or ultra-rare edge cases on easily reversible periphery (such as
+   contrived runtime tampering or manually corrupted client storage on a reversible UI preference),
+   even when suggested. Always keep strict discriminating tests for genuinely exploitable security
+   flaws (regardless of rarity) and costly or irreversible invariants (data integrity, financial or
+   legal effects, isolation boundaries, public contracts). Choose discriminating failure cases for
+   the risks the behavior touches:
    - **Process supervision and child processes:** bound every wait, escalate termination for owned
      process groups, verify cleanup completes before any success receipt, and test a second signal
      during cleanup, a termination-resistant child, an unresponsive worker, truncated output with
@@ -74,7 +81,11 @@ tests are part of that authorization; do not ask again when the behavior and tes
    confirm the expected assertion fails because of the missing or broken behavior, rather than a
    setup or syntax error. A test already passing does not demonstrate the regression.
 5. Implement only enough to pass that test. Run it again, then the existing checks relevant to
-   the changed boundary. Repeat one behavior at a time rather than writing a speculative suite.
+   the changed boundary. Refuse requests to weaken a failing test (`skip`, `todo`, `retry`,
+   inflated timeout/threshold or relaxed assertion) to turn a suite green, even under deadline
+   pressure; keep the failing test intact and fix the owning production behavior instead, or
+   escalate if the underlying contract itself must change. Repeat one behavior at a time rather
+   than writing a speculative suite.
 6. After green, simplify the code directly touched by the change while preserving its contract.
    When the change retires or contradicts a business concept, rename any bounded internal module or
    symbol whose name still encodes the retired concept in the same change unless the requester
@@ -107,6 +118,9 @@ tests are part of that authorization; do not ask again when the behavior and tes
   an unrelated refactor leaves the codebase asserting a retired business rule; rename bounded
   internal modules and symbols invalidated by the change when scope is open, and preserve explicit
   scope locks or external public contracts while flagging the obsolete name for follow-up.
+- **Weakening a failing test under time pressure** — adding `skip`, `todo`, `retry`, higher
+  timeouts or looser assertions turns the suite green while leaving the real defect intact; keep
+  the test strict and fix the production code.
 
 ## Constraints
 
@@ -118,4 +132,10 @@ tests are part of that authorization; do not ask again when the behavior and tes
   current change belongs to an open-scope change, while explicit scope locks and external public
   contracts are preserved and flagged for follow-up.
 - Never claim a passing check covers an environment or boundary it did not exercise.
+- Never weaken a failing test (`skip`, `todo`, `retry`, inflated timeout/threshold or relaxed
+  assertion) to make a suite pass, even when explicitly asked under urgency; fix the owning
+  production code or escalate a genuine contract change instead.
+- Never add speculative guards or tests for theoretical or ultra-rare edge cases on easily
+  reversible periphery; always keep strict tests for genuinely exploitable security flaws
+  (regardless of rarity) and costly or irreversible invariants.
 - Never lower a coverage threshold to make a package pass.

@@ -43,6 +43,10 @@ independent meaning and the review can detect a wrong result.
   from the day the test was written.
 - Test pure domain behavior directly when the invariant belongs there. Broader integration tests
   do not automatically make focused domain tests redundant.
+- Filter failure-path tests by production realism and irreversibility cost: cover realistic
+  production failure paths and skip speculative tests for theoretical edge cases on easily
+  reversible periphery, while keeping strict discriminating tests for genuinely exploitable
+  security flaws (regardless of rarity) and costly or irreversible invariants.
 - Name tests according to the boundary actually assembled. In-process application integration with
   a real database and substituted external services is not automatically end-to-end testing.
 
@@ -265,3 +269,7 @@ that it detects the regression. Rerun the failing scenario after the fix as well
 Assertions about internal call counts, private methods or implementation shape usually break
 during harmless refactors. Check the observed result instead. For a protocol whose interaction
 order is the invariant, test the actual protocol contract rather than a mock's incidental call order.
+
+Never weaken a failing test with `skip`, `todo`, `retry`, higher timeouts or thresholds, or
+relaxed assertions to turn a suite green; keep the failing oracle intact and fix the production
+code.

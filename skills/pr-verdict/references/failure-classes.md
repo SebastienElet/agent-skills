@@ -253,6 +253,12 @@ which is strictly worse than rejecting the input.
 **Lift:** the value is parsed into the type it claims to be, and the unparseable case is an error
 with a message naming what was received.
 
+Apply the verdict policy's realism filter to easily reversible periphery: discard contrived,
+unrealistic inputs that cannot occur in normal production (for example, manually corrupted client
+storage on a reversible UI preference) as non-blocking over-engineering, while keeping strict
+schema parsing mandatory on untrusted boundaries, domain state, public contracts and
+security-sensitive inputs.
+
 For values committed as valid at entry, enforce the downstream domain required by the workflow,
 including amounts and open periods, so accepted objects cannot become permanently unprocessable.
 An explicitly editable draft may be incomplete; validate its transition before it enters a stage

@@ -97,6 +97,18 @@ publishes a review, grants a merge verdict, nor performs open-PR repair.
    verification mechanisms, test oracles, caches or agent review rules change, verify that the
    barrier cannot silently pass on weakened or skipped checks and preserve independent execution
    evidence.
+   Apply a realism filter proportional to irreversibility cost: require a fix, guardrail or test
+   only for a defect realistic in normal production use — naming who acts, what fails and why it
+   is plausible. Discard theoretical or ultra-rare edge cases on easily reversible periphery (such
+   as manually corrupted local storage on a reversible UI preference) as non-blocking
+   over-engineering. Two strict exceptions always block regardless of rarity: genuinely exploitable
+   security flaws (not purely theoretical attacks) and breaks of costly or irreversible invariants
+   (data loss or corruption, financial or legal integrity, isolation boundaries, public contracts).
+   Check test-layer economy and PR loop speed: flag browser or full-stack E2E tests that duplicate
+   a defect already caught by a unit, component or integration test as a blocking finding whose
+   correction is removal, reserving E2E for high-stakes multi-screen critical journeys. Flag heavy,
+   high-volume or full-matrix E2E suites added to routine PR CI when fast targeted tests cover the
+   logic and scheduled execution handles heavy coverage.
    For refusal controls (permission checks, validators, hooks or blocking checks), inspect the
    protected value at the boundary owning the effect, alternate entry points and bypasses,
    fail-closed diagnostics on missing or unreadable inputs, and discriminating evidence for both
@@ -125,6 +137,12 @@ publishes a review, grants a merge verdict, nor performs open-PR repair.
 - **Asking to align or expand mirror documentation** — updating prose that paraphrases code,
   configuration or `--help`, or correcting a committed one-off audit, entrenches documentation
   churn; flag it for removal and reserve synchronization findings for normative contracts.
+- **Blocking on theoretical edge cases or passing bloated test layers** — demanding guards for
+  implausible inputs on reversible UI periphery stalls delivery, while passing redundant browser
+  E2E tests or heavy suites on PR CI degrades feedback loops; filter findings by production
+  realism and irreversibility cost (always keeping genuinely exploitable security flaws and
+  irreversible invariants blocking), and flag redundant E2E or heavy PR CI additions for removal
+  or scheduled offloading.
 
 ## Constraints
 
@@ -139,3 +157,8 @@ publishes a review, grants a merge verdict, nor performs open-PR repair.
 - Never ask to complete, expand or align unsolicited documentation that paraphrases code,
   configuration or `--help`, or a one-off audit, diagnostic or inventory committed into the
   repository; flag it for removal.
+- Never block on theoretical or ultra-rare edge cases in easily reversible periphery; always block
+  on genuinely exploitable security flaws (regardless of rarity) and breaks of costly or
+  irreversible invariants.
+- Never pass redundant browser E2E tests duplicating lower-layer coverage or heavy volume/E2E
+  suites added to routine PR CI without flagging them for removal or scheduled offloading.
