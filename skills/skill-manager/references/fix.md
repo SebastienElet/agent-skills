@@ -42,8 +42,13 @@ Without either input, refuse automatic editing and ask what behavior should chan
 
 ### 2. Description and activation
 
-- Put the distinguishing use case first.
-- Keep concrete explicit and implicit triggers below the local 400-character target.
+- Put the distinguishing use case in the first sentence.
+- Keep concrete explicit/implicit triggers and key exclusions concise, at or below the local
+  **250-character** target (`<= 250`; standard limit `<= 1024`). Cut verbose lead-in filler and
+  move process detail to the body.
+- When the skill depends on an external skill distributed outside the collection, declare it in
+  `compatibility` (`<= 500` chars) and state unavailability behavior in `SKILL.md` instead of
+  copying the skill locally.
 - Do not add an activation router merely because it is absent.
 - For an approved router finding, preserve the repeated baseline prompts and rerun them after the
   smallest relational rule.

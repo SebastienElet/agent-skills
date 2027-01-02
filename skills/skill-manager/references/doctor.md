@@ -10,11 +10,14 @@ Doctor is read-only. It reports findings for a later `fix` operation.
 
 ## Status model
 
-- **FAIL**: a standard rule or mandatory local convention fails.
-- **WARN**: only a qualitative, non-blocking weakness exists.
+- **FAIL**: a standard `agentskills.io` rule or a mandatory local convention fails. Report standard
+  FAIL and local FAIL on their own lines so standard compliance stays distinct from local rules.
+- **WARN**: only a qualitative or host-budget weakness exists (for example, `description` between
+  251 and 1024 characters, weak trigger phrasing, or an undeclared external skill prerequisite).
 - **PASS**: no FAIL or WARN exists.
-- **Approved extension**: a declared local host extension replaces one standard portability rule;
-  report it explicitly, but do not downgrade an otherwise conforming skill.
+- **Approved extension**: a declared local host extension (`disable-model-invocation: true`)
+  replaces one standard portability rule when all paired local checks pass; report it explicitly
+  without downgrading an otherwise conforming skill.
 - Missing optional tooling is an environment limitation, not a status downgrade.
 
 ## Procedure
@@ -28,9 +31,9 @@ Doctor is read-only. It reports findings for a later `fix` operation.
 
 ## Standard checks
 
-When `skills-ref` exists, run `skills-ref validate ./<skills-root>/<slug>` and preserve its full
-failure. When absent, report `Standard validation: unavailable (skills-ref not installed)` and apply
-these checks manually:
+When `skills-ref` (or another installed `agentskills.io`-conformant validator) exists, run
+`skills-ref validate ./<skills-root>/<slug>` and preserve its full diagnostic. When absent, report
+`Standard validation: unavailable (skills-ref not installed)` and apply these checks manually:
 
 - `name` exists, is a string, has 1–64 characters, matches `[a-z0-9]+(-[a-z0-9]+)*`, and equals the
   directory slug;
@@ -53,16 +56,20 @@ Any other validator failure remains FAIL.
 
 - `metadata.category` exists and is `dev`, `support`, `product`, or `ops`;
 - the skill appears exactly once under the matching README section;
-- description starts with the distinguishing case, contains concrete `Use when` conditions or the
-  explicit-invocation `Use only` form (manual-only or composed), and stays below the local
-  400-character target;
-- a weak but valid description is WARN, not FAIL.
+- `description` starts with the distinguishing case in its first sentence, contains concrete
+  `Use when` triggers or the explicit-invocation `Use only` form (manual-only or composed), and
+  stays at or below the local **250-character** target (`<= 250`; standard limit remains
+  `<= 1024`);
+- a `description` above 250 characters (up to 1024) or a weak-but-valid description is a local
+  **WARN**, not a standard **FAIL**.
 
 For the manual-only invocation exception, require all of these or report FAIL:
 
-- `disable-model-invocation` is exactly `true`;
-- `agents/openai.yaml` sets `policy.allow_implicit_invocation` to exactly `false`;
-- the description requires explicit `$<slug>` or `/<slug>` invocation and rejects implicit use;
+- `disable-model-invocation` is exactly `true` (consumed by Claude Code, Cursor, and Antigravity);
+- `agents/openai.yaml` sets `policy.allow_implicit_invocation` to exactly `false` (consumed by
+  Codex);
+- the description requires explicit `$<slug>` or `/<slug>` invocation and rejects implicit use
+  (also required for Gemini CLI, which does not rely solely on frontmatter suppression);
 - true eval queries use only `$<slug>` or `/<slug>`; both forms are represented;
 - no always-loaded shared instruction mandates invoking the skill.
 
@@ -74,6 +81,16 @@ For explicit invocation with composition, require:
   limits;
 - evals cover direct invocation, authorized composition, standalone requests and unrelated callers;
 - the skill describes its selection restriction as instruction-level, not host-enforced.
+
+For dependencies on an external skill distributed outside both canonical collections, check:
+
+- `compatibility` declares the external skill prerequisite (slug and external distribution or
+  condition) within its 500-character standard limit;
+- `SKILL.md` states the behavior when the external skill is unavailable (stopping or refusing to
+  declare a mandatory gate passed; explicit fallback when optional);
+- no local copy of that external skill exists in `skills/` or `.agents/skills/`.
+- Missing `compatibility` declaration or missing unavailability handling for a confirmed external
+  skill dependency is a local **WARN**; never recommend copying the external skill locally.
 
 ### Body structure
 
@@ -91,9 +108,12 @@ For explicit invocation with composition, require:
   skill;
 - same-topic scoped sibling references have explicit conditional routing in `SKILL.md`;
 - identical cross-scope content is not duplicated;
-- the repository adapters still resolve to `../.agents/skills`;
+- the repository adapters still resolve to `../.agents/skills` (Antigravity and Gemini CLI use
+  `.agents/skills/` directly without a `.gemini/skills` project symlink);
 - the slug does not exist in the other canonical collection;
-- a user skill's declared installations resolve back to its selected canonical source;
+- a user skill's declared installations (including `~/.claude/skills/`, `~/.agents/skills/` or
+  `~/.codex/skills/`, `~/.cursor/skills/`, and `~/.gemini/skills/`) resolve back to its selected
+  canonical source;
 - absence of an activation router is never a finding;
 - a router rule is WARN unless its repeated behavioral evidence is identified.
 
@@ -146,17 +166,18 @@ List environment limitations after the table once, rather than repeating them as
 
 ## Common findings
 
-| Finding                               | Exact correction                                                                             |
-| ------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Unsupported non-standard field        | Remove it; preserve approved scalar metadata under `metadata` only when semantically correct |
-| Incomplete manual-only extension      | Restore every paired field, explicit eval and shared-instruction check                       |
-| Invalid `allowed-tools` type          | Replace it with a space-separated string or remove it                                        |
-| Description above local target        | Keep the specific first clause and concrete triggers; move process detail to the body        |
-| Missing `Gotchas`                     | Add three repository-specific cause/consequence/correction entries                           |
-| Missing `Constraints`                 | Add three hard must or must-not rules                                                        |
-| Positional shell placeholder          | Move executable shell to `scripts/`; escape literal prose once                               |
-| Missing conditional reference routing | Route each same-topic scoped sibling from `Steps`                                            |
-| Missing README entry                  | Run deterministic `sync-index`, then rerun complete doctor including all other checks        |
+| Finding                                      | Exact correction                                                                                                           |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Unsupported non-standard field               | Remove it; preserve approved scalar metadata under `metadata` only when semantically correct                               |
+| Incomplete manual-only extension             | Restore every paired field, explicit eval and shared-instruction check                                                     |
+| Invalid `allowed-tools` type                 | Replace it with a space-separated string or remove it                                                                      |
+| Description above local target (> 250 chars) | Tighten to `<= 250` chars: keep the first sentence, concrete triggers and exclusions; move process detail to the body      |
+| Undeclared external skill dependency         | Declare the external skill in `compatibility` (`<= 500` chars) and document unavailability handling; never copy it locally |
+| Missing `Gotchas`                            | Add three repository-specific cause/consequence/correction entries                                                         |
+| Missing `Constraints`                        | Add three hard must or must-not rules                                                                                      |
+| Positional shell placeholder                 | Move executable shell to `scripts/`; escape literal prose once                                                             |
+| Missing conditional reference routing        | Route each same-topic scoped sibling from `Steps`                                                                          |
+| Missing README entry                         | Run deterministic `sync-index`, then rerun complete doctor including all other checks                                      |
 
 ## Constraints
 
