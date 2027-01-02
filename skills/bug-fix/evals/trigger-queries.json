@@ -25,12 +25,12 @@
     {
       "query": "Fix this Rust regression and verify it with cargo test before the authorized local commit",
       "should_activate": true,
-      "reason": "Rust repairs retain the ordinary bug-fix path and native proof without a forced AssertLedger campaign"
+      "reason": "Rust repairs activate bug-fix and keep native cargo test RED/GREEN proof without forcing an unrequested qualification campaign"
     },
     {
       "query": "Fix this ordinary Bun TypeScript regression with bun test and native expect assertions; verify and commit locally",
       "should_activate": true,
-      "reason": "Ordinary Bun and TypeScript repairs retain native RED/GREEN without forcing Git node:test qualification"
+      "reason": "Bun and TypeScript repairs activate bug-fix and keep native bun test RED/GREEN proof without forcing an unrequested qualification campaign"
     },
     {
       "query": "Repair the broken declarative configuration and use its native validator and dry-run; do not add a test that checks its text",

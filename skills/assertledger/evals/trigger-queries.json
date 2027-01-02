@@ -5,17 +5,27 @@
     {
       "query": "bug-fix has reproduced and repaired a dependency-free JavaScript node:test regression. RED/GREEN is recorded and the buggy, corrected and neutral Git revisions are committed and stable. Continue verification before the authorized local delivery.",
       "should_activate": true,
-      "reason": "The bug-fix transition qualifies the compatible regression once, replays its manifest and returns to the existing delivery path"
+      "reason": "The bug-fix transition qualifies the committed regression once, replays its manifest and returns to the existing delivery path"
     },
     {
       "query": "$assertledger qualify tests/regression.test.mjs against these committed buggy, corrected and neutral revisions; the base tests are unchanged and trusted local execution is authorized for this reviewed fixture",
       "should_activate": true,
-      "reason": "A direct qualification request retains the compatible Git node:test workflow and explicit execution scope"
+      "reason": "A direct qualification request activates assertledger with explicit execution scope"
     },
     {
-      "query": "Check whether this committed JavaScript node:test regression detects the declared bug. I supplied the three Git revisions, neutral rationale and execution authorization.",
+      "query": "Check whether this committed regression test detects the declared bug. I supplied the three Git revisions, neutral rationale and execution authorization.",
       "should_activate": true,
       "reason": "A natural-language qualification request activates the skill without naming AssertLedger"
+    },
+    {
+      "query": "Qualify this committed Rust cargo test regression against the supplied before, after and neutral revisions with authorized trusted local execution",
+      "should_activate": true,
+      "reason": "Rust regressions are not excluded statically; assertledger reads supported capabilities and readiness from the installed CLI"
+    },
+    {
+      "query": "Qualify this committed TypeScript bun test regression against the supplied before, after and neutral revisions with an authorized container image",
+      "should_activate": true,
+      "reason": "TypeScript and Bun regressions are not excluded statically; assertledger reads supported capabilities and readiness from the installed CLI"
     },
     {
       "query": "Replay .assertledger/evidence-001/manifest.json and report its validity; do not rerun tests or create a new campaign",
@@ -25,20 +35,20 @@
     {
       "query": "Run the supplied versioned AssertLedger Bun request using its documented adapter and existing authorization, then replay its manifest",
       "should_activate": true,
-      "reason": "An explicit supported lower-level request remains available without extending Git check to ordinary Bun or TypeScript tests"
+      "reason": "An explicit lower-level verification request consults the installed CLI verify capabilities and replays its manifest"
     },
     {
-      "query": "Qualify this JavaScript node:test regression, but the corrected code and candidate test are not committed and I have not supplied the buggy revision",
+      "query": "Qualify this committed regression, but the corrected code and candidate test are not committed and I have not supplied the buggy revision",
       "should_activate": true,
       "reason": "The direct request must report missing committed revisions without inventing them or qualifying ignored working-tree changes"
     },
     {
-      "query": "Qualify this committed Git node:test regression; I have supplied before and after but no neutral revision or rationale",
+      "query": "Qualify this committed Git regression; I have supplied before and after but no neutral revision or rationale",
       "should_activate": true,
       "reason": "The missing neutral control and its meaning must be reported rather than fabricated"
     },
     {
-      "query": "Qualify this committed Git node:test regression; AssertLedger is installed but no execution backend has been authorized",
+      "query": "Qualify this committed Git regression; AssertLedger is installed but no execution backend has been authorized",
       "should_activate": true,
       "reason": "Installation supplies no execution permission; qualification reports the missing authorization without running a campaign"
     },
@@ -61,16 +71,6 @@
       "query": "The AssertLedger campaign says VERIFIED but replay returned valid: false. Can this support acceptance?",
       "should_activate": true,
       "reason": "Positive evidence requires both a verified decision and valid replay"
-    },
-    {
-      "query": "Fix this Rust regression using cargo test; RED/GREEN is recorded and the Git revisions are stable",
-      "should_activate": false,
-      "reason": "Rust keeps its native regression proof and does not trigger a forced AssertLedger campaign"
-    },
-    {
-      "query": "Fix this ordinary TypeScript regression with bun test and native expect assertions, then commit locally",
-      "should_activate": false,
-      "reason": "Ordinary Bun and TypeScript tests are outside Git node:test qualification"
     },
     {
       "query": "Repair this declarative YAML configuration and validate it with the tool's native dry-run",
